@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; height: 100%; }
 body {
-  background: #07090f; color: #f2f2f2;
+  background: #0b0b0c; color: #ececec;
   font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
@@ -26,79 +26,76 @@ button:disabled { cursor: not-allowed; opacity: .38; }
 }
 .subbar, .bottombar {
   flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
-  background: #101623; border: 1px solid #26314a; border-radius: 10px;
+  background: #141414; border: 1px solid #333; border-radius: 3px;
   padding: 4px 6px; white-space: nowrap; overflow: hidden;
 }
 /* 上部UI: 中央線オレンジの帯＋紺の指令盤（オリジナルデザイン） */
 .topbar {
   flex: 0 0 auto; display: flex; align-items: stretch; gap: 8px;
-  background: linear-gradient(180deg, #16213c 0%, #0d1526 100%);
-  border: 1px solid #2b3a5f; border-top: 4px solid #f15a22; border-radius: 12px;
+  background: #141414;
+  border: 1px solid #3a3a3a; border-top: 3px solid #d35400; border-radius: 3px;
   padding: 6px 8px; white-space: nowrap; overflow: hidden;
-  box-shadow: 0 4px 18px rgba(0,0,0,.45);
 }
 .dia-tabs { display: flex; gap: 4px; flex: 0 0 auto; }
 .dia-tab {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
-  min-width: 58px; padding: 3px 8px 4px; border-radius: 9px;
-  background: rgba(255,255,255,.05); color: #c7d2e8; border: 1px solid #33436b;
+  min-width: 58px; padding: 3px 8px 4px; border-radius: 3px;
+  background: #1c1c1c; color: #d8d8d8; border: 1px solid #3d3d3d;
   font-size: 16px; font-weight: 800; line-height: 1.15;
 }
-.dia-tab small { font-size: 10.5px; font-weight: 600; color: #8fa1c4; letter-spacing: .02em; }
-.dia-tab.active { background: #f15a22; border-color: #ff8a50; color: #fff; }
-.dia-tab.active small { color: #ffe3d3; }
+.dia-tab small { font-size: 10.5px; font-weight: 600; color: #999; letter-spacing: .02em; }
+.dia-tab.active { background: #c74e12; border-color: #e06a28; color: #fff; }
+.dia-tab.active small { color: #ffd9c4; }
 .clockbox {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  flex: 0 0 auto; padding: 2px 14px; border-radius: 9px;
-  background: #05070c; border: 1px solid #33436b;
-  box-shadow: inset 0 0 14px rgba(255,176,32,.12);
+  flex: 0 0 auto; padding: 2px 14px; border-radius: 3px;
+  background: #000; border: 1px solid #3d3d3d;
 }
-.clock-label { font-size: 10.5px; font-weight: 700; color: #8fa1c4; letter-spacing: .18em; line-height: 1.1; }
+.clock-label { font-size: 10.5px; font-weight: 700; color: #999; letter-spacing: .18em; line-height: 1.1; }
 .speed-seg { display: flex; gap: 3px; flex: 0 0 auto; align-items: stretch; }
 .speed-seg button {
-  min-width: 44px; padding: 0 6px; border-radius: 9px;
-  background: rgba(255,255,255,.05); color: #c7d2e8; border: 1px solid #33436b;
+  min-width: 44px; padding: 0 6px; border-radius: 3px;
+  background: #1c1c1c; color: #d8d8d8; border: 1px solid #3d3d3d;
   font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.speed-seg button.active { background: #ffd23c; border-color: #ffe27a; color: #241a00; }
+.speed-seg button.active { background: #e8e8e8; border-color: #fff; color: #111; }
 #btn-pause {
-  flex: 0 0 auto; min-width: 92px; border-radius: 999px; border: 2px solid;
+  flex: 0 0 auto; min-width: 92px; border-radius: 3px; border: 1px solid;
   font-size: 16.5px; font-weight: 900; padding: 0 16px;
 }
-#btn-pause.green { background: #14532d; border-color: #35d65a; color: #d9ffe2; }
-#btn-pause.orange { background: #5c2e04; border-color: #ffb020; color: #ffe9b8; }
+#btn-pause.green { background: #1e5c2e; border-color: #2e7d42; color: #eaffef; }
+#btn-pause.orange { background: #7a3c00; border-color: #a85a10; color: #ffe9d2; }
 #btn-help {
-  flex: 0 0 auto; align-self: center; height: 40px; padding: 0 13px; border-radius: 999px;
-  background: transparent; color: #c7d2e8; border: 1px solid #33436b; font-size: 14.5px; font-weight: 700;
+  flex: 0 0 auto; align-self: center; height: 40px; padding: 0 13px; border-radius: 3px;
+  background: #1c1c1c; color: #d8d8d8; border: 1px solid #3d3d3d; font-size: 14.5px; font-weight: 700;
 }
 .spacer { flex: 1 1 auto; min-width: 2px; }
 .btn {
-  background: #1a2438; color: #e8eefb; border: 1px solid #33436b; border-radius: 999px;
+  background: #222; color: #eee; border: 1px solid #444; border-radius: 3px;
   padding: 0 13px; height: 38px; font-size: 14.5px; font-weight: 700; flex: 0 0 auto;
 }
-.btn:active { background: #263453; }
-.btn.warn-on { background: #8a5a00; border-color: #ffb020; color: #ffe9b8; }
-.btn.active { background: #3d2c05; border-color: #ffd23c; color: #ffe9b8; }
+.btn:active { background: #303030; }
+.btn.warn-on { background: #6b4a00; border-color: #a67c00; color: #ffe1a8; }
+.btn.active { background: #e8e8e8; border-color: #fff; color: #111; }
 .clock {
   font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
-  font-size: 27px; font-weight: 700; letter-spacing: 2px; line-height: 1.05;
-  color: #ffb020; text-shadow: 0 0 10px rgba(255,176,32,.55);
+  font-size: 27px; font-weight: 700; letter-spacing: 1px; line-height: 1.05;
+  color: #ffb000;
   font-variant-numeric: tabular-nums;
 }
 
 /* ===== トラブルバナー（2段目） ===== */
 .banner {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px;
-  border-radius: 7px; padding: 0 11px; height: 38px;
-  font-size: 15px; font-weight: 700; border: 1px solid #2c5c38; background: #0d1a12; color: #bfe8c9;
+  border-radius: 3px; padding: 0 11px; height: 38px;
+  font-size: 15px; font-weight: 700; border: 1px solid #2e5c38; background: #101a12; color: #cfe8d4;
   overflow: hidden;
 }
 .banner.incident {
-  border-color: #ffb020; color: #ffe9b8; background: #1d1807;
-  background-image: repeating-linear-gradient(-45deg, rgba(255,176,32,.16) 0 14px, transparent 14px 28px);
+  border-color: #a67c00; color: #ffe1a8; background: #1c1708;
 }
-.banner .tag { background: #ffb020; color: #1a1200; border-radius: 4px; padding: 2px 8px; font-size: 13px; flex: 0 0 auto; }
-.banner .tag.ok { background: #2e9e52; color: #fff; }
+.banner .tag { background: #c98a00; color: #140e00; border-radius: 2px; padding: 2px 8px; font-size: 13px; flex: 0 0 auto; }
+.banner .tag.ok { background: #2e7d42; color: #fff; }
 .banner .msg { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
 .banner .sub { flex: 1 1 auto; min-width: 0; }
 .banner .sub { font-weight: 400; font-size: 12.5px; opacity: .85; overflow: hidden; text-overflow: ellipsis; }
@@ -106,15 +103,15 @@ button:disabled { cursor: not-allowed; opacity: .38; }
 
 /* ===== 配線図（横スクロール） ===== */
 .board-box {
-  flex: 1 1 auto; min-height: 0; background: #0a0d14; border: 1px solid #26314a; border-radius: 10px;
+  flex: 1 1 auto; min-height: 0; background: #0e0e0f; border: 1px solid #333; border-radius: 3px;
   overflow-x: auto; overflow-y: hidden; position: relative;
-  scrollbar-width: thin; scrollbar-color: #3d4c70 #0a0d14;
+  scrollbar-width: thin; scrollbar-color: #4a4a4a #0e0e0f;
   cursor: grab; touch-action: pan-x pan-y;
 }
 .board-box:active { cursor: grabbing; }
 .board-box::-webkit-scrollbar { height: 8px; }
-.board-box::-webkit-scrollbar-thumb { background: #3d4c70; border-radius: 4px; }
-.board-box::-webkit-scrollbar-track { background: #0a0d14; }
+.board-box::-webkit-scrollbar-thumb { background: #4a4a4a; border-radius: 2px; }
+.board-box::-webkit-scrollbar-track { background: #0e0e0f; }
 .board-inner { margin: 0 auto; }
 svg.board { display: block; }
 svg.board [data-train], svg.board [data-station] { cursor: pointer; }
@@ -122,57 +119,72 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
 /* ===== 下部バー ===== */
 .bottombar { font-size: 15px; }
 .sel-info { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
-.sel-info .hint { font-weight: 400; color: #9a9ea8; font-size: 12.5px; }
+.sel-info .hint { font-weight: 400; color: #999; font-size: 12.5px; }
 .sel-info .late { color: #ff7b7b; }
 .sel-info .delay-badge {
-  display: inline-block; background: #1a2438; border: 1px solid #ffb020; color: #ffd23c;
-  border-radius: 999px; padding: 1px 9px; font-size: 13px; font-weight: 800; vertical-align: 1px;
+  display: inline-block; background: #1c1c1c; border: 1px solid #a67c00; color: #ffcf5c;
+  border-radius: 3px; padding: 1px 8px; font-size: 13px; font-weight: 800; vertical-align: 1px;
 }
-.sel-info .delay-badge.ontime { border-color: #35d65a; color: #8ff0a8; }
-.sel-info .pf { color: #a9d2ff; font-weight: 800; }
+.sel-info .delay-badge.ontime { border-color: #2e7d42; color: #9fd8ae; }
+.sel-info .pf { color: #cfe3ff; font-weight: 800; }
 .ticker {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px;
-  border: 1px solid #8a5a00; background: #141007; border-radius: 999px; padding: 0 13px; height: 38px; overflow: hidden;
+  border: 1px solid #6b5510; background: #171307; border-radius: 3px; padding: 0 13px; height: 38px; overflow: hidden;
 }
-.ticker .tag { background: #ffb020; color: #1a1200; font-weight: 800; border-radius: 4px; padding: 1px 8px; flex: 0 0 auto; font-size: 13.5px; }
-.ticker .time { color: #9a9ea8; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+.ticker .tag { background: #c98a00; color: #140e00; font-weight: 800; border-radius: 2px; padding: 1px 8px; flex: 0 0 auto; font-size: 13.5px; }
+.ticker .time { color: #999; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 .ticker .text { overflow: hidden; text-overflow: ellipsis; }
 
 /* ===== 列車×駅 指示メニュー（スクロールなしで全項目表示） ===== */
 .menu {
   position: fixed; z-index: 40; width: min(384px, 96vw);
   max-height: calc(100dvh - 14px); overflow: hidden;
-  background: #17181a; border: 1px solid #55585f; border-radius: 12px;
-  box-shadow: 0 14px 44px rgba(0,0,0,.78); padding: 11px;
+  background: #191919; border: 1px solid #555; border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.65); padding: 10px;
   display: none;
 }
 .menu.open { display: block; }
 .menu-head { display: flex; align-items: center; gap: 8px; }
-.menu-title { flex: 1; font-size: 18px; font-weight: 800; color: #ffd23c; line-height: 1.3; }
-.menu-close { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 7px; background: #232529; color: #fff; border: 1px solid #3c3f46; font-size: 16px; }
-.menu-sub { font-size: 13px; color: #c9ccd4; line-height: 1.5; margin: 3px 0 9px; }
+.menu-title { flex: 1; font-size: 17.5px; font-weight: 800; color: #f0f0f0; line-height: 1.3; }
+.menu-close { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 3px; background: #222; color: #fff; border: 1px solid #444; font-size: 16px; }
+.menu-sub { font-size: 13px; color: #c4c4c4; line-height: 1.5; margin: 3px 0 9px; }
 .menu-sub .late { color: #ff7b7b; font-weight: 800; }
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .menu-item {
   display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
-  background: #101112; color: #f2f2f2; border: 1px solid #3a3d43; border-radius: 9px;
-  padding: 8px 10px; font-size: 16px; font-weight: 800; min-height: 48px;
+  background: #111; color: #f0f0f0; border: 1px solid #3d3d3d; border-radius: 3px;
+  padding: 7px 10px; font-size: 15.5px; font-weight: 800; min-height: 46px;
 }
-.menu-item:active:not(:disabled) { background: #26282c; }
-.menu-item .desc { display: block; font-size: 11px; font-weight: 400; color: #9a9ea8; margin-top: 1px; line-height: 1.4; }
+.menu-item:active:not(:disabled) { background: #262626; }
+.menu-item .desc { display: block; font-size: 11px; font-weight: 400; color: #999; margin-top: 1px; line-height: 1.4; }
 .menu-item .grow { flex: 1; min-width: 0; }
-.menu-item .badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; border-radius: 5px; padding: 2px 7px; background: #2c2e33; color: #b9bcc4; }
-.menu-item .badge.on { background: #8a5a00; color: #ffe9b8; border: 1px solid #ffb020; }
-.menu-item .badge.plan { background: #173a63; color: #a9d2ff; border: 1px solid #4da3ff; }
+.menu-item .badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; border-radius: 2px; padding: 2px 7px; background: #2c2c2c; color: #bbb; }
+.menu-item .badge.on { background: #6b4a00; color: #ffe1a8; border: 1px solid #a67c00; }
+.menu-item .badge.plan { background: #1d3550; color: #cfe3ff; border: 1px solid #4a7ab5; }
 .menu-item.danger { border-color: #6e2a2a; color: #ffb3b3; }
 .menu-item.confirm { background: #8c1d22; color: #fff; border-color: #ff5a5a; }
 .menu-item.wide { grid-column: 1 / -1; }
-.enpatsu { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; background: #101112; border: 1px solid #3a3d43; border-radius: 9px; padding: 5px 10px; min-height: 48px; }
+.enpatsu { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; background: #111; border: 1px solid #3d3d3d; border-radius: 3px; padding: 5px 10px; min-height: 46px; }
 .enpatsu .grow { flex: 1; font-size: 16px; font-weight: 800; }
-.enpatsu .desc { display: block; font-size: 11px; font-weight: 400; color: #9a9ea8; }
-.enpatsu button { width: 42px; height: 38px; border-radius: 7px; background: #232529; color: #fff; border: 1px solid #3c3f46; font-size: 19px; font-weight: 800; }
+.enpatsu .desc { display: block; font-size: 11px; font-weight: 400; color: #999; }
+.enpatsu button { width: 42px; height: 36px; border-radius: 3px; background: #222; color: #fff; border: 1px solid #444; font-size: 19px; font-weight: 800; }
 .enpatsu .val { min-width: 54px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
-.menu-note { font-size: 11.5px; color: #9a9ea8; line-height: 1.45; margin: 8px 2px 0; }
+.platform-row {
+  display: flex; align-items: stretch; gap: 7px; margin: 0 0 7px;
+  background: #111; border: 1px solid #3d3d3d; border-radius: 3px; padding: 7px 10px;
+}
+.platform-row .pf-label { flex: 1 1 auto; min-width: 0; font-size: 15.5px; font-weight: 800; line-height: 1.25; }
+.platform-row .pf-label .desc { display: block; font-size: 11px; font-weight: 400; color: #999; margin-top: 1px; line-height: 1.4; }
+.pf-btn {
+  flex: 0 0 auto; min-width: 76px; padding: 4px 8px; border-radius: 3px;
+  background: #1c1c1c; color: #eee; border: 1px solid #555;
+  font-size: 17px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.pf-btn small { display: block; font-size: 10.5px; font-weight: 600; color: #999; }
+.pf-btn.sel { background: #e8e8e8; border-color: #fff; color: #111; }
+.pf-btn.sel small { color: #444; }
+.pf-btn.occupied:not(.sel) { border-color: #8c4a3a; color: #e8b4a4; }
+.menu-note { font-size: 11.5px; color: #999; line-height: 1.45; margin: 8px 2px 0; }
 
 /* ===== モーダル ===== */
 .overlay {
@@ -181,33 +193,33 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
 }
 .overlay.open { display: flex; }
 .modal {
-  background: #1a1b1e; border: 1px solid #45484f; border-radius: 14px;
+  background: #191919; border: 1px solid #4a4a4a; border-radius: 4px;
   max-width: 660px; width: 100%; max-height: 94dvh; overflow-y: auto; padding: 16px 18px 14px;
 }
 .modal h2 { margin: 0 0 8px; font-size: 22px; }
 .modal p, .modal li { font-size: 14.5px; line-height: 1.65; color: #e6e7ea; }
 .modal ul { margin: 6px 0; padding-left: 1.3em; }
 .modal .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.modal .btnrow button { flex: 1 1 40%; font-size: 16px; height: 48px; background: #232529; color: #f2f2f2; border: 1px solid #3c3f46; border-radius: 8px; font-weight: 700; }
-.modal .btnrow button.blue { background: #1c5fd6; border-color: #2f74e8; }
+.modal .btnrow button { flex: 1 1 40%; font-size: 16px; height: 48px; background: #222; color: #f0f0f0; border: 1px solid #444; border-radius: 3px; font-weight: 700; }
+.modal .btnrow button.blue { background: #2456a6; border-color: #3a6db8; }
 .dia-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
 .dia-card {
-  text-align: left; border-radius: 12px; padding: 11px 14px; cursor: pointer;
-  background: #101623; color: #f2f2f2; border: 1px solid #33436b; border-top: 4px solid #f15a22;
+  text-align: left; border-radius: 3px; padding: 11px 14px; cursor: pointer;
+  background: #141414; color: #f0f0f0; border: 1px solid #3d3d3d; border-top: 3px solid #d35400;
   font-size: 19px; font-weight: 900; line-height: 1.25;
 }
-.dia-card small { display: block; font-size: 12.5px; font-weight: 600; color: #aebbd6; margin-top: 2px; line-height: 1.45; }
-.dia-card:active { background: #1a2438; }
-.dia-card.current { border-color: #ffd23c; background: #241d08; }
-.type-tag { display: inline-block; border: 2px solid; border-radius: 6px; padding: 0 7px; font-weight: 800; font-size: 13.5px; line-height: 1.5; vertical-align: 1px; }
+.dia-card small { display: block; font-size: 12.5px; font-weight: 600; color: #aaa; margin-top: 2px; line-height: 1.45; }
+.dia-card:active { background: #222; }
+.dia-card.current { border-color: #e8e8e8; background: #202020; }
+.type-tag { display: inline-block; border: 2px solid; border-radius: 2px; padding: 0 7px; font-weight: 800; font-size: 13.5px; line-height: 1.5; vertical-align: 1px; }
 .legend-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .chip {
-  background: #101112; border: 2px solid #e07a1e; color: #fff; border-radius: 8px;
+  background: #111; border: 2px solid #d35400; color: #fff; border-radius: 3px;
   padding: 5px 11px; font-size: 16px; font-weight: 800; line-height: 1.3; text-align: left; min-height: 46px;
 }
-.chip small { display: block; font-size: 11px; font-weight: 400; color: #b9bcc4; }
-.chip.sel { background: #3d2c05; border-color: #ffd23c !important; }
+.chip small { display: block; font-size: 11px; font-weight: 400; color: #aaa; }
+.chip.sel { background: #262626; border-color: #fff !important; }
 .chip .late { color: #ff7b7b; font-weight: 800; }
 .chip .held { color: #ffd23c; font-weight: 800; }
 .chip .failed { color: #ff7b7b; font-weight: 800; }
@@ -223,7 +235,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
 .rotate p { font-size: 16px; line-height: 1.8; color: #e6e7ea; margin: 4px 0; max-width: 430px; }
 .rotate button {
   margin-top: 26px; min-width: 220px; height: 54px; font-size: 17px; font-weight: 700;
-  background: #232529; color: #fff; border: 1px solid #6d7078; border-radius: 10px;
+  background: #222; color: #fff; border: 1px solid #666; border-radius: 3px;
 }
 @media (orientation: portrait) and (max-width: 900px) {
   .rotate:not(.dismissed) { display: flex; }
@@ -257,6 +269,9 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   .menu-sub { font-size: 12px; margin-bottom: 6px; line-height: 1.4; }
   .menu-grid { gap: 5px; }
   .menu-item, .enpatsu { min-height: 40px; padding: 5px 9px; font-size: 14.5px; }
+  .platform-row { padding: 5px 9px; margin-bottom: 5px; }
+  .platform-row .pf-label { font-size: 14.5px; }
+  .pf-btn { min-width: 68px; font-size: 15.5px; padding: 3px 6px; }
   .menu-item .desc, .enpatsu .desc { font-size: 10.5px; }
   .enpatsu button { width: 36px; height: 32px; }
   .menu-note { margin-top: 5px; font-size: 10.5px; }
@@ -314,7 +329,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
       <span class="clock-label" id="dia-label">朝ダイヤ</span>
       <span class="clock" id="clock">06:00:00</span>
     </div>
-    <button id="btn-pause" class="green" type="button">▶ 開始</button>
+    <button id="btn-pause" class="green" type="button">開始</button>
     <div class="speed-seg" role="group" aria-label="倍速選択">
       <button type="button" data-speed="1">1×</button>
       <button type="button" data-speed="2">2×</button>
@@ -329,7 +344,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   <div class="subbar">
     <button class="btn" id="btn-fit" type="button">全体を見る</button>
     <button class="btn" id="btn-trains" type="button">列車一覧</button>
-    <button class="btn hide-sm" id="btn-restart" type="button">↻ 最初から</button>
+    <button class="btn hide-sm" id="btn-restart" type="button">最初から</button>
     <button class="btn hide-sm" id="btn-step" type="button" title="1分早送り">+1分</button>
     <div class="banner" id="banner"></div>
   </div>
@@ -386,14 +401,15 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
    ゲーム用に簡略化している。新宿始発の一部快速は省略。
    三鷹では折返しせず、下りは三鷹以西へ直通、上りは三鷹以西から
    時刻表どおり入ってくる。折返し指示ができるのは新宿・中野
-   （東京は始発・終着、待避は東京・新宿・中野）。
+   （東京は終着駅で待避・折返しなし、待避・折返しは新宿・中野）。
+   三鷹以西も線路は続いており、下りは画面外へ抜け、上りは画面外から入る。
    種別: 快速 / 中央特快 / 青梅特快 / 通勤快速（夕方下り）/
          通勤特快（朝上り）/ 特急あずさ・かいじ
    トラブル: 信号故障 / 非常停止ボタン押下 / 線路内人立ち入り /
              車両故障 / 踏切内車立ち往生
    ============================================================ */
 var STATIONS = [
-  { name: "東京",     pos: 0.0,  turnback: true },
+  { name: "東京",     pos: 0.0 },
   { name: "神田",     pos: 1.3 },
   { name: "御茶ノ水", pos: 2.6 },
   { name: "四ツ谷",   pos: 6.6 },
@@ -582,7 +598,7 @@ function parseTable(table, dir, dia, entries) {
         });
       } else {
         entries.push({
-          at: depMin - 0.7 - dia.start, legStart: depMin - dia.start, dir: -1, type: type,
+          at: depMin - 1.7 - dia.start, legStart: depMin - dia.start, dir: -1, type: type,
           number: hm, fullName: null, dest: "東京",
           origin: "三鷹" + hmLabel(hm) + "発",
           spawnStation: LAST, spawnDep: depMin - dia.start, exitIdx: 0
@@ -609,7 +625,7 @@ function buildSchedule(diaKey) {
     var arrMin = hmToMin(d[0]), entryMin = arrMin - 12; // 三鷹通過は推定
     if (entryMin < dia.start - 40 || entryMin >= dia.end) return;
     entries.push({
-      at: entryMin - dia.start, legStart: entryMin - dia.start, dir: -1, type: d[1],
+      at: entryMin - 1.8 - dia.start, legStart: entryMin - dia.start, dir: -1, type: d[1],
       number: d[3], fullName: TYPES[d[1]].name + d[3] + "号", dest: d[2],
       origin: "新宿" + hmLabel(d[0]) + "着", spawnRun: true,
       exitIdx: d[2] === "東京" ? 0 : 4
@@ -619,7 +635,7 @@ function buildSchedule(diaKey) {
     var entryMin = hmToMin(hm) - 13; // 三鷹通過は推定
     if (entryMin < dia.start - 40 || entryMin >= dia.end) return;
     entries.push({
-      at: entryMin - dia.start, legStart: entryMin - dia.start, dir: -1, type: "commuter",
+      at: entryMin - 1.8 - dia.start, legStart: entryMin - dia.start, dir: -1, type: "commuter",
       number: hm, fullName: null, dest: "東京",
       origin: "新宿" + hmLabel(hm) + "発", spawnRun: true, exitIdx: 0
     });
@@ -660,25 +676,72 @@ function newState(dia, randomMode) {
   };
 }
 
-/* 番線の割当（推定）。東京1・2番線、新宿は上り7・8・9・10／下り9・11・12、
-   特急は新宿上り7番線・下り9・10番線。 */
-function assignPlatforms(tr) {
-  if (isLimited(tr)) {
-    tr.tokyoPlatform = tr.dir > 0 ? 2 : 1;
-    tr.shinjukuPlatform = tr.dir > 0 ? (tr.type === "azusa" ? 9 : 10) : 7;
-  } else if (tr.dir > 0) {
-    tr.tokyoPlatform = tr.number % 3 === 0 ? 2 : 1;
-    tr.shinjukuPlatform = (tr.type === "chuo" || tr.type === "ome" || tr.type === "tsukin")
-      ? 9 : (tr.number % 2 === 0 ? 11 : 12);
-  } else {
-    tr.tokyoPlatform = tr.number % 3 === 0 ? 1 : 2;
-    tr.shinjukuPlatform = tr.type === "commuter" ? 8 : [8, 9, 10][tr.number % 3];
+/* 番線の割当（推定）と選択可能番線。
+   東京1・2番線（終着駅）。新宿の普通列車は上り7・8番線／下り11・12番線のみで、
+   特急ホーム（下り9・10番線など）には入線できない。特急は上り7番線／下り9・10番線。 */
+function allowedPlatforms(tr, idx) {
+  if (idx === 0) return [1, 2];
+  if (idx === 4) {
+    if (TYPES[tr.type].limited) return tr.dir > 0 ? [9, 10] : [7];
+    return tr.dir > 0 ? [11, 12] : [7, 8];
   }
+  return [];
+}
+function preferredPlatform(typeKey, dir, number, idx) {
+  if (idx === 0) {
+    if (TYPES[typeKey].limited) return dir > 0 ? 2 : 1;
+    return number % 2 === 0 ? 2 : 1;
+  }
+  if (TYPES[typeKey].limited) return dir > 0 ? (typeKey === "azusa" ? 9 : 10) : 7;
+  if (dir > 0) {
+    return (typeKey === "chuo" || typeKey === "ome" || typeKey === "tsukin")
+      ? 11 : (number % 2 === 0 ? 11 : 12);
+  }
+  return (typeKey === "chuo" || typeKey === "ome") ? 7 : 8;
+}
+function platformOccupant(idx, pf, exceptId) {
+  for (var i = 0; i < S.trains.length; i++) {
+    var o = S.trains[i];
+    if (o.id === exceptId || o.state !== "dwell" || o.stationIdx !== idx) continue;
+    if (platformAt(o, idx) === pf) return o;
+  }
+  return null;
+}
+function assignPlatforms(tr) {
+  [0, 4].forEach(function (idx) {
+    var allowed = allowedPlatforms(tr, idx);
+    var plan = peekPlan(tr, idx);
+    var pf = plan && allowed.indexOf(plan.platform) >= 0
+      ? plan.platform
+      : preferredPlatform(tr.type, tr.dir, tr.number, idx);
+    if (platformOccupant(idx, pf, tr.id)) {
+      var free = allowed.filter(function (a) { return !platformOccupant(idx, a, tr.id); });
+      if (free.length && !(plan && plan.platform === pf)) pf = free[0];
+    }
+    if (idx === 0) tr.tokyoPlatform = pf; else tr.shinjukuPlatform = pf;
+  });
 }
 function platformAt(tr, idx) {
   if (idx === 0) return tr.tokyoPlatform;
   if (idx === 4) return tr.shinjukuPlatform;
   return null;
+}
+/* 進路（番線）を設定する。駅構内・接近中なら横移動として見せる */
+function setPlatform(tr, idx, pf) {
+  if (allowedPlatforms(tr, idx).indexOf(pf) < 0) return false;
+  var fromY = trainDisplayY(tr);
+  if (idx === 0) tr.tokyoPlatform = pf; else if (idx === 4) tr.shinjukuPlatform = pf;
+  else return false;
+  tr.laneAnim = null;
+  var toY = trainDisplayY(tr);
+  if (Math.abs(toY - fromY) > 2)
+    tr.laneAnim = { fromY: fromY, start: performance.now(), dur: 650 };
+  return true;
+}
+/* 選択した番線が使用中なら、その列車を返す（入線できず手前で待つ） */
+function platformConflict(tr, idx) {
+  if (idx !== 0 && idx !== 4) return null;
+  return platformOccupant(idx, platformAt(tr, idx), tr.id);
 }
 
 function makeTrain(dir, legStart, number, typeKey, opts) {
@@ -693,27 +756,55 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
     dest: opts.dest || destFor(typeKey, dir), origin: opts.origin || "",
     fullName: opts.fullName || null,
     exitIdx: opts.exitIdx !== undefined ? opts.exitIdx : (dir > 0 ? LAST : 0),
-    tokyoPlatform: 1, shinjukuPlatform: 11, done: false
+    tokyoPlatform: 1, shinjukuPlatform: 11, done: false, exitRun: false, laneAnim: null
   };
-  assignPlatforms(tr);
   var offs = offsets(tr), elapsed = S.t - legStart, i, idx;
   var order = [];
   for (i = 0; i <= LAST; i++) order.push(dir > 0 ? i : LAST - i);
-  if (opts.spawnStation !== undefined && opts.spawnStation !== null &&
+  if (opts.spawnStation === LAST && dir < 0 &&
       S.t <= (opts.spawnDep !== undefined ? opts.spawnDep : legStart) + 0.01) {
-    // 始発駅（東京・三鷹・新宿）で発車時刻まで停車中
+    // 上り列車は三鷹以西から入ってきて、三鷹に停車してから発車する
+    var arrT = (opts.spawnDep !== undefined ? opts.spawnDep : legStart) - DWELL;
+    if (S.t < arrT - 0.01) {
+      tr.state = "run";
+      tr.nextIdx = LAST;
+      tr.stationIdx = -1;
+      tr.pos = LINE_END + Math.min(2.35, (arrT - S.t) * 1.15);
+      tr.speed = 1.1;
+      tr.onboard = 900;
+      tr.status = destName(tr) + "方面へ運転中";
+    } else {
+      tr.stationIdx = LAST;
+      tr.pos = STATIONS[LAST].pos;
+      tr.dwellUntil = opts.spawnDep !== undefined ? opts.spawnDep : legStart;
+      tr.onboard = 900;
+      tr.status = "三鷹停車中";
+    }
+  } else if (opts.spawnStation !== undefined && opts.spawnStation !== null &&
+      S.t <= (opts.spawnDep !== undefined ? opts.spawnDep : legStart) + 0.01) {
+    // 始発駅（東京・新宿）で発車時刻まで停車中
     tr.stationIdx = opts.spawnStation;
     tr.pos = STATIONS[opts.spawnStation].pos;
     tr.dwellUntil = opts.spawnDep !== undefined ? opts.spawnDep : legStart;
     tr.status = STATIONS[opts.spawnStation].name + "停車中";
   } else if (opts.spawnRun && elapsed <= 0.01) {
-    // 三鷹を通過して区間へ入る列車（通勤特快・特急上り）
+    // 三鷹以西から入ってきて三鷹を通過する列車（通勤特快・特急上り）
     tr.state = "run";
-    tr.nextIdx = order[1];
+    tr.nextIdx = LAST;
     tr.stationIdx = -1;
-    tr.pos = STATIONS[order[0]].pos;
-    tr.speed = 1.0;
+    tr.pos = LINE_END + Math.min(2.35, Math.max(0, -elapsed) * 1.3);
+    tr.speed = 1.3;
     tr.onboard = 1100;
+    tr.status = destName(tr) + "方面へ運転中";
+  } else if (dir > 0 && elapsed > offs[LAST].dep) {
+    // 既に三鷹を出て三鷹以西を走っている下り列車
+    tr.state = "run";
+    tr.exitRun = true;
+    tr.nextIdx = LAST + 1;
+    tr.stationIdx = -1;
+    tr.pos = LINE_END + (elapsed - offs[LAST].dep) * 1.2;
+    tr.speed = 1.2;
+    tr.onboard = 700;
     tr.status = destName(tr) + "方面へ運転中";
   } else {
     for (i = 0; i < order.length; i++) {
@@ -740,13 +831,19 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
       }
     }
     if (tr.state === "dwell" && tr.dwellUntil === 0) {
-      // 区間の端まで来ている（到着直後として扱う）
-      tr.stationIdx = order[order.length - 1];
-      tr.pos = STATIONS[tr.stationIdx].pos;
-      tr.dwellUntil = S.t + 0.4;
-      tr.status = STATIONS[tr.stationIdx].name + "停車中";
+      if (dir > 0) {
+        tr.state = "run"; tr.exitRun = true; tr.nextIdx = LAST + 1; tr.stationIdx = -1;
+        tr.pos = LINE_END + 0.3; tr.speed = 1.2;
+        tr.status = destName(tr) + "方面へ運転中";
+      } else {
+        tr.stationIdx = order[order.length - 1];
+        tr.pos = STATIONS[tr.stationIdx].pos;
+        tr.dwellUntil = S.t + 0.4;
+        tr.status = STATIONS[tr.stationIdx].name + "停車中";
+      }
     }
   }
+  assignPlatforms(tr);
   S.trains.push(tr);
   return tr;
 }
@@ -755,7 +852,9 @@ function initDiaTrains() {
   // 開始時刻に既に区間内を走っている列車を配置し、以降は時刻表どおり順次登場させる
   buildSchedule(S.dia).forEach(function (e) {
     var offs = OFFSETS[e.type][e.dir > 0 ? "down" : "up"];
-    var exitAt = e.legStart + offs[e.exitIdx].arr + 0.6;
+    var exitAt = e.dir > 0
+      ? e.legStart + offs[LAST].dep + 2.0
+      : e.legStart + offs[e.exitIdx].arr + 0.9;
     if (exitAt <= 0) return; // 開始前に区間を抜けている
     if (e.at <= 0) {
       makeTrain(e.dir, e.legStart, e.number, e.type, e);
@@ -830,15 +929,24 @@ function addLog(msg) {
   if (S.log.length > 6) S.log.pop();
 }
 function getPlan(tr, idx) {
-  if (!tr.plan[idx]) tr.plan[idx] = { hold: false, skip: false, extra: 0, turnback: false, siding: false };
+  if (!tr.plan[idx]) tr.plan[idx] = { hold: false, skip: false, extra: 0, turnback: false, siding: false, platform: null };
   return tr.plan[idx];
 }
 function peekPlan(tr, idx) { return tr.plan[idx] || null; }
-function hasPlan(p) { return p && (p.hold || p.skip || p.extra > 0 || p.turnback || p.siding); }
+function hasPlan(p) { return p && (p.hold || p.skip || p.extra > 0 || p.turnback || p.siding || p.platform); }
 function lineOf(tr) { return tr.wrongLine ? -tr.dir : tr.dir; }
 
 function updateDelay(tr) {
   var offs = offsets(tr), sched;
+  if (tr.exitRun || tr.nextIdx > LAST || tr.pos > LINE_END + 0.001 ||
+      (tr.state === "run" && tr.nextIdx === LAST && tr.dir < 0 && tr.pos > LINE_END - 0.5)) {
+    var ref = tr.dir > 0
+      ? tr.legStart + offs[LAST].dep
+      : tr.legStart + offs[LAST].arr - (typeOf(tr).stops[LAST] ? DWELL : 0);
+    sched = ref + (tr.dir > 0 ? 1 : -1) * (tr.pos - LINE_END) / 1.2;
+    tr.delay = Math.max(0, S.t - sched);
+    return tr.delay;
+  }
   if (tr.state === "dwell") {
     sched = tr.legStart + offs[tr.stationIdx].dep;
     tr.delay = Math.max(0, S.t - sched);
@@ -862,9 +970,10 @@ function stationRelation(tr, idx) {
   return (idx - progress) * tr.dir > 0 ? "future" : "past";
 }
 function trainWhere(tr) {
-  return tr.state === "dwell"
-    ? STATIONS[tr.stationIdx].name + "駅"
-    : STATIONS[tr.nextIdx - tr.dir].name + " → " + STATIONS[tr.nextIdx].name + "間";
+  if (tr.state === "dwell") return STATIONS[tr.stationIdx].name + "駅";
+  if (tr.nextIdx > LAST) return "三鷹以西を運転中";
+  if (tr.nextIdx === LAST && tr.dir < 0 && tr.pos > LINE_END) return "三鷹以西 → 三鷹間";
+  return STATIONS[tr.nextIdx - tr.dir].name + " → " + STATIONS[tr.nextIdx].name + "間";
 }
 
 /* ---------- トラブル ---------- */
@@ -922,7 +1031,7 @@ function incidentEndMsg(inc) {
 }
 function pickFailureTrain() {
   var cands = S.trains.filter(function (tr) {
-    if (tr.state !== "run" || tr.failed || tr.wrongLine) return false;
+    if (tr.state !== "run" || tr.failed || tr.wrongLine || tr.exitRun || tr.pos > LINE_END) return false;
     var prev = STATIONS[tr.nextIdx - tr.dir].pos, next = STATIONS[tr.nextIdx].pos;
     return Math.abs(tr.pos - prev) > 0.45 && Math.abs(tr.pos - next) > 0.45;
   });
@@ -985,8 +1094,12 @@ function trainAhead(tr) {
   var best = null, bestGap = Infinity;
   S.trains.forEach(function (o) {
     if (o === tr || o.dir !== tr.dir || o.inSiding || lineOf(o) !== lineOf(tr)) return;
+    if (o.state === "dwell" && tr.state === "dwell" && o.stationIdx === tr.stationIdx) return;
+    if (o.state === "dwell" && (o.stationIdx === 0 || o.stationIdx === 4) &&
+        tr.state === "run" && tr.nextIdx === o.stationIdx &&
+        platformAt(o, o.stationIdx) !== platformAt(tr, o.stationIdx)) return;
     var gap = (o.pos - tr.pos) * tr.dir;
-    if (gap > -0.01 && gap < bestGap) { bestGap = gap; best = o; }
+    if (gap > 0.02 && gap < bestGap) { bestGap = gap; best = o; }
   });
   return best ? { train: best, gap: bestGap } : null;
 }
@@ -1016,15 +1129,17 @@ function nextSegmentInfo(tr) {
 /* 駅 fromIdx から dir 方向の次区間へ進入できるか。進入不可なら理由を返す */
 function segmentEntryBlocked(fromIdx, dir, self) {
   var to = fromIdx + dir;
-  if (to < 0 || to > LAST) return "終端";
+  for (var i = 0; i < S.incidents.length; i++) {
+    var inc0 = S.incidents[i];
+    if (inc0.type === "button" && (fromIdx === inc0.station || to === inc0.station))
+      return "非常停止ボタン押下のため発車見合わせ";
+  }
+  if (to < 0) return "終端";
+  if (to > LAST) return null; // 三鷹以西へそのまま続く
   var seg = Math.min(fromIdx, to);
   for (var i = 0; i < S.incidents.length; i++) {
     var inc = S.incidents[i];
-    if (inc.type === "button") {
-      if (fromIdx === inc.station || to === inc.station)
-        return "非常停止ボタン押下のため発車見合わせ";
-      continue;
-    }
+    if (inc.type === "button") continue;
     if (seg !== inc.seg) continue;
     if (inc.type === "person") return "線路内人立ち入りのため発車見合わせ";
     if (inc.type === "crossing") return "踏切内車立ち往生のため発車見合わせ";
@@ -1048,6 +1163,13 @@ function canDepart(tr) {
     S.trains.forEach(function (o) { if (o.id === tr.sidingWaitFor) w = o; });
     if (w && (w.pos - tr.pos) * tr.dir < 0.7) return { ok: false, reason: "待避中（後続列車の通過待ち）" };
   }
+  if (tr.stationIdx === LAST && tr.dir > 0) {
+    var blockedBeyond = segmentEntryBlocked(LAST, 1, tr);
+    if (blockedBeyond) return { ok: false, reason: blockedBeyond };
+    var aheadBeyond = trainAhead(tr);
+    if (aheadBeyond && aheadBeyond.gap < MIN_GAP + 0.1) return { ok: false, reason: "前方列車待ち" };
+    return { ok: true };
+  }
   var info = nextSegmentInfo(tr);
   if (!info) return { ok: false, reason: "終端" };
   var blocked = segmentEntryBlocked(tr.stationIdx, tr.dir, tr);
@@ -1059,6 +1181,8 @@ function canDepart(tr) {
 
 function depart(tr) {
   var fromIdx = tr.stationIdx;
+  var wasSiding = tr.inSiding;
+  var sidingY = wasSiding ? trainDisplayY(tr) : null;
   if (typeOf(tr).stops[fromIdx]) tr.onboard = Math.min(CAPACITY, tr.onboard + 140);
   var info = nextSegmentInfo(tr);
   tr.wrongLine = false;
@@ -1074,7 +1198,10 @@ function depart(tr) {
   tr.sidingWaitFor = null;
   tr.state = "run";
   tr.nextIdx = fromIdx + tr.dir;
+  tr.exitRun = tr.nextIdx > LAST;
   tr.stationIdx = -1;
+  if (wasSiding && Math.abs(trainDisplayY(tr) - sidingY) > 2)
+    tr.laneAnim = { fromY: sidingY, start: performance.now(), dur: 650 };
   tr.speed = Math.max(tr.speed, 0.05);
   tr.status = destName(tr) + "方面へ運転中";
 }
@@ -1109,9 +1236,8 @@ function arrive(tr) {
   tr.wrongLine = false;
   tr.wrongSeg = null;
   var offs = offsets(tr);
-  var isExit = idx === tr.exitIdx;
-  var isTerminal = (idx === 0 || idx === LAST);
-  if (isExit || isTerminal) tr.onboard = 0;
+  var isExit = idx === tr.exitIdx && idx !== LAST;
+  if (isExit || idx === 0) tr.onboard = 0;
   else if (typeOf(tr).stops[idx]) tr.onboard = Math.round(tr.onboard * 0.72);
   var p = peekPlan(tr, idx);
   if (p && p.turnback && STATIONS[idx].turnback && idx !== 0) {
@@ -1120,12 +1246,9 @@ function arrive(tr) {
     return;
   }
   if (isExit) {
-    // 区間の端: 下りは三鷹から先へ直通、上りは東京終着、
-    // 新宿終着の特急は新宿で終了。少し停車してから区間外へ出る
-    tr.dwellUntil = S.t + 0.6;
-    tr.status = idx === LAST ? "三鷹停車中（この先" + destName(tr) + "方面へ直通）"
-      : idx === 0 ? "東京停車中（終着）"
-      : STATIONS[idx].name + "停車中（終着）";
+    // 東京終着／新宿終着の特急。少し停車してから画面から消える（回送扱い）
+    tr.dwellUntil = S.t + 0.8;
+    tr.status = idx === 0 ? "東京停車中（終着）" : STATIONS[idx].name + "停車中（終着）";
   } else {
     var schedDep = tr.legStart + offs[idx].dep;
     tr.dwellUntil = Math.max(S.t + 0.4, schedDep);
@@ -1136,6 +1259,7 @@ function arrive(tr) {
     if (p.hold) { tr.hold = true; tr.status = STATIONS[idx].name + "停車中・抑止中"; }
     if (p.siding && !isExit && STATIONS[idx].turnback) {
       tr.inSiding = true;
+      if (idx === 4 && !isLimited(tr)) setPlatform(tr, 4, tr.dir > 0 ? 12 : 8);
       var behind = trainBehind(tr);
       tr.sidingWaitFor = behind ? behind.id : null;
       tr.dwellUntil = Math.max(tr.dwellUntil, S.t + 2);
@@ -1146,6 +1270,7 @@ function arrive(tr) {
   updateDelay(tr);
 }
 function doFlip(tr) {
+  var fromY = trainDisplayY(tr);
   tr.dir = tr.newDir;
   tr.pendingFlipAt = null;
   tr.flipIsTerminal = false;
@@ -1153,13 +1278,16 @@ function doFlip(tr) {
   tr.legStart = tr.dwellUntil - offs[tr.stationIdx].dep;
   tr.exitIdx = tr.dir > 0 ? LAST : 0;
   assignPlatforms(tr);
+  if (Math.abs(trainDisplayY(tr) - fromY) > 2)
+    tr.laneAnim = { fromY: fromY, start: performance.now(), dur: 800 };
   tr.onboard = 0;
   tr.status = STATIONS[tr.stationIdx].name + "停車中";
   updateDelay(tr);
 }
 /* この駅に停まるか（種別の停車駅、または指示による臨時停車） */
 function willStop(tr, idx) {
-  if (idx === 0 || idx === LAST || idx === tr.exitIdx) return true;
+  if (idx === 0) return true;
+  if (idx === tr.exitIdx && idx !== LAST) return true;
   var p = peekPlan(tr, idx);
   if (p && (p.hold || p.siding || p.turnback || p.extra > 0)) return true;
   if (p && p.skip) return false;
@@ -1171,14 +1299,23 @@ function spawnDueTrains() {
   var remaining = [];
   S.spawnQueue.forEach(function (e) {
     if (e.at > S.t) { remaining.push(e); return; }
-    var entryPos = e.spawnStation !== undefined && e.spawnStation !== null
-      ? STATIONS[e.spawnStation].pos
-      : (e.dir > 0 ? STATIONS[0].pos : STATIONS[LAST].pos);
-    var clearDist = e.spawnRun ? 0.45 : (e.spawnStation === 4 ? 0.3 : 0.65);
-    var blocked = S.trains.some(function (o) {
-      return o.dir === e.dir && lineOf(o) === e.dir && Math.abs(o.pos - entryPos) < clearDist;
-    });
-    if (blocked) { remaining.push(e); return; } // 入口が空くまで登場を遅らせる（遅れとして表示）
+    var blocked = false;
+    if (e.dir < 0 && (e.spawnRun || e.spawnStation === LAST)) {
+      // 三鷹以西の入口が空くまで入ってこない
+      blocked = S.trains.some(function (o) { return o.dir < 0 && o.pos > LINE_END + 0.85; });
+    } else if (e.spawnStation === 0 || e.spawnStation === 4) {
+      // 使用できる番線がすべて塞がっていたら登場を遅らせる
+      var allowed = allowedPlatforms(e, e.spawnStation);
+      blocked = allowed.every(function (pf) { return !!platformOccupant(e.spawnStation, pf, null); });
+    } else {
+      var entryPos = e.spawnStation !== undefined && e.spawnStation !== null
+        ? STATIONS[e.spawnStation].pos
+        : (e.dir > 0 ? STATIONS[0].pos : STATIONS[LAST].pos);
+      blocked = S.trains.some(function (o) {
+        return o.dir === e.dir && lineOf(o) === e.dir && Math.abs(o.pos - entryPos) < 0.65;
+      });
+    }
+    if (blocked) { remaining.push(e); return; }
     makeTrain(e.dir, e.legStart, e.number, e.type, e);
   });
   S.spawnQueue = remaining;
@@ -1200,7 +1337,7 @@ function step(dt) {
   S.trains.slice().forEach(function (tr) {
     updateDelay(tr);
     if (tr.state === "dwell") {
-      if (tr.stationIdx === tr.exitIdx &&
+      if (tr.stationIdx === tr.exitIdx && tr.stationIdx !== LAST &&
           S.t >= tr.dwellUntil && !tr.hold && !tr.failed && tr.pendingFlipAt === null &&
           !(peekPlan(tr, tr.stationIdx) && peekPlan(tr, tr.stationIdx).turnback)) {
         tr.done = true; // 区間外へ出た
@@ -1214,9 +1351,14 @@ function step(dt) {
       }
       return;
     }
-    var targetPos = STATIONS[tr.nextIdx].pos;
+    var targetPos = tr.nextIdx > LAST ? LINE_END + 2.45 : STATIONS[tr.nextIdx].pos;
     var distToStation = (targetPos - tr.pos) * tr.dir;
     var stopDist = distToStation;
+    var pfConflict = null;
+    if (!tr.exitRun && (tr.nextIdx === 0 || tr.nextIdx === 4) && willStop(tr, tr.nextIdx)) {
+      pfConflict = platformConflict(tr, tr.nextIdx);
+      if (pfConflict) stopDist = Math.min(stopDist, distToStation - 0.38);
+    }
     var ahead = trainAhead(tr);
     if (ahead) stopDist = Math.min(stopDist, ahead.gap - MIN_GAP);
     var type = typeOf(tr);
@@ -1229,7 +1371,8 @@ function step(dt) {
     tr.speed += Math.max(-maxDv, Math.min(maxDv, dv));
     if (tr.speed < 0) tr.speed = 0;
     var move = tr.speed * dt;
-    if (move >= distToStation && distToStation <= stopDist + 1e-9) {
+    if (move >= distToStation - 0.01 && distToStation <= stopDist + 0.01) {
+      if (tr.nextIdx > LAST) { tr.done = true; return; }
       var idx = tr.nextIdx;
       if (!willStop(tr, idx) && !segmentEntryBlocked(idx, tr.dir, tr)) {
         var p = peekPlan(tr, idx);
@@ -1237,6 +1380,7 @@ function step(dt) {
         if (p && p.skip) addLog(trainFull(tr) + " は" + STATIONS[idx].name + "を臨時通過しました。");
         delete tr.plan[idx];
         tr.nextIdx = idx + tr.dir;
+        tr.exitRun = tr.nextIdx > LAST;
         tr.speed = Math.max(tr.speed, 0.55);
         tr.status = destName(tr) + "方面へ運転中";
       } else {
@@ -1244,9 +1388,12 @@ function step(dt) {
       }
     } else {
       if (ahead) move = Math.min(move, Math.max(0, ahead.gap - MIN_GAP));
+      if (stopDist < distToStation) move = Math.min(move, Math.max(0, stopDist));
       tr.pos += tr.dir * move;
       tr.status = tr.failed ? "車両故障で停止中"
-        : (tr.speed < 0.03 ? "信号待ちで停止中" : destName(tr) + "方面へ運転中");
+        : (pfConflict && tr.speed < 0.03
+            ? STATIONS[tr.nextIdx].name + platformAt(tr, tr.nextIdx) + "番線使用中のため信号待ち"
+            : (tr.speed < 0.03 ? "信号待ちで停止中" : destName(tr) + "方面へ運転中"));
     }
     updateDelay(tr);
   });
@@ -1317,6 +1464,7 @@ function menuToggleSiding(tr, idx) {
       addLog(trainFull(tr) + " の待避を終了しました。");
     } else {
       tr.inSiding = true;
+      if (idx === 4 && !isLimited(tr)) setPlatform(tr, 4, tr.dir > 0 ? 12 : 8);
       var behind = trainBehind(tr);
       tr.sidingWaitFor = behind ? behind.id : null;
       tr.dwellUntil = Math.max(tr.dwellUntil, S.t + 2);
@@ -1341,12 +1489,21 @@ function menuTurnback(tr, idx) {
   } else {
     var p = getPlan(tr, idx);
     p.turnback = !p.turnback;
-    if (p.turnback) { p.skip = false; p.siding = false; }
+    if (p.turnback) { p.skip = false; p.siding = false; p.platform = null; }
     addLog(p.turnback
       ? trainFull(tr) + " は" + STATIONS[idx].name + "で打ち切り折返しします。"
       : trainFull(tr) + " の" + STATIONS[idx].name + "での折返し予約を取り消しました。");
     afterMenuAction();
   }
+}
+function menuSetPlatform(tr, idx, pf) {
+  if (allowedPlatforms(tr, idx).indexOf(pf) < 0) return;
+  getPlan(tr, idx).platform = pf;
+  setPlatform(tr, idx, pf);
+  var occ = platformOccupant(idx, pf, tr.id);
+  addLog(trainFull(tr) + " は" + STATIONS[idx].name + pf + "番線に入線します。" +
+    (occ ? "現在" + trainShort(occ) + "が使用中のため、手前で待つ場合があります。" : ""));
+  afterMenuAction();
 }
 function menuCancel(tr) {
   if (S.confirmCancelId !== tr.id) {
@@ -1374,11 +1531,11 @@ function afterMenuAction() {
 /* ---------- 配線図の描画 ---------- */
 var BOARD_W = 3180, BOARD_H = 460;
 var ST_X0 = 160, ST_DX = 260;
-var Y_UP = 210, Y_DOWN = 310;
+var Y_UP = 206, Y_DOWN = 308;
 function stationX(i) { return ST_X0 + i * ST_DX; }
 function xOf(pos) {
-  if (pos <= 0) return stationX(0);
-  if (pos >= LINE_END) return stationX(LAST);
+  if (pos < 0) return stationX(0) + pos * 200;
+  if (pos > LINE_END) return stationX(LAST) + (pos - LINE_END) * 130;
   for (var i = 0; i < LAST; i++) {
     if (pos <= STATIONS[i + 1].pos) {
       var frac = (pos - STATIONS[i].pos) / (STATIONS[i + 1].pos - STATIONS[i].pos);
@@ -1389,9 +1546,40 @@ function xOf(pos) {
 }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
+/* 番線ごとの線路の縦位置。東京は車止め付きの終端2線、
+   新宿は7・8（上り）／9・10（特急）／11・12（下り）の6線が扇形に開く */
+var TOKYO_LANE = { 1: 218, 2: 296 };
+var SHINJUKU_LANE = { 7: 158, 8: 186, 9: 226, 10: 256, 11: 296, 12: 328 };
+function laneYFor(tr, idx) {
+  if (idx === 0) return TOKYO_LANE[tr.tokyoPlatform] || Y_UP;
+  if (idx === 4) return SHINJUKU_LANE[tr.shinjukuPlatform] || (tr.dir > 0 ? Y_DOWN : Y_UP);
+  return tr.dir > 0 ? Y_DOWN : Y_UP;
+}
+function blendLane(cx, idx, laneY, mainY) {
+  var d = Math.abs(cx - stationX(idx));
+  if (d <= 72) return laneY;
+  if (d >= 142) return mainY;
+  var k = (d - 72) / 70;
+  k = k * k * (3 - 2 * k);
+  return laneY + (mainY - laneY) * k;
+}
 function trainDisplayY(tr) {
-  if (tr.inSiding && tr.state === "dwell") return tr.dir > 0 ? Y_DOWN + 36 : Y_UP - 36;
-  var y = tr.dir > 0 ? Y_DOWN : Y_UP;
+  var mainY = tr.dir > 0 ? Y_DOWN : Y_UP;
+  var cx = xOf(tr.pos);
+  var y = mainY;
+  var laneIdx = null;
+  if (tr.state === "dwell" && (tr.stationIdx === 0 || tr.stationIdx === 4)) laneIdx = tr.stationIdx;
+  else if (tr.state === "run" && (tr.nextIdx === 0 || tr.nextIdx === 4)) laneIdx = tr.nextIdx;
+  else if (tr.state === "run" && tr.nextIdx - tr.dir >= 0 && tr.nextIdx - tr.dir <= LAST &&
+           (tr.nextIdx - tr.dir === 0 || tr.nextIdx - tr.dir === 4)) laneIdx = tr.nextIdx - tr.dir;
+  if (laneIdx !== null) {
+    y = blendLane(cx, laneIdx, laneYFor(tr, laneIdx), mainY);
+  } else if (tr.inSiding && tr.state === "dwell" && tr.stationIdx === 5) {
+    y = tr.dir > 0 ? Y_DOWN + 36 : Y_UP - 36;
+  } else if (tr.state === "run" && tr.nextIdx === 5) {
+    var p5 = peekPlan(tr, 5);
+    if (p5 && p5.siding) y = blendLane(cx, 5, tr.dir > 0 ? Y_DOWN + 36 : Y_UP - 36, mainY);
+  }
   if (tr.wrongLine && tr.wrongSeg !== null) {
     var a = STATIONS[tr.wrongSeg].pos, b = STATIONS[tr.wrongSeg + 1].pos;
     var frac = (tr.pos - a) / (b - a);
@@ -1400,6 +1588,14 @@ function trainDisplayY(tr) {
     k = k * k * (3 - 2 * k);
     var other = tr.dir > 0 ? Y_UP : Y_DOWN;
     y = y + (other - y) * k;
+  }
+  if (tr.laneAnim) {
+    var t = (performance.now() - tr.laneAnim.start) / tr.laneAnim.dur;
+    if (t >= 1) tr.laneAnim = null;
+    else {
+      var s = t * t * (3 - 2 * t);
+      y = tr.laneAnim.fromY + (y - tr.laneAnim.fromY) * s;
+    }
   }
   return y;
 }
@@ -1410,69 +1606,70 @@ function renderBoard() {
   var buttonStations = {};
   S.incidents.forEach(function (inc) { if (inc.type === "button") buttonStations[inc.station] = inc; });
 
-  // 駅カラム
+  // 駅名標・停車種別・番線案内（クリック判定は駅カラム全体）
   STATIONS.forEach(function (st, i) {
     var x = stationX(i);
     var isMenuSt = S.menuStation === i;
     var isButton = !!buttonStations[i];
     out.push('<g data-station="' + i + '" role="button" tabindex="0" aria-label="' + st.name + '駅を選択">');
-    out.push('<rect x="' + (x - 92) + '" y="10" width="184" height="440" fill="' +
-      (isButton ? "rgba(255,64,64,0.10)" : isMenuSt ? "rgba(255,210,60,0.07)" : "rgba(255,255,255,0.025)") +
-      '" stroke="' + (isButton ? "#ff4040" : isMenuSt ? "#ffd23c" : "#2a2c30") +
-      '" stroke-width="' + (isButton || isMenuSt ? 2.5 : 1) + '" rx="8"/>');
-    out.push('<text x="' + x + '" y="54" text-anchor="middle" font-size="38" font-weight="800" fill="#fff">' + st.name + '</text>');
-    // 停車種別チップ（通過は薄く表示）
+    out.push('<rect x="' + (x - 128) + '" y="4" width="256" height="452" fill="' +
+      (isButton ? "rgba(200,50,50,0.10)" : isMenuSt ? "rgba(216,164,0,0.07)" : "transparent") +
+      '" stroke="' + (isButton ? "#c83232" : isMenuSt ? "#d8a400" : "none") + '" stroke-width="2"/>');
+    out.push('<line x1="' + (x - 130) + '" y1="112" x2="' + (x - 130) + '" y2="448" stroke="#1e1e1e" stroke-width="1"/>');
+    out.push('<rect x="' + (x - 80) + '" y="8" width="160" height="42" fill="#181818" stroke="#4a4a4a"/>');
+    out.push('<text x="' + x + '" y="39" text-anchor="middle" font-size="33" font-weight="800" fill="#f0f0f0">' + st.name + '</text>');
     var chipTypes = diaTypeOrder();
     var chipW = Math.floor((176 - (chipTypes.length - 1) * 5) / chipTypes.length);
     var chipFont = chipTypes.length >= 6 ? 11.5 : 13;
     chipTypes.forEach(function (k, ti) {
       var type = TYPES[k], stops = type.stops[i];
       var cx = x - 88 + ti * (chipW + 5);
-      out.push('<rect x="' + cx + '" y="66" width="' + chipW + '" height="24" rx="5" fill="' +
-        (stops ? "#141518" : "rgba(255,255,255,0.03)") + '" stroke="' +
-        (stops ? type.color : "#33353a") + '" stroke-width="1.8" opacity="' + (stops ? 1 : 0.45) + '"/>');
-      out.push('<text x="' + (cx + chipW / 2) + '" y="83" text-anchor="middle" font-size="' + chipFont + '" font-weight="800" fill="' +
-        (stops ? type.color : "#6d7078") + '">' + type.short + '</text>');
+      out.push('<rect x="' + cx + '" y="56" width="' + chipW + '" height="22" fill="' +
+        (stops ? "#111" : "transparent") + '" stroke="' +
+        (stops ? type.color : "#333") + '" stroke-width="1.6" opacity="' + (stops ? 1 : 0.45) + '"/>');
+      out.push('<text x="' + (cx + chipW / 2) + '" y="72" text-anchor="middle" font-size="' + chipFont + '" font-weight="800" fill="' +
+        (stops ? type.color : "#666") + '">' + type.short + '</text>');
     });
-    // 番線・折返し情報
     if (i === 0) {
-      out.push('<rect x="' + (x - 80) + '" y="96" width="160" height="56" rx="7" fill="#0d1526" stroke="#33436b"/>');
-      out.push('<text x="' + x + '" y="117" text-anchor="middle" font-size="16.5" font-weight="800" fill="#a9d2ff">1・2番線</text>');
-      out.push('<text x="' + x + '" y="139" text-anchor="middle" font-size="12.5" fill="#8fa1c4">始発・終着／待避可</text>');
+      out.push('<text x="' + x + '" y="98" text-anchor="middle" font-size="14" font-weight="800" fill="#cfe3ff">1・2番線　終着駅</text>');
     } else if (i === 4) {
-      out.push('<rect x="' + (x - 88) + '" y="96" width="176" height="70" rx="7" fill="#0d1526" stroke="#33436b"/>');
-      out.push('<text x="' + x + '" y="115" text-anchor="middle" font-size="13.5" font-weight="800" fill="#a9d2ff">上り 7・8・9・10番線</text>');
-      out.push('<text x="' + x + '" y="134" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffd9a8">下り 9・11・12番線</text>');
-      out.push('<text x="' + x + '" y="153" text-anchor="middle" font-size="12" fill="#c9b8ff">特急 上り7／下り9・10番線</text>');
+      out.push('<text x="' + x + '" y="94" text-anchor="middle" font-size="13" font-weight="800" fill="#ddd">普通 上り7・8／下り11・12</text>');
+      out.push('<text x="' + x + '" y="112" text-anchor="middle" font-size="13" font-weight="800" fill="#b9a8e8">特急 上り7／下り9・10</text>');
     } else if (i === LAST) {
-      out.push('<rect x="' + (x - 80) + '" y="98" width="160" height="26" rx="6" fill="#10241a" stroke="#2e9e52"/>');
-      out.push('<text x="' + x + '" y="116" text-anchor="middle" font-size="13.5" font-weight="800" fill="#8ff0a8">直通（折返しなし）</text>');
+      out.push('<text x="' + x + '" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9fd8ae">三鷹以西へ続く</text>');
     } else if (st.turnback) {
-      out.push('<rect x="' + (x - 46) + '" y="98" width="92" height="24" rx="5" fill="#173a63" stroke="#4da3ff"/>');
-      out.push('<text x="' + x + '" y="115" text-anchor="middle" font-size="14.5" font-weight="800" fill="#a9d2ff">折返し可</text>');
+      out.push('<text x="' + x + '" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#cfe3ff">折返し・待避可</text>');
     }
-    out.push('<line x1="' + x + '" y1="172" x2="' + x + '" y2="444" stroke="#26282c" stroke-width="1.5"/>');
-    // ホーム
-    out.push('<rect x="' + (x - 44) + '" y="' + (Y_UP - 20) + '" width="88" height="10" rx="3" fill="#3a3d43"/>');
-    out.push('<rect x="' + (x - 44) + '" y="' + (Y_DOWN + 10) + '" width="88" height="10" rx="3" fill="#3a3d43"/>');
-    // 待避線（折返し可能駅のみ）
-    if (st.turnback) {
-      out.push('<line x1="' + (x - 84) + '" y1="' + (Y_UP - 36) + '" x2="' + (x + 84) + '" y2="' + (Y_UP - 36) + '" stroke="#565a61" stroke-width="2.5"/>');
-      out.push('<line x1="' + (x - 84) + '" y1="' + Y_UP + '" x2="' + (x - 44) + '" y2="' + (Y_UP - 36) + '" stroke="#565a61" stroke-width="2"/>');
-      out.push('<line x1="' + (x + 44) + '" y1="' + (Y_UP - 36) + '" x2="' + (x + 84) + '" y2="' + Y_UP + '" stroke="#565a61" stroke-width="2"/>');
-      out.push('<line x1="' + (x - 84) + '" y1="' + (Y_DOWN + 36) + '" x2="' + (x + 84) + '" y2="' + (Y_DOWN + 36) + '" stroke="#565a61" stroke-width="2.5"/>');
-      out.push('<line x1="' + (x - 84) + '" y1="' + Y_DOWN + '" x2="' + (x - 44) + '" y2="' + (Y_DOWN + 36) + '" stroke="#565a61" stroke-width="2"/>');
-      out.push('<line x1="' + (x + 44) + '" y1="' + (Y_DOWN + 36) + '" x2="' + (x + 84) + '" y2="' + Y_DOWN + '" stroke="#565a61" stroke-width="2"/>');
-    }
+    out.push('<line x1="' + x + '" y1="120" x2="' + x + '" y2="448" stroke="#222" stroke-width="1"/>');
     out.push('</g>');
   });
 
-  // 線路（閉塞区間ごとに色分け）＋信号機
+  out.push('<g pointer-events="none">');
+
+  // ホーム
+  STATIONS.forEach(function (st, i) {
+    var x = stationX(i);
+    if (i === 0) {
+      // 東京: 1・2番線の間の島式ホーム
+      out.push('<rect x="92" y="238" width="146" height="38" fill="#242424" stroke="#4a4a4a"/>');
+    } else if (i === 4) {
+      [169, 238, 309].forEach(function (py) {
+        out.push('<rect x="' + (x - 62) + '" y="' + py + '" width="124" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
+      });
+    } else {
+      out.push('<rect x="' + (x - 52) + '" y="' + (Y_UP - 18) + '" width="104" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
+      out.push('<rect x="' + (x - 52) + '" y="' + (Y_DOWN + 11) + '" width="104" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
+    }
+  });
+
+  // 閉塞区間の占有表示（本線のみ）
   [1, -1].forEach(function (dir) {
     var y = dir > 0 ? Y_DOWN : Y_UP;
     var blocks = [], p;
     for (p = 0; p < LINE_END - 0.01; p += 0.65) blocks.push([p, Math.min(LINE_END, p + 0.65)]);
     blocks.forEach(function (bl, bi) {
+      var x1 = Math.max(340, xOf(bl[0])), x2 = xOf(bl[1]);
+      if (x2 <= 340) return;
       var occupied = S.trains.some(function (tr) {
         return lineOf(tr) === dir && !tr.inSiding && tr.pos >= bl[0] - 0.05 && tr.pos < bl[1] + 0.05;
       });
@@ -1481,21 +1678,81 @@ function renderBoard() {
         return lineOf(tr) === dir && !tr.inSiding &&
           tr.pos >= blocks[nextIdx][0] - 0.05 && tr.pos < blocks[nextIdx][1] + 0.05;
       });
-      var color = occupied ? "#d63a3a" : (nextOcc ? "#c9a227" : "#1f7a3a");
-      out.push('<line x1="' + xOf(bl[0]) + '" y1="' + y + '" x2="' + xOf(bl[1]) + '" y2="' + y +
-        '" stroke="' + color + '" stroke-width="8" opacity="0.75"/>');
+      var color = occupied ? "#8c2b2b" : (nextOcc ? "#7a6214" : "#1e5c2e");
+      out.push('<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y +
+        '" stroke="' + color + '" stroke-width="7" opacity="0.65"/>');
     });
-    out.push('<line x1="' + (stationX(0) - 96) + '" y1="' + y + '" x2="' + (stationX(LAST) + 96) + '" y2="' + y + '" stroke="#d8d8d8" stroke-width="2.2"/>');
+  });
+
+  // 本線（東京の渡り線から三鷹以西の画面外まで）
+  out.push('<line x1="340" y1="' + Y_UP + '" x2="' + BOARD_W + '" y2="' + Y_UP + '" stroke="#d8d8d8" stroke-width="2.4"/>');
+  out.push('<line x1="340" y1="' + Y_DOWN + '" x2="' + BOARD_W + '" y2="' + Y_DOWN + '" stroke="#d8d8d8" stroke-width="2.4"/>');
+
+  // 東京: 終端2線＋車止め＋両方向への渡り線（シーサス）
+  [1, 2].forEach(function (pf) {
+    var ly = TOKYO_LANE[pf];
+    out.push('<line x1="80" y1="' + ly + '" x2="250" y2="' + ly + '" stroke="#d8d8d8" stroke-width="3"/>');
+    out.push('<line x1="250" y1="' + ly + '" x2="340" y2="' + Y_UP + '" stroke="#9a9a9a" stroke-width="2"/>');
+    out.push('<line x1="250" y1="' + ly + '" x2="340" y2="' + Y_DOWN + '" stroke="#9a9a9a" stroke-width="2"/>');
+    out.push('<rect x="68" y="' + (ly - 16) + '" width="12" height="32" fill="#222" stroke="#aaa"/>');
+    out.push('<line x1="80" y1="' + (ly - 14) + '" x2="106" y2="' + ly + '" stroke="#aaa" stroke-width="2.4"/>');
+    out.push('<line x1="80" y1="' + (ly + 14) + '" x2="106" y2="' + ly + '" stroke="#aaa" stroke-width="2.4"/>');
+    out.push('<rect x="60" y="' + (ly - 10) + '" width="8" height="20" fill="#8c2b2b" stroke="#ddd"/>');
+    out.push('<rect x="28" y="' + (ly - 11) + '" width="24" height="22" fill="#111" stroke="#555"/>');
+    out.push('<text x="40" y="' + (ly + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#eee">' + pf + '</text>');
+  });
+
+  // 新宿: 6線の扇形配線と番線表示
+  var sx = stationX(4);
+  [7, 8, 9, 10, 11, 12].forEach(function (pf) {
+    var ly = SHINJUKU_LANE[pf];
+    out.push('<line x1="' + (sx - 72) + '" y1="' + ly + '" x2="' + (sx + 72) + '" y2="' + ly + '" stroke="#d8d8d8" stroke-width="3"/>');
+    var leftMain = pf <= 8 ? Y_UP : Y_DOWN;
+    var rightMain = pf <= 8 ? Y_UP : Y_DOWN;
+    out.push('<line x1="' + (sx - 142) + '" y1="' + leftMain + '" x2="' + (sx - 72) + '" y2="' + ly + '" stroke="#9a9a9a" stroke-width="2"/>');
+    out.push('<line x1="' + (sx + 72) + '" y1="' + ly + '" x2="' + (sx + 142) + '" y2="' + rightMain + '" stroke="#9a9a9a" stroke-width="2"/>');
+    // 折返し用の渡り線（上り番線から下り本線、下り番線から上り本線へ）
+    if (pf <= 8) out.push('<line x1="' + (sx + 72) + '" y1="' + ly + '" x2="' + (sx + 142) + '" y2="' + Y_DOWN + '" stroke="#6a6a6a" stroke-width="1.6"/>');
+    if (pf >= 11) out.push('<line x1="' + (sx - 142) + '" y1="' + Y_UP + '" x2="' + (sx - 72) + '" y2="' + ly + '" stroke="#6a6a6a" stroke-width="1.6"/>');
+    [sx - 104, sx + 82].forEach(function (lx) {
+      out.push('<rect x="' + lx + '" y="' + (ly - 10) + '" width="24" height="20" fill="#111" stroke="#555"/>');
+      out.push('<text x="' + (lx + 12) + '" y="' + (ly + 5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#eee">' + pf + '</text>');
+    });
+  });
+
+  // 中野: 待避線
+  var nx = stationX(5);
+  [[Y_UP - 36, Y_UP], [Y_DOWN + 36, Y_DOWN]].forEach(function (pair) {
+    out.push('<line x1="' + (nx - 80) + '" y1="' + pair[0] + '" x2="' + (nx + 80) + '" y2="' + pair[0] + '" stroke="#9a9a9a" stroke-width="2.4"/>');
+    out.push('<line x1="' + (nx - 132) + '" y1="' + pair[1] + '" x2="' + (nx - 80) + '" y2="' + pair[0] + '" stroke="#9a9a9a" stroke-width="2"/>');
+    out.push('<line x1="' + (nx + 80) + '" y1="' + pair[0] + '" x2="' + (nx + 132) + '" y2="' + pair[1] + '" stroke="#9a9a9a" stroke-width="2"/>');
+  });
+  out.push('<text x="' + nx + '" y="' + (Y_UP - 46) + '" text-anchor="middle" font-size="12" fill="#999">待避線</text>');
+  out.push('<text x="' + nx + '" y="' + (Y_DOWN + 58) + '" text-anchor="middle" font-size="12" fill="#999">待避線</text>');
+
+  // 三鷹以西への継続表示（駅名は出さない）
+  [Y_UP, Y_DOWN].forEach(function (y) {
+    out.push('<line x1="3112" y1="' + (y - 11) + '" x2="3128" y2="' + (y + 11) + '" stroke="#888" stroke-width="2.4"/>');
+    out.push('<line x1="3134" y1="' + (y - 11) + '" x2="3150" y2="' + (y + 11) + '" stroke="#888" stroke-width="2.4"/>');
+  });
+  out.push('<text x="' + (BOARD_W - 10) + '" y="448" text-anchor="end" font-size="12.5" fill="#888">三鷹以西へ続く</text>');
+
+  // 信号機
+  [1, -1].forEach(function (dir) {
+    var y = dir > 0 ? Y_DOWN : Y_UP;
     for (var sp = 0.32; sp < LINE_END; sp += 0.65) {
+      var sxp = xOf(sp);
+      if (sxp < 360 || (sxp > stationX(4) - 150 && sxp < stationX(4) + 150)) continue;
       var aheadPos = sp + dir * 0.33;
       var red = S.trains.some(function (tr) { return lineOf(tr) === dir && Math.abs(tr.pos - aheadPos) < 0.33; });
       var yellow = !red && S.trains.some(function (tr) { return lineOf(tr) === dir && Math.abs(tr.pos - (aheadPos + dir * 0.65)) < 0.33; });
-      var c = red ? "#ff4040" : (yellow ? "#ffd23c" : "#35d65a");
-      out.push('<circle cx="' + xOf(sp) + '" cy="' + y + '" r="6" fill="' + c + '" stroke="#0a0a0a" stroke-width="1.4"/>');
+      var c = red ? "#e04040" : (yellow ? "#d8a400" : "#2e9e52");
+      out.push('<line x1="' + sxp + '" y1="' + (y + (dir > 0 ? 8 : -8)) + '" x2="' + sxp + '" y2="' + y + '" stroke="#666" stroke-width="1.6"/>');
+      out.push('<circle cx="' + sxp + '" cy="' + y + '" r="5" fill="' + c + '" stroke="#0a0a0a" stroke-width="1.4"/>');
     }
   });
 
-  // トラブル区間ハイライト
+  // トラブル区間
   S.incidents.forEach(function (inc) {
     var def = INCIDENT_TYPES[inc.type];
     var remain = Math.max(0, Math.ceil(inc.start + inc.dur - S.t));
@@ -1511,25 +1768,26 @@ function renderBoard() {
       var ys = both ? [Y_UP, Y_DOWN] : [inc.dir > 0 ? Y_DOWN : Y_UP];
       ys.forEach(function (y) {
         out.push('<line x1="' + xOf(a.pos) + '" y1="' + y + '" x2="' + xOf(b.pos) + '" y2="' + y +
-          '" stroke="' + def.color + '" stroke-width="15" stroke-linecap="round" opacity="0.8"/>');
+          '" stroke="' + def.color + '" stroke-width="13" opacity="0.75"/>');
       });
       if (inc.singleLine) {
         var y1 = inc.dir > 0 ? Y_DOWN : Y_UP, y2 = inc.dir > 0 ? Y_UP : Y_DOWN;
-        out.push('<line x1="' + xOf(a.pos) + '" y1="' + y1 + '" x2="' + (xOf(a.pos) + 74) + '" y2="' + y2 + '" stroke="#ffd23c" stroke-width="3.5" stroke-dasharray="8 6"/>');
-        out.push('<line x1="' + (xOf(b.pos) - 74) + '" y1="' + y2 + '" x2="' + xOf(b.pos) + '" y2="' + y1 + '" stroke="#ffd23c" stroke-width="3.5" stroke-dasharray="8 6"/>');
+        out.push('<line x1="' + xOf(a.pos) + '" y1="' + y1 + '" x2="' + (xOf(a.pos) + 74) + '" y2="' + y2 + '" stroke="#d8a400" stroke-width="3" stroke-dasharray="8 6"/>');
+        out.push('<line x1="' + (xOf(b.pos) - 74) + '" y1="' + y2 + '" x2="' + xOf(b.pos) + '" y2="' + y1 + '" stroke="#d8a400" stroke-width="3" stroke-dasharray="8 6"/>');
       }
     }
-    out.push('<rect x="' + (midX - pillW / 2) + '" y="241" width="' + pillW + '" height="38" rx="19" fill="#141518" stroke="' + def.color + '" stroke-width="2.5"/>');
-    out.push('<text x="' + midX + '" y="266" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">' + pillText + '</text>');
+    out.push('<rect x="' + (midX - pillW / 2) + '" y="238" width="' + pillW + '" height="36" fill="#141414" stroke="' + def.color + '" stroke-width="2.4"/>');
+    out.push('<text x="' + midX + '" y="262" text-anchor="middle" font-size="18.5" font-weight="800" fill="#fff">' + pillText + '</text>');
   });
 
-  // 選択列車の指示予約マーカー
+  // 選択列車の指示予約
   if (sel) {
     Object.keys(sel.plan).forEach(function (k) {
       var idx = Number(k), p = sel.plan[k];
       if (!hasPlan(p) || stationRelation(sel, idx) === "past") return;
       var x = stationX(idx);
       var labels = [];
+      if (p.platform) labels.push(p.platform + "番線");
       if (p.turnback) labels.push("折返し");
       if (p.siding) labels.push("待避");
       if (p.skip) labels.push("通過");
@@ -1537,12 +1795,13 @@ function renderBoard() {
       if (p.extra > 0) labels.push("延発+" + p.extra);
       var txt = labels.join("・");
       var w = Math.max(70, txt.length * 16 + 20);
-      out.push('<rect x="' + (x - w / 2) + '" y="418" width="' + w + '" height="28" rx="6" fill="#173a63" stroke="#4da3ff"/>');
-      out.push('<text x="' + x + '" y="438" text-anchor="middle" font-size="15" font-weight="800" fill="#a9d2ff">' + txt + '</text>');
+      out.push('<rect x="' + (x - w / 2) + '" y="426" width="' + w + '" height="26" fill="#1d3550" stroke="#4a7ab5"/>');
+      out.push('<text x="' + x + '" y="444" text-anchor="middle" font-size="14.5" font-weight="800" fill="#cfe3ff">' + txt + '</text>');
     });
   }
+  out.push('</g>');
 
-  // 列車ラベルの段割り当て（朝ラッシュで重ならないよう上下方向にずらす）
+  // 列車ラベルの段割り当て
   var LABEL_W = 116, labelRow = {};
   [1, -1].forEach(function (dir) {
     var rows = [-1e9, -1e9, -1e9];
@@ -1569,49 +1828,49 @@ function renderBoard() {
     var isSel = tr.id === S.selectedId;
     var labelAbove = cy <= (Y_UP + Y_DOWN) / 2;
     var row = labelRow[tr.id] || 0;
-    var ly = labelAbove ? cy - 52 - row * 34 : cy + 30 + row * 34;
+    var ly = labelAbove ? cy - 46 - row * 32 : cy + 28 + row * 32;
     ly = Math.max(4, Math.min(BOARD_H - 36, ly));
     out.push('<g data-train="' + tr.id + '" role="button" tabindex="0" aria-label="' + trainFull(tr) + 'を選択">');
     out.push('<rect x="' + (cx - 66) + '" y="' + (Math.min(cy, ly) - 12) + '" width="132" height="100" fill="transparent"/>');
-    out.push('<rect x="' + (cx - 35) + '" y="' + (cy - 10) + '" width="70" height="20" rx="6" fill="#e8e8e8" stroke="#111" stroke-width="1"/>');
-    out.push('<rect x="' + (cx - 35) + '" y="' + (cy - 3) + '" width="70" height="6" fill="' + type.color + '"/>');
-    var noseX = cx + tr.dir * 35;
-    out.push('<polygon points="' + noseX + ',' + (cy - 10) + ' ' + (noseX + tr.dir * 11) + ',' + cy + ' ' + noseX + ',' + (cy + 10) + '" fill="' + type.color + '"/>');
-    out.push('<line x1="' + cx + '" y1="' + (labelAbove ? cy - 12 : cy + 12) + '" x2="' + cx + '" y2="' + (labelAbove ? ly + 32 : ly) + '" stroke="#55585f" stroke-width="1.5"/>');
+    out.push('<rect x="' + (cx - 36) + '" y="' + (cy - 9) + '" width="72" height="18" fill="#e6e6e6" stroke="#111" stroke-width="1"/>');
+    out.push('<rect x="' + (cx - 36) + '" y="' + (cy + 2) + '" width="72" height="5" fill="' + type.color + '"/>');
+    for (var wi = 0; wi < 4; wi++)
+      out.push('<rect x="' + (cx - 30 + wi * 17) + '" y="' + (cy - 6) + '" width="11" height="6" fill="#333"/>');
+    var noseX = cx + tr.dir * 36;
+    out.push('<polygon points="' + noseX + ',' + (cy - 9) + ' ' + (noseX + tr.dir * 11) + ',' + cy + ' ' + noseX + ',' + (cy + 9) + '" fill="' + type.color + '"/>');
+    out.push('<line x1="' + cx + '" y1="' + (labelAbove ? cy - 11 : cy + 11) + '" x2="' + cx + '" y2="' + (labelAbove ? ly + 30 : ly) + '" stroke="#555" stroke-width="1.4"/>');
     var labelW = LABEL_W;
-    out.push('<rect x="' + (cx - labelW / 2) + '" y="' + ly + '" width="' + labelW + '" height="32" rx="8" fill="' +
-      (isSel ? "#3d2c05" : "#141518") + '" stroke="' + (isSel ? "#ffd23c" : type.color) + '" stroke-width="' + (isSel ? 4 : 3) + '"/>');
-    out.push('<text x="' + cx + '" y="' + (ly + 23) + '" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">' + trainLabel(tr) + '</text>');
+    out.push('<rect x="' + (cx - labelW / 2) + '" y="' + ly + '" width="' + labelW + '" height="30" fill="' +
+      (isSel ? "#262626" : "#111") + '" stroke="' + (isSel ? "#d8a400" : type.color) + '" stroke-width="' + (isSel ? 3.4 : 2.6) + '"/>');
+    out.push('<text x="' + cx + '" y="' + (ly + 22) + '" text-anchor="middle" font-size="18.5" font-weight="800" fill="#fff">' + trainLabel(tr) + '</text>');
     if (isSel) {
-      // 選択中の列車だけ、遅延秒数を小さなバッジで表示（定時なら「定時」）
       var dTxt = fmtDelayShort(tr);
       var dW = dTxt.length * 11 + 22;
-      var dY = Math.max(2, ly - 27);
+      var dY = Math.max(2, ly - 26);
       var onTime = delaySeconds(tr) <= 0;
-      out.push('<rect x="' + (cx - dW / 2) + '" y="' + dY + '" width="' + dW + '" height="23" rx="11.5" fill="' +
-        (onTime ? "#14532d" : "#5c2e04") + '" stroke="' + (onTime ? "#35d65a" : "#ffb020") + '" stroke-width="1.6"/>');
-      out.push('<text x="' + cx + '" y="' + (dY + 16.5) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' +
-        (onTime ? "#8ff0a8" : "#ffd23c") + '">' + dTxt + '</text>');
+      out.push('<rect x="' + (cx - dW / 2) + '" y="' + dY + '" width="' + dW + '" height="22" fill="' +
+        (onTime ? "#173d22" : "#4a2c04") + '" stroke="' + (onTime ? "#2e7d42" : "#a67c00") + '" stroke-width="1.6"/>');
+      out.push('<text x="' + cx + '" y="' + (dY + 16) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' +
+        (onTime ? "#9fd8ae" : "#ffcf5c") + '">' + dTxt + '</text>');
     } else if (tr.delay >= 1) {
-      out.push('<rect x="' + (cx + labelW / 2 - 16) + '" y="' + (ly - 13) + '" width="54" height="24" rx="6" fill="#b3232a"/>');
+      out.push('<rect x="' + (cx + labelW / 2 - 16) + '" y="' + (ly - 12) + '" width="54" height="23" fill="#8c1d22"/>');
       out.push('<text x="' + (cx + labelW / 2 + 11) + '" y="' + (ly + 4) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">+' + Math.ceil(tr.delay) + '分</text>');
     }
-    // 東京・新宿に停車中／接近中は使用番線を小さく表示
     var pfIdx = null;
     if (tr.state === "dwell" && (tr.stationIdx === 0 || tr.stationIdx === 4)) pfIdx = tr.stationIdx;
     else if (tr.state === "run" && (tr.nextIdx === 0 || tr.nextIdx === 4)) pfIdx = tr.nextIdx;
     if (pfIdx !== null) {
       var pfTxt = STATIONS[pfIdx].name + " " + platformAt(tr, pfIdx) + "番線";
       var pfW = pfTxt.length * 12 + 18;
-      var pfY = Math.min(BOARD_H - 25, ly + 35);
-      out.push('<rect x="' + (cx - pfW / 2) + '" y="' + pfY + '" width="' + pfW + '" height="22" rx="6" fill="#0d1526" stroke="#4da3ff" stroke-width="1.4"/>');
-      out.push('<text x="' + cx + '" y="' + (pfY + 15.5) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#a9d2ff">' + pfTxt + '</text>');
+      var pfY = Math.min(BOARD_H - 24, ly + 33);
+      out.push('<rect x="' + (cx - pfW / 2) + '" y="' + pfY + '" width="' + pfW + '" height="21" fill="#111" stroke="#6b87a8" stroke-width="1.4"/>');
+      out.push('<text x="' + cx + '" y="' + (pfY + 15) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#cfe3ff">' + pfTxt + '</text>');
     }
-    var badge = tr.failed ? ["故障", "#8c1d22", "#ff7b7b", "#ffd7d7"]
-      : tr.hold ? ["抑止", "#8a5a00", "#ffb020", "#ffe9b8"]
-      : tr.inSiding ? ["待避", "#173a63", "#4da3ff", "#a9d2ff"] : null;
+    var badge = tr.failed ? ["故障", "#8c1d22", "#e04040", "#ffd7d7"]
+      : tr.hold ? ["抑止", "#6b4a00", "#a67c00", "#ffe1a8"]
+      : tr.inSiding ? ["待避", "#1d3550", "#4a7ab5", "#cfe3ff"] : null;
     if (badge) {
-      out.push('<rect x="' + (cx - labelW / 2 - 38) + '" y="' + (ly - 13) + '" width="48" height="24" rx="6" fill="' + badge[1] + '" stroke="' + badge[2] + '"/>');
+      out.push('<rect x="' + (cx - labelW / 2 - 38) + '" y="' + (ly - 12) + '" width="48" height="23" fill="' + badge[1] + '" stroke="' + badge[2] + '"/>');
       out.push('<text x="' + (cx - labelW / 2 - 14) + '" y="' + (ly + 4) + '" text-anchor="middle" font-size="14" font-weight="800" fill="' + badge[3] + '">' + badge[0] + '</text>');
     }
     out.push('</g>');
@@ -1677,7 +1936,7 @@ function renderSelInfo() {
 function renderAll(force) {
   document.getElementById("clock").textContent = fmtClock(S.t);
   var btnPause = document.getElementById("btn-pause");
-  btnPause.textContent = S.paused ? (S.started ? "▶ 再開" : "▶ 開始") : "⏸ 停止";
+  btnPause.textContent = S.paused ? (S.started ? "再開" : "開始") : "停止";
   btnPause.className = S.paused ? "green" : "orange";
   renderBoard();
   renderBanner();
@@ -1730,17 +1989,17 @@ function renderMenu() {
   if (!tr) {
     var stopTypes = diaTypeOrder().filter(function (k) { return TYPES[k].stops[idx]; })
       .map(function (k) { return TYPES[k].name; }).join("・");
-    var pfInfo = idx === 0 ? '<br>番線: 1・2番線（始発・終着）'
-      : idx === 4 ? '<br>番線: 上り7・8・9・10番線／下り9・11・12番線、特急は上り7番線・下り9・10番線'
-      : idx === LAST ? '<br>三鷹では折返しせず、そのまま三鷹以西へ直通します。上り列車は三鷹以西から入ってきます。'
+    var pfInfo = idx === 0 ? '<br>番線: 1・2番線（終着駅）'
+      : idx === 4 ? '<br>番線: 普通列車は上り7・8番線／下り11・12番線、特急は上り7番線／下り9・10番線'
+      : idx === LAST ? '<br>線路は三鷹以西へ続いています。下り列車はそのまま進み、上り列車は三鷹以西から入ってきます。'
       : '';
     menuEl.innerHTML =
       '<div class="menu-head"><div class="menu-title">' + st.name + '駅</div>' +
       '<button class="menu-close" id="menu-close" type="button" aria-label="閉じる">✕</button></div>' +
       '<div class="menu-sub">停車種別: ' + stopTypes + pfInfo +
       (idx === 4 || idx === 5 ? '<br>この駅では折返し・待避ができます。'
-        : idx === 0 ? '<br>この駅では待避ができます（折返し指示は新宿・中野のみ）。'
-        : '<br>この駅では折返し・待避はできません（折返しは新宿・中野、待避は東京・新宿・中野のみ）。') +
+        : idx === 0 ? '<br>終着駅のため待避・折返しはありません。入線番線は列車を選んでから指定できます。'
+        : '<br>この駅では折返し・待避はできません（新宿・中野のみ）。') +
       '<br>先に列車をタップして選択してから駅をタップすると、その駅での指示メニューが開きます。</div>' +
       '<p class="menu-note">メニューを開いている間も運行は続いています。</p>';
     document.getElementById("menu-close").addEventListener("click", function () { closeMenu(); renderAll(true); });
@@ -1750,7 +2009,7 @@ function renderMenu() {
 
   var type = typeOf(tr);
   var rel = stationRelation(tr, idx);
-  var p = peekPlan(tr, idx) || { hold: false, skip: false, extra: 0, turnback: false, siding: false };
+  var p = peekPlan(tr, idx) || { hold: false, skip: false, extra: 0, turnback: false, siding: false, platform: null };
   var isTerminalSt = (idx === 0 || idx === LAST);
   var flipping = tr.pendingFlipAt !== null;
   var stopsHere = type.stops[idx];
@@ -1767,28 +2026,53 @@ function renderMenu() {
 
   if (rel === "past") {
     html += '<p class="menu-sub">この列車は' + st.name + '駅を既に通過しています。これから停車・通過する駅を選んでください。</p>';
-  } else if (idx === tr.exitIdx && rel === "future" && idx !== 4) {
-    html += '<p class="menu-sub">' + (idx === LAST
-      ? '三鷹では折返しせず、そのまま' + destName(tr) + '方面へ直通して区間外へ出ます。指示は三鷹より手前の駅で出してください。'
-      : '東京は終着駅です。到着後は区間外へ出ます。指示は東京より手前の駅で出してください。') + '</p>';
+  } else if (idx === LAST && tr.exitIdx === LAST && rel === "future") {
+    html += '<p class="menu-sub">三鷹では折返しせず、そのまま' + destName(tr) +
+      '方面へ三鷹以西へ進みます。指示は三鷹より手前の駅で出してください。</p>';
   } else {
+    if (idx === 0 || idx === 4) {
+      var allowedPf = allowedPlatforms(tr, idx);
+      var pfDesc = idx === 0
+        ? (tr.dir > 0 ? "始発駅。発車する番線" : "終着駅。入線する番線")
+        : isLimited(tr)
+          ? (tr.dir > 0 ? "特急は9・10番線" : "特急は7番線")
+          : (tr.dir > 0 ? "普通列車は11・12番線のみ（9・10番線は特急ホーム）"
+                        : "普通列車は7・8番線のみ（9・10番線は特急ホーム）");
+      html += '<div class="platform-row"><span class="pf-label">入線番線' +
+        '<span class="desc">' + (rel === "current" ? "入線済みのため変更できません" : pfDesc) + '</span></span>';
+      allowedPf.forEach(function (pf) {
+        var occ = platformOccupant(idx, pf, tr.id);
+        var approaching = !occ && S.trains.some(function (o) {
+          return o.id !== tr.id && o.state === "run" && o.nextIdx === idx && platformAt(o, idx) === pf;
+        });
+        var stateTxt = occ ? "使用中 " + trainShort(occ) : approaching ? "接近中" : "空き";
+        html += '<button class="pf-btn' + (platformAt(tr, idx) === pf ? " sel" : "") +
+          (occ ? " occupied" : "") + '" type="button" data-pf="' + pf + '"' +
+          (rel === "current" ? " disabled" : "") + '>' + pf + '番線<small>' + stateTxt + '</small></button>';
+      });
+      html += '</div>';
+    }
     html += '<div class="menu-grid">';
     var holdOn = rel === "current" ? tr.hold : p.hold;
-    html += '<button class="menu-item" id="m-hold" type="button"><span class="grow">抑止' +
-      '<span class="desc">' + (rel === "current" ? "この駅で発車を見合わせる"
+    var holdDisabled = idx === 0 && tr.dir < 0;
+    html += '<button class="menu-item" id="m-hold" type="button"' + (holdDisabled ? " disabled" : "") + '><span class="grow">抑止' +
+      '<span class="desc">' + (holdDisabled ? "終着駅のため抑止なし"
+        : rel === "current" ? "この駅で発車を見合わせる"
         : stopsHere ? "着いたら発車を見合わせる" : "臨時停車して発車を見合わせる") + '</span></span>' +
       badgeHtml(holdOn ? (rel === "current" ? "抑止中" : "予約中") : "", holdOn ? (rel === "current" ? "on" : "plan") : "") + '</button>';
 
-    var skipDisabled = rel === "current" || flipping || !stopsHere;
+    var skipDisabled = rel === "current" || flipping || !stopsHere || idx === 0;
     html += '<button class="menu-item" id="m-skip" type="button"' + (skipDisabled ? " disabled" : "") + '><span class="grow">臨時通過' +
-      '<span class="desc">' + (!stopsHere ? type.name + "の通過駅です"
+      '<span class="desc">' + (idx === 0 ? "終着駅のため通過できません"
+        : !stopsHere ? type.name + "の通過駅です"
         : rel === "current" ? "停車中のため通過できません" : "停まらず通過して遅れを取り戻す") + '</span></span>' +
       badgeHtml(p.skip ? "予約中" : "", "plan") + '</button>';
 
     var sidingOn = rel === "current" ? tr.inSiding : p.siding;
     var sidingDisabled = !st.turnback || flipping;
     html += '<button class="menu-item" id="m-siding" type="button"' + (sidingDisabled ? " disabled" : "") + '><span class="grow">待避させる…' +
-      '<span class="desc">' + (st.turnback ? "待避線に入り後続を先に行かせる" : "待避線なし（東京・新宿・中野のみ）") + '</span></span>' +
+      '<span class="desc">' + (idx === 0 ? "終着駅のため待避なし"
+        : st.turnback ? "待避線に入り後続を先に行かせる" : "待避線なし（新宿・中野のみ）") + '</span></span>' +
       badgeHtml(sidingOn ? (rel === "current" ? "待避中" : "予約中") : "", sidingOn ? (rel === "current" ? "on" : "plan") : "") + '</button>';
 
     var turnDisabled = !st.turnback || idx === 0 || flipping || tr.failed;
@@ -1796,13 +2080,16 @@ function renderMenu() {
       '<span class="desc">' + (tr.failed ? "車両故障中は折返しできません"
         : st.turnback && idx !== 0
           ? dirName(-tr.dir) + "（" + flipDest(tr) + "行き）に変更。乗客は降車"
-          : "折返し不可（新宿・中野のみ。三鷹は直通）") + '</span></span>' +
+          : idx === 0 ? "終着駅のため折返しなし"
+          : "折返し不可（新宿・中野のみ）") + '</span></span>' +
       badgeHtml(p.turnback ? "予約中" : "", "plan") + '</button>';
 
-    html += '<div class="enpatsu"><span class="grow">延発<span class="desc">発車時刻を遅らせる</span></span>' +
-      '<button id="m-extra-minus" type="button" aria-label="延発を減らす">−</button>' +
+    var extraDisabled = idx === 0 && tr.dir < 0;
+    html += '<div class="enpatsu"><span class="grow">延発<span class="desc">' +
+      (extraDisabled ? "終着駅のため延発なし" : "発車時刻を遅らせる") + '</span></span>' +
+      '<button id="m-extra-minus" type="button" aria-label="延発を減らす"' + (extraDisabled ? " disabled" : "") + '>−</button>' +
       '<span class="val">' + (p.extra > 0 ? p.extra + "分" : "なし") + '</span>' +
-      '<button id="m-extra-plus" type="button" aria-label="延発を増やす">＋</button></div>';
+      '<button id="m-extra-plus" type="button" aria-label="延発を増やす"' + (extraDisabled ? " disabled" : "") + '>＋</button></div>';
 
     if (rel === "current" && !flipping) {
       var confirming = S.confirmCancelId === tr.id;
@@ -1827,6 +2114,9 @@ function renderMenu() {
   bind("m-siding", function () { menuToggleSiding(tr, idx); });
   bind("m-turn", function () { menuTurnback(tr, idx); });
   bind("m-cancel", function () { menuCancel(tr); });
+  Array.prototype.forEach.call(menuEl.querySelectorAll("[data-pf]"), function (b) {
+    b.addEventListener("click", function () { menuSetPlatform(tr, idx, Number(b.getAttribute("data-pf"))); });
+  });
   positionMenu();
 }
 
@@ -1972,14 +2262,16 @@ function helpHtml(isStart) {
     '<li><b>抑止</b>: 駅で発車を見合わせ、間隔を調整する</li>' +
     '<li><b>臨時通過</b>: 停車駅に停まらず通過して遅れを取り戻す</li>' +
     '<li><b>延発</b>: 発車時刻を1分単位で遅らせる</li>' +
-    '<li><b>待避</b>: 待避線に入って後続列車を先に行かせる（東京・新宿・中野のみ）</li>' +
+    '<li><b>待避</b>: 待避線に入って後続列車を先に行かせる（新宿・中野のみ。東京は終着駅のため待避なし）</li>' +
+    '<li><b>入線番線</b>: 東京・新宿では、列車→駅のメニューで入線する番線を選べます。選択した番線へ進路が引かれ、使用中なら手前で待ちます</li>' +
     '<li><b>打ち切り（折返し）</b>: 方向を変えて対向方面の列車として使う（新宿・中野のみ）</li>' +
     '<li><b>単線運転</b>: 信号故障・車両故障の区間を対向線で徐行させる。対向列車は待たされます</li>' +
     '</ul>' +
-    '<p><b>三鷹では折返ししません。</b>下り列車は三鷹からそのまま高尾・青梅方面へ直通し、' +
-    '上り列車は三鷹以西から時刻表どおり入ってきます。東京は始発・終着です。</p>' +
-    '<p><b>番線</b>: 東京は1・2番線。新宿は上り7・8・9・10番線、下り9・11・12番線で、' +
-    '特急あずさ・かいじは上り7番線、下り9・10番線です。東京・新宿に停車中／接近中の列車には使用番線が小さく表示されます（割当は推定）。</p>' +
+    '<p><b>三鷹では折返ししません。</b>線路は三鷹以西へ続いており、下り列車は三鷹を出てそのまま画面外へ進み、' +
+    '上り列車は三鷹以西から時刻表どおり入ってきます。東京は車止めのある終着駅です。</p>' +
+    '<p><b>番線</b>: 東京は1・2番線。新宿の普通列車（快速・中央特快・青梅特快・通勤快速など）は上り7・8番線、下り11・12番線のみで、' +
+    '特急ホームには入線できません。特急あずさ・かいじは上り7番線、下り9・10番線です。' +
+    '東京・新宿に停車中／接近中の列車には使用番線が小さく表示されます（初期割当は推定）。</p>' +
     '<p><b>トラブル</b>は5種類。' +
     '<span style="color:#e84393;font-weight:800">信号故障</span>（片方向が不通）、' +
     '<span style="color:#ff4040;font-weight:800">非常停止ボタン押下</span>（その駅の発着・通過が停止、短時間）、' +
@@ -1988,9 +2280,9 @@ function helpHtml(isStart) {
     '<span style="color:#ffb020;font-weight:800">車両故障</span>（列車がその場で停止）。' +
     '復旧までの時間もそれぞれ違います。</p>' +
     '<p>' +
-    '<span class="legend-dot" style="background:#35d65a"></span>進行' +
-    '　<span class="legend-dot" style="background:#ffd23c"></span>注意' +
-    '　<span class="legend-dot" style="background:#ff4040"></span>停止' +
+    '<span class="legend-dot" style="background:#2e9e52"></span>進行' +
+    '　<span class="legend-dot" style="background:#d8a400"></span>注意' +
+    '　<span class="legend-dot" style="background:#e04040"></span>停止' +
     '　<span style="color:#ff7b7b;font-weight:800">+○分</span> 遅延</p>' +
     '<p style="color:#9a9ea8;font-size:13px">出典: JR東日本 駅時刻表（2026年12月号データ）の平日発車時刻を参照しました' +
     '（<a href="https://timetables.jreast.co.jp/2612/timetable/tt1039/1039090.html" target="_blank" rel="noopener" style="color:#a9d2ff">東京駅 下り</a>・' +
@@ -2027,7 +2319,7 @@ function showTrainList() {
     return a.dir !== b.dir ? b.dir - a.dir : a.number - b.number;
   });
   var chips = sorted.map(function (tr) {
-    var where = tr.state === "dwell" ? STATIONS[tr.stationIdx].name + "停車" : STATIONS[tr.nextIdx].name + "へ走行中";
+    var where = trainWhere(tr);
     var extra = "";
     if (delaySeconds(tr) > 0) extra += ' <span class="late">' + fmtDelayShort(tr) + '</span>';
     if (tr.failed) extra += ' <span class="failed">車両故障</span>';
@@ -2164,7 +2456,8 @@ function loop(ts) {
     for (var i = 0; i < steps; i++) step(dtGame / steps);
   }
   renderAcc += dtReal;
-  if (renderAcc > 0.12 && !S.paused) { renderAcc = 0; renderAll(false); }
+  var animating = S.trains.some(function (tr) { return !!tr.laneAnim; });
+  if (renderAcc > 0.12 && (!S.paused || animating)) { renderAcc = 0; renderAll(false); }
 }
 
 reset("morning", false);
