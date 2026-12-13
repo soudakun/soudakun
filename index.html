@@ -438,6 +438,10 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   font-weight:900; border-radius:2px; padding:1px 7px; margin-left:7px; vertical-align:2px; }
 .mode-tab.sel { background:#e8e8e8; color:#111; border-color:#fff; }
 .mode-tab.sel small { color:#444; }
+/* シナリオモードは一時ロック中: 表示はするが選択できない */
+.mode-tab.locked { opacity:.62; border-style:dashed; cursor:not-allowed; background:#101214; }
+.mode-tab.locked .mode-badge { background:#3a2f14; color:#ffcf5c; border:1px solid #6b5510; }
+.mode-tab .lock-icon { display:inline-block; vertical-align:-3px; margin-right:7px; }
 .route-card.unknown { border-left-style:dashed; }
 .route-card.unknown .route-name { font-size:26px; letter-spacing:.2em; color:#8d99a4; }
 .scenario-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -455,24 +459,52 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   font-size:13.5px; line-height:1.65; color:#d7dee5; }
 .scenario-detail b { color:#fff; }
 .scenario-detail .sd-title { font-size:18px; font-weight:900; color:#ffb000; }
-.tutorial-panel { position:fixed; z-index:45; left:8px; top:122px; width:min(430px, calc(100vw - 16px));
-  max-height:calc(100dvh - 210px); overflow-y:auto; background:rgba(17,21,25,.97); color:#f2f2f2;
+/* チュートリアル案内パネル: 上部バー・2段目・下部バーには重ねず、
+   配線図の空きに収める。本文だけ内部スクロールし、操作案内と
+   ボタンは常に見える位置に固定する。「小さく」で1行の帯に畳める。
+   指示シートが開いたら自動で帯になり、シートの上に重ならない。 */
+.tutorial-panel { position:fixed; z-index:45; left:8px; top:132px; width:min(400px, calc(100vw - 16px));
+  max-height:calc(100dvh - 196px); overflow:hidden; background:rgba(17,21,25,.97); color:#f2f2f2;
   border:1px solid #46525d; border-top:4px solid #2e9e52; border-radius:4px;
-  box-shadow:0 10px 30px rgba(0,0,0,.65); padding:12px 14px; display:none; }
-.tutorial-panel.open { display:block; }
-.tutorial-panel .tu-head { display:flex; align-items:center; gap:9px; }
+  box-shadow:0 10px 30px rgba(0,0,0,.65); padding:12px 14px; display:none;
+  flex-direction:column; }
+.tutorial-panel.open { display:flex; }
+body.rotate-showing .tutorial-panel { display:none !important; }
+.tutorial-panel .tu-head { flex:0 0 auto; display:flex; align-items:center; gap:9px; }
 .tutorial-panel .tu-stamp { flex:0 0 auto; background:#1e5c2e; color:#eaffef; font-weight:900;
   font-size:12px; letter-spacing:.14em; border-radius:2px; padding:3px 8px; }
 .tutorial-panel .tu-progress { margin-left:auto; font-size:12.5px; font-weight:800; color:#9fb0bd;
   font-variant-numeric:tabular-nums; }
-.tutorial-panel h3 { margin:8px 0 5px; font-size:19px; line-height:1.35; }
+.tutorial-panel .tu-toggle { flex:0 0 auto; min-height:30px; padding:0 10px; font-size:12.5px;
+  font-weight:800; background:#1c2228; color:#cfe3ff; border:1px solid #46525d; border-radius:3px; }
+.tutorial-panel h3 { flex:0 0 auto; margin:8px 0 5px; font-size:19px; line-height:1.35; }
+.tutorial-panel .tu-scroll { flex:1 1 auto; min-height:0; overflow-y:auto;
+  scrollbar-width:thin; scrollbar-color:#4a5a66 transparent; }
+.tutorial-panel .tu-scroll::-webkit-scrollbar { width:6px; }
+.tutorial-panel .tu-scroll::-webkit-scrollbar-thumb { background:#4a5a66; border-radius:3px; }
 .tutorial-panel .tu-body { font-size:14.5px; line-height:1.7; color:#e6e7ea; }
 .tutorial-panel .tu-body b { color:#ffd9c4; }
-.tutorial-panel .tu-wait { margin-top:8px; font-size:13px; font-weight:800; color:#9fd8ae; }
+.tutorial-panel .tu-foot { flex:0 0 auto; }
+.tutorial-panel .tu-wait { margin-top:8px; font-size:13px; font-weight:800; color:#9fd8ae; line-height:1.5; }
+.tutorial-panel .tu-wait.fallback { display:none; }
 .tutorial-panel .tu-btns { display:flex; gap:7px; margin-top:11px; flex-wrap:wrap; }
 .tutorial-panel .tu-btns button { flex:1 1 auto; min-height:42px; padding:0 12px; font-size:14.5px;
   font-weight:800; background:#222; color:#f0f0f0; border:1px solid #4a4a4a; border-radius:3px; }
 .tutorial-panel .tu-btns button.primary { background:#1e5c2e; border-color:#2e7d42; color:#eaffef; }
+/* 畳んだ状態: 操作案内＋次へ＋開く だけの細い帯 */
+.tutorial-panel.collapsed { width:min(560px, calc(100vw - 16px)); padding:8px 10px;
+  flex-direction:row; flex-wrap:wrap; align-items:center; gap:6px 9px; }
+.tutorial-panel.collapsed .tu-head, .tutorial-panel.collapsed .tu-foot { display:contents; }
+.tutorial-panel.collapsed .tu-stamp, .tutorial-panel.collapsed h3,
+.tutorial-panel.collapsed .tu-scroll { display:none; }
+.tutorial-panel.collapsed .tu-wait { order:1; flex:1 1 200px; margin-top:0; }
+.tutorial-panel.collapsed .tu-wait.fallback { display:block; color:#f2f2f2; }
+.tutorial-panel.collapsed .tu-progress { order:2; margin-left:0; }
+.tutorial-panel.collapsed .tu-btns { order:3; margin-top:0; flex-wrap:nowrap; }
+.tutorial-panel.collapsed .tu-btns button { display:none; }
+.tutorial-panel.collapsed .tu-btns button.primary { display:block; flex:0 0 auto;
+  min-height:34px; padding:0 16px; font-size:14px; }
+.tutorial-panel.collapsed .tu-toggle { order:4; min-height:34px; }
 .score-table { width:100%; border-collapse:collapse; margin:10px 0; font-size:14.5px; }
 .score-table td { padding:6px 8px; border-bottom:1px solid #333; color:#e6e7ea; }
 .score-table td:last-child { text-align:right; font-weight:800; font-variant-numeric:tabular-nums; }
@@ -483,14 +515,42 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
 @media (max-width:760px) {
   .mode-tabs { grid-template-columns:1fr; }
   .scenario-grid { grid-template-columns:1fr; }
-  .tutorial-panel { top:auto; bottom:calc(58px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    max-height:52dvh; }
+  /* 縦向きスマホ: 下部バーの上に収め、上部バーには届かせない */
+  .tutorial-panel { left:8px; right:8px; width:auto; top:auto;
+    bottom:calc(58px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-height:min(52dvh, calc(100dvh - 230px)); padding:10px 12px; }
+  .tutorial-panel h3 { font-size:17px; margin:6px 0 4px; }
+  .tutorial-panel .tu-body { font-size:13.5px; line-height:1.6; }
+  .tutorial-panel .tu-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .tutorial-panel .tu-btns button { min-height:40px; padding:0 4px; font-size:13.5px; }
+  /* 畳んだら上部バーの下の帯へ移り、配線図と下部表示を空ける */
+  .tutorial-panel.collapsed { top:152px; bottom:auto; width:auto;
+    max-height:calc(100dvh - 220px); }
+  .tutorial-panel.collapsed .tu-btns { display:flex; }
+  /* 指示シート表示中は列車情報チップを省き、シートを低くして
+     案内の帯と重ならないようにする（情報は下部バーにも出る） */
+  body.tu-menu-open .menu:not(.station-info) .menu-sub { display:none; }
 }
+/* 横向きスマホ（高さが小さい画面）: 上部2段と下部バーの間の
+   配線図エリア左側に収め、右側の列車・駅が見える幅にする */
 @media (max-height:500px) {
-  .tutorial-panel { top:104px; max-height:calc(100dvh - 160px); padding:9px 12px; }
-  .tutorial-panel h3 { font-size:16.5px; margin:5px 0 3px; }
+  .tutorial-panel { left:6px; right:auto; top:100px; bottom:auto;
+    width:min(320px, 44vw); max-height:calc(100dvh - 158px); padding:9px 11px; }
+  .tutorial-panel h3 { font-size:16px; margin:5px 0 3px; }
   .tutorial-panel .tu-body { font-size:13px; line-height:1.55; }
-  .tutorial-panel .tu-btns button { min-height:36px; font-size:13.5px; }
+  .tutorial-panel .tu-wait { font-size:12.5px; margin-top:6px; }
+  .tutorial-panel .tu-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:8px; }
+  .tutorial-panel .tu-btns button { min-height:36px; padding:0 2px; font-size:12.5px; }
+  .tutorial-panel.collapsed { top:100px; width:min(560px, calc(100vw - 12px));
+    max-height:calc(100dvh - 158px); padding:7px 10px; }
+  .tutorial-panel.collapsed .tu-btns { display:flex; margin-top:0; }
+  body.tu-menu-open .menu:not(.station-info) .menu-sub { display:none; }
+  /* 指示シートも少し低くし、案内の帯（上部）の下に収める */
+  body.tu-menu-open .menu { padding:6px 10px; }
+  body.tu-menu-open .menu-grid { gap:4px; }
+  body.tu-menu-open .menu-item, body.tu-menu-open .enpatsu { min-height:36px; }
+  body.tu-menu-open .platform-row { padding:4px 9px; margin-bottom:4px; }
+  body.tu-menu-open .pf-btn { padding:2px 6px; font-size:14.5px; }
 }
 </style>
 </head>
@@ -518,7 +578,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
     <div class="mode-tabs" role="tablist" aria-label="モードを選ぶ">
       <button class="mode-tab" type="button" data-home-mode="tutorial"><b>チュートリアル<span class="mode-badge">初めての方はこちら</span></b><small>鉄道が分からなくても大丈夫。操作しながら順に覚えます</small></button>
       <button class="mode-tab" type="button" data-home-mode="free"><b>フリーモード</b><small>ダイヤとトラブルを選んで自由に指令。オート機能あり</small></button>
-      <button class="mode-tab" type="button" data-home-mode="scenario"><b>シナリオモード</b><small>固定トラブル全10種・難易度★1〜★10・100点満点で採点</small></button>
+      <button class="mode-tab locked" type="button" data-home-mode="scenario" disabled aria-disabled="true" title="シナリオモードは現在準備中です"><b><svg class="lock-icon" width="17" height="19" viewBox="0 0 17 19" aria-hidden="true"><path d="M4.5 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#ffcf5c" stroke-width="2.2"/><rect x="2" y="8" width="13" height="9.5" rx="1.5" fill="#3a2f14" stroke="#ffcf5c" stroke-width="1.6"/><circle cx="8.5" cy="12.2" r="1.9" fill="#ffcf5c"/><rect x="7.7" y="12.8" width="1.6" height="2.6" fill="#ffcf5c"/></svg>シナリオモード<span class="mode-badge">準備中</span></b><small>現在準備中です（固定トラブル全10種・難易度★1〜★10・100点満点で採点）</small></button>
     </div>
     <div class="home-grid">
       <div>
@@ -1633,7 +1693,7 @@ function reset(dia, randomMode, opts) {
       scenarioTroubleText(S.scenario) + "。目標：" + S.scenario.goal.text +
       "。オート機能はありません。");
   } else if (S.mode === "tutorial") {
-    addLog("チュートリアルを開始します。左の案内（小さい画面では下）に沿って操作してください。");
+    addLog("チュートリアルを開始します。案内パネルに沿って操作してください。パネルは「小さく」で畳めます。");
   } else {
     addLog(DIAS[S.dia].label + "（" + DIAS[S.dia].range + "）で運転しています。" +
       "列車をタップ → 駅をタップで指示できます。");
@@ -4697,7 +4757,16 @@ var menuEl = document.getElementById("menu");
 function closeMenu() {
   if (S) { S.menuStation = null; S.confirmCancelId = null; }
   menuEl.classList.remove("open");
+  menuEl.classList.remove("station-info");
   menuEl.innerHTML = "";
+  document.body.classList.remove("tu-menu-open");
+  // 指示シートのために自動で畳んだチュートリアル案内を元に戻す
+  // （全体表示中は配線図に重なるため畳んだままにする）
+  if (typeof tutorialAutoCollapsed !== "undefined" && tutorialAutoCollapsed && !fitMode) {
+    tutorialAutoCollapsed = false;
+    tutorialCollapsed = false;
+    if (S && S.mode === "tutorial") renderTutorial();
+  }
 }
 function positionMenu() { /* 下部シート型のため位置はCSSで固定 */ }
 function openMenu(stationIdx, clientX) {
@@ -4709,6 +4778,15 @@ function openMenu(stationIdx, clientX) {
   menuEl.classList.add("open");
   renderMenu();
   positionMenu();
+  // チュートリアル中は案内パネルを細い帯に畳み、指示シートに重ねない
+  if (S.mode === "tutorial") {
+    document.body.classList.add("tu-menu-open");
+    if (!tutorialCollapsed) {
+      tutorialCollapsed = true;
+      tutorialAutoCollapsed = true;
+    }
+    renderTutorial();
+  }
 }
 function badgeHtml(text, cls) {
   return text ? '<span class="badge ' + (cls || "") + '">' + text + '</span>' : "";
@@ -4718,6 +4796,7 @@ function renderMenu() {
   var idx = S.menuStation, st = STATIONS[idx];
   var tr = selectedTrain();
 
+  menuEl.classList.toggle("station-info", !tr);
   if (!tr) {
     var stopTypes = diaTypeOrder().filter(function (k) { return TYPES[k].stops[idx]; })
       .map(function (k) { return TYPES[k].name; }).join("・");
@@ -4893,9 +4972,10 @@ function fitBoard(preserveCenter) {
   if (fitMode) boardBox.scrollLeft = 0;
   else if (centerRatio !== null) boardBox.scrollLeft = centerRatio * innerW - W / 2;
 }
-function scrollToStation(idx, smooth) {
+function scrollToStation(idx, smooth, ratio) {
   if (fitMode) return;
-  var target = stationX(idx) * boardScale - boardBox.clientWidth * 0.38;
+  var target = stationX(idx) * boardScale -
+    boardBox.clientWidth * (typeof ratio === "number" ? ratio : 0.38);
   boardBox.scrollTo({ left: Math.max(0, target), behavior: smooth ? "smooth" : "auto" });
 }
 function scrollToTrain(tr) {
@@ -4903,7 +4983,10 @@ function scrollToTrain(tr) {
   var target = xOf(tr.pos) * boardScale - boardBox.clientWidth / 2;
   boardBox.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
 }
-window.addEventListener("resize", function () { fitBoard(true); positionMenu(); });
+window.addEventListener("resize", function () {
+  fitBoard(true); positionMenu();
+  if (typeof syncRotateChrome === "function") syncRotateChrome();
+});
 
 function deselectTrain() {
   S.selectedId = null;
@@ -5195,32 +5278,54 @@ var TUTORIAL_STEPS = [
     body: "配線図は左右にスクロールできます。<b>「全体を見る」</b>を押すと東京〜三鷹が一画面に収まり、" +
       "もう一度押すと元に戻ります。<b>「列車一覧」</b>からは、遅れている列車をまとめて確認できます。" },
   { title: "おつかれさまでした",
-    body: "基本はこれで全部です。まずは<b>フリーモード</b>で自由に試して、慣れてきたら" +
-      "<b>シナリオモード</b>（★1から順に）で腕試しをしてみてください。シナリオは毎回同じトラブルが起き、100点満点で採点されます。" }
+    body: "基本はこれで全部です。まずは<b>フリーモード</b>で自由に試してみてください。" +
+      "固定トラブルで腕試しをする<b>シナリオモード</b>は、現在準備中です。" }
 ];
 var tutorialStep = 0;
 var tutorialIncidentFired = false;
 var tutorialDone = false;
 var tutorialAdvanceTimer = null;
+var tutorialCollapsed = false;     // 案内パネルを細い帯に畳んでいるか
+var tutorialAutoCollapsed = false; // 指示シート表示のために自動で畳んだか
 function renderTutorial() {
   var panel = document.getElementById("tutorial-panel");
-  if (!S || S.mode !== "tutorial") { panel.classList.remove("open"); return; }
+  if (!S || S.mode !== "tutorial") {
+    panel.classList.remove("open");
+    panel.classList.remove("collapsed");
+    document.body.classList.remove("tutorial-active");
+    document.body.classList.remove("tu-menu-open");
+    return;
+  }
+  document.body.classList.add("tutorial-active");
+  syncRotateChrome();
   var step = TUTORIAL_STEPS[tutorialStep];
   var last = tutorialStep === TUTORIAL_STEPS.length - 1;
   panel.innerHTML =
     '<div class="tu-head"><span class="tu-stamp">チュートリアル</span>' +
-    '<span class="tu-progress">' + (tutorialStep + 1) + ' / ' + TUTORIAL_STEPS.length + '</span></div>' +
+    '<span class="tu-progress">' + (tutorialStep + 1) + ' / ' + TUTORIAL_STEPS.length + '</span>' +
+    '<button id="tu-toggle" class="tu-toggle" type="button" aria-expanded="' +
+    (tutorialCollapsed ? "false" : "true") + '">' +
+    (tutorialCollapsed ? "開く" : "小さく") + '</button></div>' +
     '<h3>' + esc(step.title) + '</h3>' +
-    '<div class="tu-body">' + step.body + '</div>' +
-    (step.wait ? '<div class="tu-wait">▶ ' + esc(step.wait) + '</div>' : '') +
+    '<div class="tu-scroll"><div class="tu-body">' + step.body + '</div></div>' +
+    '<div class="tu-foot">' +
+    (step.wait
+      ? '<div class="tu-wait">▶ ' + esc(step.wait) + '</div>'
+      : '<div class="tu-wait fallback">' + esc(step.title) + '</div>') +
     '<div class="tu-btns">' +
     '<button id="tu-back" type="button"' + (tutorialStep === 0 ? " disabled" : "") + '>戻る</button>' +
     (last ? '' : '<button id="tu-skip" type="button">スキップ</button>') +
     '<button id="tu-quit" type="button">終了</button>' +
     '<button id="tu-next" class="primary" type="button">' +
-    (last ? "シナリオ選択へ" : "次へ") + '</button>' +
-    '</div>';
+    (last ? "ホームへ" : "次へ") + '</button>' +
+    '</div></div>';
   panel.classList.add("open");
+  panel.classList.toggle("collapsed", tutorialCollapsed);
+  document.getElementById("tu-toggle").addEventListener("click", function () {
+    tutorialCollapsed = !tutorialCollapsed;
+    tutorialAutoCollapsed = false; // 手動操作を優先し、シートを閉じても勝手に戻さない
+    renderTutorial();
+  });
   document.getElementById("tu-back").addEventListener("click", function () {
     tutorialGoto(tutorialStep - 1);
   });
@@ -5234,7 +5339,7 @@ function renderTutorial() {
   document.getElementById("tu-next").addEventListener("click", function () {
     if (last) {
       tutorialDone = true;
-      openHome("scenario");
+      openHome("free"); // シナリオモードは一時ロック中のためフリーモードへ
     } else {
       tutorialGoto(tutorialStep + 1);
     }
@@ -5247,7 +5352,8 @@ function tutorialGoto(idx) {
     tutorialIncidentFired = true;
     if (!S.started) { S.started = true; S.paused = false; }
     startIncident({ type: "door", station: 8, dir: 1, dur: 6 });
-    scrollToStation(8, true);
+    // 案内パネル（左側）に隠れないよう、荻窪を画面右寄りに表示する
+    scrollToStation(8, true, 0.66);
   }
   renderTutorial();
   bannerKey = "";
@@ -5269,11 +5375,16 @@ function startTutorial() {
   tutorialStep = 0;
   tutorialIncidentFired = false;
   tutorialDone = false;
+  tutorialCollapsed = false;
+  tutorialAutoCollapsed = false;
+  if (fitMode) { tutorialCollapsed = true; tutorialAutoCollapsed = true; }
   reset("noon", false, { mode: "tutorial" });
   S.started = false;
   S.paused = true;
   renderTutorial();
   renderAll(true);
+  // 案内パネル（左側）に隠れないよう、新宿を画面右寄りに表示する
+  scrollToStation(4, false, 0.66);
 }
 
 /* ---------- 操作系 ---------- */
@@ -5321,6 +5432,10 @@ var homeEl = document.getElementById("home");
 var homeDia = "morning";
 var homeMode = "free"; // free / scenario / tutorial
 var homeScenarioId = 1;
+/* シナリオモードは一時ロック中。実装は残すが、ホームでは
+   鍵アイコン＋「準備中」で選択不可にし、開始もできない。
+   解除するときは false にし、ホームのタブの disabled を外す。 */
+var SCENARIO_LOCKED = true;
 function buildScenarioCards() {
   var grid = document.getElementById("scenario-grid");
   if (!grid || grid.innerHTML) return;
@@ -5341,6 +5456,7 @@ function buildScenarioCards() {
   });
 }
 function syncHome() {
+  if (SCENARIO_LOCKED && homeMode === "scenario") homeMode = "free";
   buildScenarioCards();
   Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-mode]"), function (b) {
     b.classList.toggle("sel", b.getAttribute("data-home-mode") === homeMode);
@@ -5405,6 +5521,7 @@ function openHome(modeOverride) {
   closeModal();
   if (S) {
     homeMode = modeOverride || S.mode;
+    if (SCENARIO_LOCKED && homeMode === "scenario") homeMode = "free";
     homeDia = S.dia;
     randomPref = S.randomMode;
     if (S.scenario) homeScenarioId = S.scenario.id;
@@ -5414,6 +5531,7 @@ function openHome(modeOverride) {
   if (S) renderAll(true);
 }
 function startFromHome() {
+  if (SCENARIO_LOCKED && homeMode === "scenario") homeMode = "free";
   homeEl.classList.remove("open");
   if (homeMode === "tutorial") {
     if (S.mode === "tutorial" && S.started && !tutorialDone) {
@@ -5427,6 +5545,10 @@ function startFromHome() {
     return;
   }
   document.getElementById("tutorial-panel").classList.remove("open");
+  document.getElementById("tutorial-panel").classList.remove("collapsed");
+  document.body.classList.remove("tutorial-active");
+  document.body.classList.remove("tu-menu-open");
+  syncRotateChrome();
   if (homeMode === "scenario") {
     if (!(S.mode === "scenario" && S.started && !S.finished &&
         S.scenario.id === homeScenarioId))
@@ -5442,7 +5564,12 @@ function startFromHome() {
   renderAll(true);
 }
 Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-mode]"), function (b) {
-  b.addEventListener("click", function () { homeMode = b.getAttribute("data-home-mode"); syncHome(); });
+  b.addEventListener("click", function () {
+    var mode = b.getAttribute("data-home-mode");
+    if (SCENARIO_LOCKED && mode === "scenario") return; // ロック中は選択不可
+    homeMode = mode;
+    syncHome();
+  });
 });
 Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-dia]"), function (b) {
   b.addEventListener("click", function () { homeDia = b.getAttribute("data-home-dia"); syncHome(); });
@@ -5473,11 +5600,34 @@ document.getElementById("btn-fit").addEventListener("click", function () {
   this.className = "btn" + (fitMode ? " active" : "");
   fitBoard(false);
   if (!fitMode) scrollToStation(4, false);
+  // 全体表示では配線図が画面いっぱいに広がるため、案内を帯に畳んで重ねない
+  if (S.mode === "tutorial") {
+    if (fitMode && !tutorialCollapsed) {
+      tutorialCollapsed = true;
+      tutorialAutoCollapsed = true;
+      renderTutorial();
+    } else if (!fitMode && tutorialAutoCollapsed &&
+        !document.getElementById("menu").classList.contains("open")) {
+      tutorialAutoCollapsed = false;
+      tutorialCollapsed = false;
+      renderTutorial();
+    }
+  }
 });
+/* 縦向き案内が出ている間はチュートリアル案内を隠し、重ねない。
+   横向きにするか「縦のまま開く」を押すと案内が現れる。 */
+function syncRotateChrome() {
+  var rotateEl = document.getElementById("rotate");
+  var showing = window.matchMedia("(orientation: portrait) and (max-width: 900px)").matches &&
+    !rotateEl.classList.contains("dismissed");
+  document.body.classList.toggle("rotate-showing", showing);
+}
 document.getElementById("btn-rotate-dismiss").addEventListener("click", function () {
   document.getElementById("rotate").classList.add("dismissed");
+  syncRotateChrome();
   fitBoard(true);
 });
+window.addEventListener("orientationchange", syncRotateChrome);
 overlay.addEventListener("click", function (e) {
   if (e.target === overlay && S.started) closeModal();
 });
