@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>配線指令室 中央線 東京〜三鷹編</title>
+<title>配線指令室 中央線 東京〜高尾編</title>
 <style>
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; height: 100%; }
@@ -260,7 +260,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   .clockbox { padding: 1px 12px; }
   .clock { font-size: 25px; }
   .clock-label { display: none; }
-  .speed-seg button { min-width: 44px; font-size: 14px; }
+  .speed-seg button { min-width: 40px; font-size: 14px; }
   #btn-pause { min-width: 92px; font-size: 16px; }
     .btn, .banner, .ticker { height: 33px; font-size: 13px; }
   .banner .btn { height: 26px; font-size: 12px; }
@@ -286,7 +286,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   .brand b { font-size: 15.5px; }
   .dia-plate { padding: 1px 10px; }
   .dia-plate b { font-size: 15px; }
-  .speed-seg button { min-width: 42px; font-size: 14px; padding: 0 4px; }
+  .speed-seg button { min-width: 37px; font-size: 14px; padding: 0 4px; }
   .clockbox { padding: 1px 10px; }
   .clock { font-size: 26px; }
   #btn-pause { min-width: 88px; font-size: 16px; padding: 0 10px; }
@@ -301,7 +301,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   .hide-sm { display: none !important; }
   .brand small { display: none; }
   .dia-plate small { display: none; }
-  .speed-seg button { min-width: 38px; }
+  .speed-seg button { min-width: 33px; }
   .clock { font-size: 23px; }
   #btn-pause { min-width: 80px; }
   .pill, .btn { padding: 0 8px; }
@@ -572,12 +572,12 @@ body.rotate-showing .tutorial-panel { display:none !important; }
       <div>
         <div class="home-kicker">列車運行指令ゲーム</div>
         <div class="home-title">配線指令室</div>
-        <div class="home-sub"><span class="line-chip">中央線</span>東京〜三鷹編</div>
+        <div class="home-sub"><span class="line-chip">中央線</span>東京〜高尾編</div>
       </div>
     </div>
     <div class="mode-tabs" role="tablist" aria-label="モードを選ぶ">
       <button class="mode-tab" type="button" data-home-mode="tutorial"><b>チュートリアル<span class="mode-badge">初めての方はこちら</span></b><small>鉄道が分からなくても大丈夫。操作しながら順に覚えます</small></button>
-      <button class="mode-tab" type="button" data-home-mode="free"><b>フリーモード</b><small>ダイヤとトラブルを選んで自由に指令。オート機能あり</small></button>
+      <button class="mode-tab" type="button" data-home-mode="free"><b>フリーモード</b><small>東京〜高尾を始発から終電まで通しで指令。オート機能あり</small></button>
       <button class="mode-tab locked" type="button" data-home-mode="scenario" disabled aria-disabled="true" title="シナリオモードは現在準備中です"><b><svg class="lock-icon" width="17" height="19" viewBox="0 0 17 19" aria-hidden="true"><path d="M4.5 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#ffcf5c" stroke-width="2.2"/><rect x="2" y="8" width="13" height="9.5" rx="1.5" fill="#3a2f14" stroke="#ffcf5c" stroke-width="1.6"/><circle cx="8.5" cy="12.2" r="1.9" fill="#ffcf5c"/><rect x="7.7" y="12.8" width="1.6" height="2.6" fill="#ffcf5c"/></svg>シナリオモード<span class="mode-badge">準備中</span></b><small>現在準備中です（固定トラブル全10種・難易度★1〜★10・100点満点で採点）</small></button>
     </div>
     <div class="home-grid">
@@ -585,7 +585,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
         <p class="home-sec-title">路線を選ぶ</p>
         <div class="route-list">
           <button class="route-card playable" type="button" id="route-chuo">
-            <span><span class="route-name">中央線 東京〜三鷹</span>
+            <span><span class="route-name">中央線 東京〜高尾</span>
             <span class="route-desc">快速・中央特快・青梅特快・通勤快速／特快・特急</span></span>
             <span class="route-state">プレイ可</span>
           </button>
@@ -608,14 +608,12 @@ body.rotate-showing .tutorial-panel { display:none !important; }
       </div>
       <div>
         <div id="panel-free">
-          <p class="home-sec-title">フリーモード：ダイヤを選ぶ（平日）</p>
-          <div class="home-dia" id="home-dia">
-            <button type="button" data-home-dia="morning">朝 6:00–9:00<small>通勤特快と2分間隔の上り快速</small></button>
-            <button type="button" data-home-dia="noon">昼 11:00–14:00<small>中央特快・青梅特快と特急</small></button>
-            <button type="button" data-home-dia="evening">夕方 17:00–20:00<small>通勤快速と東京発の特急</small></button>
-            <button type="button" data-home-dia="night">夜 21:00–24:00<small>中央特快と最終の特急</small></button>
+          <p class="home-sec-title">フリーモード：一日ダイヤ（平日パターン）</p>
+          <div class="scenario-detail">
+            <span class="sd-title">中央線 東京〜高尾（24駅）・始発 4:30頃 〜 終電 25:30頃</span><br>
+            時間帯の選択はありません。始発前の4時台から、朝ラッシュ（通勤特快あり）・昼間の中央特快／青梅特快・夕夜ラッシュ・深夜の終電まで、一日を通して運転します。終電が終着したら「本日の運行終了」になります。<br>
+            高尾以西（大月方面）と、立川から分岐する青梅線・五日市線方面は画面外で、列車が入出場します。特急は東京〜高尾を走り、高尾以西へ向かいます。倍速は60×まであります。
           </div>
-          <p class="home-note" style="margin-top:8px">ダイヤはこのホーム画面で選びます。ゲーム中は変更できないので、変えるときはホームに戻ってください。</p>
           <p class="home-sec-title" style="margin-top:14px">トラブルの発生</p>
           <div class="home-dia" id="home-random">
             <button type="button" data-home-random="seq">通常の順番<small>9種類を順に体験</small></button>
@@ -631,7 +629,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
           <p class="home-sec-title">チュートリアル</p>
           <div class="scenario-detail">
             <span class="sd-title">はじめての指令室</span><br>
-            鉄道の言葉を知らなくても大丈夫です。昼の中央線で、実際に画面を操作しながら順に覚えます。
+            鉄道の言葉を知らなくても大丈夫です。昼の中央線 東京〜三鷹で、実際に画面を操作しながら順に覚えます。（チュートリアルとシナリオは従来の東京〜三鷹区間です）
             <ul style="margin:7px 0 2px;padding-left:1.25em">
               <li>配線図と列車ラベルの見方（上り・下り、種別）</li>
               <li>列車を選んで、駅を選んで指示を出す方法</li>
@@ -655,22 +653,22 @@ body.rotate-showing .tutorial-panel { display:none !important; }
     </div>
     <button class="home-start" id="home-start" type="button">指令を開始する</button>
     <div class="home-resume" id="home-resume"></div>
-    <p class="home-note">配線指令室は、路線ごとに編を増やしていくシリーズです。中央線編のダイヤは平日の公開時刻表（JR東日本 駅時刻表 2026年12月号データ）を参照しています。朝ダイヤの東京駅到着番線（6:00–9:00）は実績データに合わせています。秒・その他の番線・特急と通勤特快の三鷹通過時刻など公開情報にない部分は推定で、新宿始発の一部快速は省略し、駅間所要・停車時間はゲーム用に簡略化しています。ダイヤ改正で時刻は変わります。東京・新宿で折り返す列車は消えずに同じ番線で次の発車に充当され、次の発車に充当できない列車は臨時快速として発車します。三鷹でも折返し（打ち切り）指示ができ、同じ番線で方向を変えて再発車します。スマホは横向きがおすすめです。</p>
+    <p class="home-note">配線指令室は、路線ごとに編を増やしていくシリーズです。フリーモードの一日ダイヤは、平日の公開時刻表（JR東日本 駅時刻表 2026年12月号データ）の東京発下り・三鷹発上りなどを骨格に、時間帯で本数と種別構成が変わる平日パターン準拠で生成したもので、実ダイヤの完全再現ではありません。朝6:00–9:00の東京駅到着番線は実績データに合わせています。秒・その他の番線・通過時刻など公開情報にない部分は推定で、新宿始発の一部快速は省略し、駅間所要・停車時間はゲーム用に簡略化しています。ダイヤ改正で時刻は変わります。主要駅（新宿・中野・三鷹・武蔵小金井・国分寺・立川・豊田・八王子・高尾など）は実駅に近い番線構成で、待避・折返しができます。終着列車は同じ番線で次の発車に充当され、充当のない列車は回送入庫として整理されます。スマホは横向きがおすすめです。</p>
   </div>
 </div>
 <div class="wrap">
 
   <!-- 上部バー: 現在のダイヤ表示（変更はホーム画面のみ）・現在時刻・停止/再開・倍速 -->
   <div class="topbar">
-    <div class="brand" aria-hidden="true"><b>配線指令室</b><small>中央線 東京〜三鷹編</small></div>
+    <div class="brand" aria-hidden="true"><b>配線指令室</b><small id="brand-sub">中央線 東京〜高尾編</small></div>
     <div class="dia-plate" aria-label="現在のダイヤ（変更はホーム画面から）">
-      <b id="dia-label">朝ダイヤ</b>
-      <small id="dia-range">6:00–9:00</small>
+      <b id="dia-label">一日ダイヤ</b>
+      <small id="dia-range">始発 4:30–終電 25:30頃</small>
     </div>
     <span class="spacer"></span>
     <div class="clockbox">
       <span class="clock-label">現在時刻</span>
-      <span class="clock" id="clock">06:00:00</span>
+      <span class="clock" id="clock">04:30:00</span>
     </div>
     <button id="btn-pause" class="green" type="button">開始</button>
     <div class="speed-seg" role="group" aria-label="倍速選択">
@@ -679,6 +677,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
       <button type="button" data-speed="5">5×</button>
       <button type="button" data-speed="10">10×</button>
       <button type="button" data-speed="20">20×</button>
+      <button type="button" data-speed="60">60×</button>
     </div>
   </div>
 
@@ -688,7 +687,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
     <button class="btn" id="btn-fit" type="button">全体を見る</button>
     <button class="btn" id="btn-trains" type="button">列車一覧</button>
     <button class="btn hide-sm" id="btn-restart" type="button">最初から</button>
-    <button class="btn hide-sm" id="btn-step" type="button" title="1分早送り">+1分</button>
+    <button class="btn hide-sm" id="btn-step" type="button" title="10分早送り">+10分</button>
     <button class="btn auto-on" id="btn-auto" type="button" title="トラブル時に自動で抑止・折返し・番線指定を行う">オート ON</button>
     <button class="btn" id="btn-finish" type="button" style="display:none" title="シナリオを終了して採点する">採点</button>
     <div class="banner" id="banner"></div>
@@ -697,7 +696,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
   <!-- 配線図（横スクロール） -->
   <div class="board-box" id="board-box">
     <div class="board-inner" id="board-inner">
-      <svg class="board" id="board" viewBox="0 0 3180 460" role="img" aria-label="中央線 東京〜三鷹 配線図"></svg>
+      <svg class="board" id="board" viewBox="0 0 6300 460" role="img" aria-label="中央線 東京〜高尾 配線図"></svg>
     </div>
   </div>
 
@@ -707,7 +706,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
     <div class="ticker" aria-live="polite">
       <span class="tag">指令記録</span>
       <span class="time" id="ticker-time">06:00</span>
-      <span class="text" id="ticker-text">朝ダイヤで運転しています。</span>
+      <span class="text" id="ticker-text">一日ダイヤで運転しています。</span>
     </div>
   </div>
 </div>
@@ -736,7 +735,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
     <polygon points="134,18 150,28 133,34" fill="#e8915a"/>
   </svg>
   <h2>指令盤は横長です</h2>
-  <p>配線指令室では、東京から三鷹までの配線を横に眺めながら指令を出します。端末を横向きにすると全体が見渡せます。</p>
+  <p>配線指令室では、中央線の配線を横に眺めながら指令を出します。端末を横向きにすると全体が見渡せます。</p>
   <p>自動回転がオフのときは、オンにしてから横向きにしてください。</p>
   <button id="btn-rotate-dismiss" type="button">縦のまま開く</button>
 </div>
@@ -744,27 +743,23 @@ body.rotate-showing .tutorial-panel { display:none !important; }
 <script>
 "use strict";
 /* ============================================================
-   配線指令室 中央線 東京〜三鷹編
-   ダイヤは4つから選択: 朝6:00-9:00 / 昼11:00-14:00 /
-   夕方17:00-20:00 / 夜21:00-24:00。いずれも平日の公開時刻表
-   （JR東日本 駅時刻表 2026年12月号データ）の東京駅下り・
-   三鷹駅上り・新宿駅の発車時刻と特急の時刻を参照。
-   秒・三鷹通過時刻は推定で、駅間所要・停車時間は
+   配線指令室 中央線 東京〜高尾編
+   フリーモード: 東京〜高尾（24駅）を、始発（4:30頃）から
+   終電（25:30頃）まで通しで運転する一日ダイヤ。時間帯選択はない。
+   ダイヤは平日の公開時刻表（JR東日本 駅時刻表 2026年12月号データ）
+   の東京駅下り・三鷹駅上り・新宿駅の特急時刻などを骨格に、
+   時間帯で本数・種別構成が変わる平日パターン準拠で生成したもので、
+   実ダイヤの完全再現ではない。朝6:00–9:00の東京駅到着番線は
+   実績データに合わせて割り当てる（折返し発車も同じ番線）。
+   秒・その他の番線・通過時刻は推定で、駅間所要・停車時間は
    ゲーム用に簡略化している。新宿始発の一部快速は省略。
-   朝ダイヤ（6:00–9:00）の東京駅到着番線は、実績の到着番線
-   データに合わせて上り列車へ割り当てる（折返し発車も同じ番線。
-   番線が塞がっている場合や番線変更指示がある場合は変更・待機する）。
-   それ以外の番線は推定。
-   三鷹では通常は折返しせず、下りは三鷹以西へ直通、上りは三鷹以西から
-   時刻表どおり入ってくる。折返し指示ができるのは新宿・中野・三鷹
-   （東京は終着駅で待避・折返しなし、待避は新宿・中野のみ）。
-   三鷹で折り返す列車は同じ番線で方向・行き先を変えて再発車し、
-   下り番線から上り線へ／上り番線から下り線へ渡る進路も鎖錠する。
-   番線はJR東日本の駅構内図に合わせ、中野は下り6番線・上り8番線で
-   7番線は上下共用の中線（待避・折返し用）、三鷹は下り3・4番線・
-   上り5・6番線（快速は副本線の3・5番線、特快・特急は本線の4・6番線が目安）。
-   ダイヤの選択はホーム画面のみで、ゲーム中は変更できない。
-   三鷹以西も線路は続いており、下りは画面外へ抜け、上りは画面外から入る。
+   高尾以西（大月方面）と立川で分岐する青梅線・五日市線方面は
+   画面外で、列車が入出場する（行き先表示は維持）。
+   特急は東京〜高尾を走り高尾以西へ向かう。
+   主要駅（新宿・中野・三鷹・武蔵小金井・国分寺・立川・豊田・
+   八王子・高尾）は実駅に近い番線構成で待避・折返しができ、
+   その他は上下各1面。チュートリアル／シナリオは従来の
+   東京〜三鷹区間（シナリオは一時ロック中）。
    種別: 快速 / 中央特快 / 青梅特快 / 通勤快速（夕方下り）/
          通勤特快（朝上り）/ 特急
    トラブル: 信号故障 / 非常停止ボタン押下 / 線路内人立ち入り /
@@ -772,7 +767,6 @@ body.rotate-showing .tutorial-panel { display:none !important; }
              急病人対応（駅停車中の列車・片方向のみ）/
              傘挟まりによる非常停止ボタン（上下線とも緊急停車）/
              異音確認（列車が停車して点検・上下線とも見合わせ）
-             （東京〜三鷹間に踏切はないため踏切トラブルはない）
    トラブル発生時は付近の列車が直ちに緊急停車し、安全確認が
    終わる（復旧する）まで停車を続ける。オート機能は
    トラブル時に自動で抑止・折返し・番線指定などを行う。
@@ -782,29 +776,170 @@ body.rotate-showing .tutorial-panel { display:none !important; }
    条件が整わなければ発車しない（遅延として積む）。場内信号は
    分岐手前にあり、分岐器は列車が完全に通過して尾部が構内を
    空けるまで転換しない。分岐を渡る区間だけ速く渡るが、本線
-   から遠い番線ほど慎重に渡るため時間がかかる。中野7番線など上下共用線は在線・進路設定中は
-   対向進入を禁止する。東京・新宿の終着列車は
-   消えずに同じ番線で折返し準備をして次の発車に充当され、
-   充当できない列車は臨時快速として発車する（新宿特急は入換で
-   7番線から9・10番線へ移る様子も表示する）。
+   から遠い番線ほど慎重に渡るため時間がかかる。
+   終着列車は同じ番線で折返し準備をして次の発車に充当され、
+   充当のない列車は回送入庫として整理される（フリーモード）。
    ============================================================ */
-var STATIONS = [
-  { name: "東京",     pos: 0.0 },
-  { name: "神田",     pos: 1.3 },
-  { name: "御茶ノ水", pos: 2.6 },
-  { name: "四ツ谷",   pos: 6.6 },
-  { name: "新宿",     pos: 10.3, turnback: true },
-  { name: "中野",     pos: 14.7, turnback: true },
-  { name: "高円寺",   pos: 17.5 },
-  { name: "阿佐ケ谷", pos: 19.1 },
-  { name: "荻窪",     pos: 20.6 },
-  { name: "西荻窪",   pos: 22.5 },
-  { name: "吉祥寺",   pos: 24.1 },
-  { name: "三鷹",     pos: 26.1, turnback: true }
+/* 駅・番線構成はモードで切り替える。
+   フリーモード: 東京〜高尾（24駅）。チュートリアル／シナリオ: 東京〜三鷹（12駅）。
+   pf がある駅は列車ごとに番線を割り当て、連動装置（進路鎖錠）の対象になる。
+   pf.down / pf.up は通常入線できる番線、pref は種別区分ごとの目安番線、
+   lane は配線図上の縦位置、siding は待避番線、terminus は終着列車の目安番線、
+   origin は始発列車の目安番線。番線は実駅に近い構成で、一部は推定。 */
+function stDef(name, pos, opts) {
+  opts = opts || {};
+  return { name: name, pos: pos, turnback: !!opts.turnback,
+           siding: !!opts.siding, pf: opts.pf || null,
+           simplePf: opts.simplePf || null, head: opts.head || null,
+           info: opts.info || "" };
+}
+var PF_TOKYO = { down: [1, 2], up: [1, 2],
+  pref: { down: { rapid: 1, fast: 1, limited: 2 }, up: { rapid: 1, fast: 1, limited: 1 } },
+  lane: { 1: 218, 2: 296 }, head: ["1・2番線　終着駅"],
+  info: "番線: 1・2番線（終着駅）" };
+var PF_SHINJUKU = { down: [11, 12], up: [7, 8],
+  pref: { down: { rapid: 11, fast: 11, limited: 9 }, up: { rapid: 8, fast: 7, limited: 7 } },
+  lane: { 7: 158, 8: 186, 9: 226, 10: 256, 11: 296, 12: 328 },
+  siding: { down: 12, up: 8 },
+  groups: { westIn: { pfs: [9, 10, 11, 12], def: 11 },
+            westOut: { pfs: [7, 8, 11, 12], def: 8 },
+            eastIn: { pfs: [7, 8], def: 8 },
+            eastOut: { pfs: [7, 8, 9, 10, 11, 12], def: 11 } },
+  head: ["普通 上り7・8／下り11・12", "特急 上り7／下り9・10"],
+  info: "番線: 普通列車は上り7・8番線／下り11・12番線、特急は上り7番線／下り9・10番線" };
+var PF_NAKANO = { down: [6, 7], up: [8, 7],
+  pref: { down: { rapid: 6, fast: 6, limited: 6 }, up: { rapid: 8, fast: 8, limited: 8 } },
+  lane: { 8: 206, 7: 257, 6: 308 }, siding: { down: 7, up: 7 },
+  groups: { westIn: { pfs: [6, 7], def: 6 }, westOut: { pfs: [8, 7], def: 8 },
+            eastIn: { pfs: [8, 7], def: 8 }, eastOut: { pfs: [6, 7], def: 6 } },
+  head: ["下り6番線・上り8番線", "7番線は上下共用（待避・折返し）"],
+  info: "番線: 下り6番線・上り8番線。7番線は上下両方向に使える中線で、待避・折返しに使います。" };
+var PF_MITAKA = { down: [4, 3], up: [6, 5],
+  pref: { down: { rapid: 3, fast: 4, limited: 4 }, up: { rapid: 5, fast: 6, limited: 6 } },
+  lane: { 6: 206, 5: 240, 4: 308, 3: 342 }, siding: { down: 3, up: 5 },
+  terminus: { down: 3, up: 5 }, origin: { down: 3, up: 5 },
+  groups: { westIn: { pfs: [4, 3], def: 4 }, westOut: { pfs: [6, 5, 4, 3], def: 6 },
+            eastIn: { pfs: [6, 5], def: 6 }, eastOut: { pfs: [4, 3, 6, 5], def: 4 } },
+  head: ["下り3・4番線／上り5・6番線"],
+  info: "番線: 下り3・4番線／上り5・6番線（快速は3・5番線、特快・特急は4・6番線が目安で、緩急接続ができます）。" };
+function pf4(down, up, prefDownRapid, prefDownFast, prefUpRapid, prefUpFast, lane, extra) {
+  var cfg = { down: down, up: up,
+    pref: { down: { rapid: prefDownRapid, fast: prefDownFast, limited: prefDownFast },
+            up: { rapid: prefUpRapid, fast: prefUpFast, limited: prefUpFast } },
+    lane: lane };
+  if (extra) Object.keys(extra).forEach(function (k) { cfg[k] = extra[k]; });
+  return cfg;
+}
+var STATIONS_SHORT = [
+  stDef("東京", 0.0, { pf: PF_TOKYO }),
+  stDef("神田", 1.3, { simplePf: { down: 6, up: 5 } }),
+  stDef("御茶ノ水", 2.6, { simplePf: { down: 1, up: 4 } }),
+  stDef("四ツ谷", 6.6, { simplePf: { down: 2, up: 1 } }),
+  stDef("新宿", 10.3, { turnback: true, siding: true, pf: PF_SHINJUKU }),
+  stDef("中野", 14.7, { turnback: true, siding: true, pf: PF_NAKANO }),
+  stDef("高円寺", 17.5, { simplePf: { down: 3, up: 4 } }),
+  stDef("阿佐ケ谷", 19.1, { simplePf: { down: 3, up: 4 } }),
+  stDef("荻窪", 20.6, { simplePf: { down: 3, up: 4 } }),
+  stDef("西荻窪", 22.5, { simplePf: { down: 3, up: 4 } }),
+  stDef("吉祥寺", 24.1, { simplePf: { down: 3, up: 4 } }),
+  stDef("三鷹", 26.1, { turnback: true, pf: PF_MITAKA })
 ];
+var STATIONS_LONG = STATIONS_SHORT.slice(0, 11).concat([
+  stDef("三鷹", 26.1, { turnback: true, siding: true, pf: PF_MITAKA }),
+  stDef("武蔵境", 28.6, { simplePf: { down: 2, up: 1 },
+    info: "番線: 下り2番線・上り1番線（西武多摩川線は3・4番線）。" }),
+  stDef("東小金井", 30.8, { simplePf: { down: 3, up: 1 },
+    info: "番線: 下り3番線・上り1番線（2番線は待避線）。" }),
+  stDef("武蔵小金井", 32.9, { turnback: true, siding: true,
+    pf: pf4([1, 2], [4, 3], 1, 1, 4, 4, { 4: 206, 3: 240, 2: 274, 1: 308 },
+      { siding: { down: 2, up: 3 }, terminus: { down: 2, up: 3 },
+        origin: { down: 2, up: 3 },
+        head: ["下り1・2番線／上り3・4番線", "折返し・待避可"],
+        info: "番線: 下り1・2番線／上り3・4番線（2・3番線は待避・折返し用）。" }) }),
+  stDef("国分寺", 35.6, { turnback: true, siding: true,
+    pf: pf4([1, 2], [4, 3], 2, 1, 3, 4, { 4: 206, 3: 240, 1: 308, 2: 342 },
+      { siding: { down: 2, up: 3 }, terminus: { down: 2, up: 3 },
+        origin: { down: 2, up: 3 },
+        head: ["下り1・2番線／上り3・4番線", "緩急接続・待避可"],
+        info: "番線: 下り1・2番線／上り3・4番線（快速は2・3番線、特快は1・4番線が目安で、緩急接続ができます）。" }) }),
+  stDef("西国分寺", 37.7, { simplePf: { down: 2, up: 1 },
+    info: "番線: 下り2番線・上り1番線（武蔵野線は3・4番線）。" }),
+  stDef("国立", 39.9, { simplePf: { down: 1, up: 2 },
+    info: "番線: 下り1番線・上り2番線。" }),
+  stDef("立川", 42.8, { turnback: true, siding: true,
+    pf: pf4([5, 6], [4, 3], 5, 5, 4, 4, { 3: 206, 4: 240, 5: 308, 6: 342 },
+      { siding: { down: 6, up: 3 }, terminus: { down: 6, up: 3 },
+        origin: { down: 6, up: 3 },
+        pref: { down: { rapid: 5, fast: 5, limited: 6 },
+                up: { rapid: 4, fast: 4, limited: 3 } },
+        head: ["下り5・6番線／上り3・4番線", "青梅線・五日市線分岐"],
+        info: "番線: 下り5・6番線／上り3・4番線（特急は下り6・上り3番線が目安）。青梅線・五日市線方面の列車はここで画面外へ出入りします。" }) }),
+  stDef("日野", 45.6, { simplePf: { down: 2, up: 1 },
+    info: "番線: 下り2番線・上り1番線。" }),
+  stDef("豊田", 47.9, { turnback: true, siding: true,
+    pf: pf4([1, 4], [2, 3], 1, 1, 2, 2, { 2: 206, 3: 240, 1: 308, 4: 342 },
+      { siding: { down: 4, up: 3 }, terminus: { down: 4, up: 3 },
+        origin: { down: 4, up: 3 },
+        head: ["下り1・4番線／上り2・3番線", "折返し・待避可"],
+        info: "番線: 下り1・4番線／上り2・3番線（4・3番線は当駅止まり・始発用）。" }) }),
+  stDef("八王子", 51.1, { turnback: true, siding: true,
+    pf: pf4([4, 1], [3, 2], 4, 4, 3, 3, { 3: 206, 2: 240, 4: 308, 1: 342 },
+      { siding: { down: 1, up: 2 }, terminus: { down: 1, up: 2 },
+        origin: { down: 1, up: 2 },
+        head: ["下り4・1番線／上り3・2番線", "折返し・待避可"],
+        info: "番線: 下り4・1番線／上り3・2番線（横浜線・八高線も乗り入れます）。" }) }),
+  stDef("西八王子", 53.6, { simplePf: { down: 2, up: 1 },
+    info: "番線: 下り2番線・上り1番線。" }),
+  stDef("高尾", 56.9, { turnback: true, siding: true,
+    pf: pf4([1, 3], [2, 4], 1, 1, 2, 2, { 2: 206, 4: 240, 1: 308, 3: 342 },
+      { siding: { down: 3, up: 4 }, terminus: { down: 3, up: 4 },
+        origin: { down: 3, up: 4 },
+        head: ["下り1・3番線／上り2・4番線", "高尾以西へ続く・折返し可"],
+        info: "番線: 下り1・3番線／上り2・4番線。線路は高尾以西（大月方面）へ続いており、大月方面の列車はそのまま進み、上り列車は高尾以西から入ってきます。折返し（打ち切り）指示もできます。" }) })
+]);
+var SEG_RUN_SHORT = [2, 2, 4, 4, 4, 3, 2, 2, 2, 2, 2];
+var SEG_RUN_LONG = SEG_RUN_SHORT.concat([3, 2, 2, 3, 2, 2, 3, 3, 2, 4, 2, 3]);
+var LINE_LONG = false;
+var STATIONS = STATIONS_SHORT;
 var LAST = STATIONS.length - 1;
 var LINE_END = STATIONS[LAST].pos;
-var SEG_RUN = [2, 2, 4, 4, 4, 3, 2, 2, 2, 2, 2]; // 駅間所要（分・快速基準）
+var SEG_RUN = SEG_RUN_SHORT;
+var PF_STATIONS = [];
+var STATION_PLATFORM = [];
+var TURNBACK_STATIONS = [];
+var SIDING_STATIONS = [];
+function beyondLabel() { return STATIONS[LAST].name + "以西"; }
+function setLine(long) {
+  LINE_LONG = !!long;
+  STATIONS = LINE_LONG ? STATIONS_LONG : STATIONS_SHORT;
+  LAST = STATIONS.length - 1;
+  LINE_END = STATIONS[LAST].pos;
+  SEG_RUN = LINE_LONG ? SEG_RUN_LONG : SEG_RUN_SHORT;
+  PF_STATIONS = [];
+  TURNBACK_STATIONS = [];
+  SIDING_STATIONS = [];
+  STATION_PLATFORM = STATIONS.map(function (st, i) {
+    if (st.pf) PF_STATIONS.push(i);
+    if (st.turnback) TURNBACK_STATIONS.push(i);
+    if (st.siding) SIDING_STATIONS.push(i);
+    return st.simplePf || null;
+  });
+  Object.keys(TYPES).forEach(function (k) {
+    TYPES[k].stops = stopsExcept(LINE_LONG ? TYPES[k].skipLong : TYPES[k].skipShort);
+  });
+  OFFSETS = {};
+  Object.keys(TYPES).forEach(function (k) {
+    OFFSETS[k] = { down: legOffsets(1, TYPES[k]), up: legOffsets(-1, TYPES[k]) };
+  });
+  SWITCH_GROUPS = buildSwitchGroups();
+  BOARD_W = 320 + LAST * 260;
+  var board = document.getElementById("board");
+  if (board) {
+    board.setAttribute("viewBox", "0 0 " + BOARD_W + " 460");
+    board.setAttribute("aria-label",
+      "中央線 東京〜" + STATIONS[LAST].name + " 配線図");
+  }
+}
 var DWELL = 0.5;
 var TURNBACK_TIME = 3;
 var CAPACITY = 1600;
@@ -823,22 +958,38 @@ function stopsExcept(skip) {
 }
 var TYPES = {
   rapid:   { key: "rapid",   name: "快速",     short: "快",   color: "#e07a1e",
-             destDown: "高尾", stops: stopsExcept([]),           runFactor: 1.0,  vmax: 1.5 },
+             destDown: "高尾", skipShort: [], skipLong: [],
+             stops: stopsExcept([]), runFactor: 1.0,  vmax: 1.5 },
   chuo:    { key: "chuo",    name: "中央特快", short: "中特", color: "#4da3ff",
-             destDown: "高尾", stops: stopsExcept([6, 7, 8, 9, 10]), runFactor: 0.88, vmax: 1.6 },
+             destDown: "高尾", skipShort: [6, 7, 8, 9, 10],
+             skipLong: [6, 7, 8, 9, 10, 12, 13, 14, 16, 17],
+             stops: stopsExcept([6, 7, 8, 9, 10]), runFactor: 0.88, vmax: 1.6 },
   ome:     { key: "ome",     name: "青梅特快", short: "青特", color: "#2ecc71",
-             destDown: "青梅", stops: stopsExcept([6, 7, 8, 9, 10]), runFactor: 0.88, vmax: 1.6 },
+             destDown: "青梅", skipShort: [6, 7, 8, 9, 10],
+             skipLong: [6, 7, 8, 9, 10, 12, 13, 14, 16, 17, 19, 20, 21, 22, 23],
+             stops: stopsExcept([6, 7, 8, 9, 10]), runFactor: 0.88, vmax: 1.6 },
   tsukin:  { key: "tsukin",  name: "通勤快速", short: "通快", color: "#c084fc",
-             destDown: "高尾", stops: stopsExcept([6, 7, 9]),    runFactor: 0.9,  vmax: 1.6 },
+             destDown: "高尾", skipShort: [6, 7, 9],
+             skipLong: [6, 7, 9, 12, 13, 14, 16, 17],
+             stops: stopsExcept([6, 7, 9]), runFactor: 0.9,  vmax: 1.6 },
   commuter: { key: "commuter", name: "通勤特快", short: "通特", color: "#ff4081",
-             destDown: "高尾", stops: stopsExcept([5, 6, 7, 8, 9, 10, 11]), runFactor: 0.8, vmax: 1.8 },
+             destDown: "高尾", skipShort: [5, 6, 7, 8, 9, 10, 11],
+             skipLong: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 22],
+             stops: stopsExcept([5, 6, 7, 8, 9, 10, 11]), runFactor: 0.8, vmax: 1.8 },
   azusa:   { key: "azusa",   name: "特急", short: "特", color: "#8ab6ff",
-             destDown: "松本", stops: stopsExcept([1, 2, 3, 5, 6, 7, 8, 9, 10, 11]), runFactor: 0.78, vmax: 1.9, limited: true },
+             destDown: "松本", skipShort: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
+             skipLong: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 22, 23],
+             stops: stopsExcept([1, 2, 3, 5, 6, 7, 8, 9, 10, 11]),
+             runFactor: 0.78, vmax: 1.9, limited: true },
   kaiji:   { key: "kaiji",   name: "特急", short: "特", color: "#8ab6ff",
-             destDown: "甲府", stops: stopsExcept([1, 2, 3, 5, 6, 7, 8, 9, 10, 11]), runFactor: 0.78, vmax: 1.9, limited: true }
+             destDown: "甲府", skipShort: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
+             skipLong: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 22, 23],
+             stops: stopsExcept([1, 2, 3, 5, 6, 7, 8, 9, 10, 11]),
+             runFactor: 0.78, vmax: 1.9, limited: true }
 };
 function diaTypeOrder() {
-  var dia = S ? S.dia : "morning";
+  var dia = S ? S.dia : "day";
+  if (dia === "day") return ["rapid", "chuo", "ome", "tsukin", "commuter", "azusa"];
   if (dia === "fiction") return ["rapid", "chuo", "ome", "azusa"];
   if (dia === "morning") return ["rapid", "chuo", "ome", "commuter", "azusa"];
   if (dia === "noon") return ["rapid", "chuo", "ome", "azusa"];
@@ -878,6 +1029,9 @@ function offsets(tr) { return OFFSETS[tr.type][tr.dir > 0 ? "down" : "up"]; }
    特急下り新宿始発・特急上り（新宿着）・通勤特快（新宿発）は別表。
    列車ラベルは種別と行き先（例: 快 高尾→、中特 大月→、特 松本→）。 */
 var DIAS = {
+  day: { key: "day", label: "一日ダイヤ", range: "始発 4:30–終電 25:30頃",
+    start: 270, end: 1530,
+    desc: "東京〜高尾を始発から終電まで通しで運転する平日パターン" },
   morning: { key: "morning", label: "朝ダイヤ", range: "6:00–9:00", start: 360, end: 540,
     desc: "通勤特快と2分間隔の上り快速で最も混む時間帯" },
   noon: { key: "noon", label: "昼ダイヤ", range: "11:00–14:00", start: 660, end: 840,
@@ -925,6 +1079,24 @@ var UP_MITAKA = {
   21: "03,08,中特14,16,19,22,30,35,37,中特43,45,48,55",
   22: "00,03,06,12,16,中特21,22,25,35,中特43,45,48,中特55,56",
   23: "00,06,11,17,27,38,55"
+};
+/* 一日ダイヤで不足する時間帯（早朝・9時・14〜15時・深夜）の補完。
+   平日の本数・種別構成のパターンに準拠した生成で、実ダイヤの
+   完全再現ではない。下りは東京発、上りは三鷹発の時刻。 */
+var DOWN_TOKYO_EXTRA = {
+  4:  "54豊",
+  5:  "05,11青",
+  9:  "00,中特04,08青,青特13青,17,22立,26,中特31大,35青,39,44豊,中特49,53青,57",
+  14: "02豊,中特07,11青,16,20,中特25大,29青,青特34青,38八,43,47青,中特52,56豊",
+  15: "01,中特06大,10青,15,19豊,中特24,28青,青特33青,37,42青,中特47大,52,56青",
+  24: "02豊,12武,22豊,34豊"
+};
+var UP_MITAKA_EXTRA = {
+  4:  "40,47,55",
+  9:  "02,中特07,09,14青,青特19青,23,28,中特34,36,41,47,中特53,55,59",
+  14: "中特04,06,11,17,青特24青,25,30,35,中特42,44,49,中特56,58",
+  15: "03,中特10,12,17,23,中特29,31,36,青特42青,44,49,中特55,57",
+  24: "05,18,32"
 };
 /* 特急下り 新宿始発 [新宿発, 種別, 行き先, 号数, 始発表示] */
 var LIMITED_DOWN_SHINJUKU = [
@@ -1025,14 +1197,16 @@ function parseTable(table, dir, dia, entries) {
           number: limited ? (LIMITED_DOWN_TOKYO_NO[hm] || hm) : hm,
           fullName: limited ? TYPES[type].name + (LIMITED_DOWN_TOKYO_NO[hm] || "") + "号" : null,
           dest: dest, origin: "東京" + hmLabel(hm) + "発",
-          spawnStation: 0, spawnDep: depMin - dia.start, exitIdx: LAST
+          spawnStation: 0, spawnDep: depMin - dia.start, exitIdx: LAST,
+          terminus: false, routeStartIdx: 0
         });
       } else {
         entries.push({
           at: depMin - 1.7 - dia.start, legStart: depMin - dia.start, dir: -1, type: type,
           number: hm, fullName: null, dest: "東京",
           origin: "三鷹" + hmLabel(hm) + "発",
-          spawnStation: LAST, spawnDep: depMin - dia.start, exitIdx: 0
+          spawnStation: LAST, spawnDep: depMin - dia.start, exitIdx: 0,
+          terminus: true, entryBeyond: true, routeStartIdx: LAST
         });
       }
     });
@@ -1059,7 +1233,7 @@ function buildFictionSchedule() {
       at: dep - 3, legStart: dep, dir: 1, type: dp.type,
       number: Math.floor(hm / 60) * 100 + (hm % 60), fullName: null,
       dest: dp.dest, origin: "東京" + clockLabel(sc.startMin + dep) + "発",
-      spawnStation: 0, spawnDep: dep, exitIdx: LAST
+      spawnStation: 0, spawnDep: dep, exitIdx: LAST, terminus: false, routeStartIdx: 0
     });
   }
   for (k = 0; ; k++) {
@@ -1071,7 +1245,8 @@ function buildFictionSchedule() {
       type: upPattern[k % upPattern.length],
       number: Math.floor(hm / 60) * 100 + (hm % 60), fullName: null,
       dest: "東京", origin: "三鷹" + clockLabel(sc.startMin + dep) + "発",
-      spawnStation: LAST, spawnDep: dep, exitIdx: 0
+      spawnStation: LAST, spawnDep: dep, exitIdx: 0, terminus: true,
+      entryBeyond: true, routeStartIdx: LAST
     });
   }
   if (sc.limited) {
@@ -1082,7 +1257,7 @@ function buildFictionSchedule() {
         at: dep - 3, legStart: dep, dir: 1, type: "azusa",
         number: 41 + k * 2, fullName: "特急" + (41 + k * 2) + "号",
         dest: "松本", origin: "東京" + clockLabel(sc.startMin + dep) + "発",
-        spawnStation: 0, spawnDep: dep, exitIdx: LAST
+        spawnStation: 0, spawnDep: dep, exitIdx: LAST, terminus: false, routeStartIdx: 0
       });
       var pass = 10 + k * 30;
       entries.push({
@@ -1097,8 +1272,189 @@ function buildFictionSchedule() {
   pairTerminalServices(entries, 0, 16, 3); // 東京折返しに余裕を持たせる
   return entries;
 }
+/* ---------- 一日ダイヤ（フリーモード: 東京〜高尾・始発〜終電） ----------
+   平日パターン準拠の生成ダイヤ。既存の東京発下り・三鷹発上りの
+   時刻表を骨格に、不足時間帯を補い、上り列車には高尾・豊田・
+   八王子・立川・武蔵小金井・青梅方面・大月方面などの始発駅を、
+   下り列車には行き先に応じた終着駅（武蔵小金井・立川・豊田・
+   八王子・高尾）や青梅線・五日市線方面への分岐（立川で画面外）
+   を割り当てる。朝6:00–9:00の東京到着番線は実績データを反映。 */
+var DEST_EXIT_IDX = { "三鷹": 11, "武蔵小金井": 14, "立川": 18,
+                      "豊田": 20, "八王子": 21, "高尾": 23 };
+var ORIGIN_IDX = { "三鷹": 11, "武蔵小金井": 14, "立川": 18,
+                   "豊田": 20, "八王子": 21, "高尾": 23 };
+function destExitInfo(dest) {
+  if (dest === "青梅" || dest === "武蔵五日市")
+    return { exitIdx: 18, terminus: false, branch: true };
+  if (DEST_EXIT_IDX[dest] !== undefined)
+    return { exitIdx: DEST_EXIT_IDX[dest], terminus: true, branch: false };
+  return { exitIdx: LAST, terminus: false, branch: false }; // 大月・河口湖・松本など高尾以西
+}
+function mergeTables(a, b) {
+  var out = {};
+  [a, b].forEach(function (t) {
+    Object.keys(t).forEach(function (h) {
+      out[h] = out[h] ? out[h] + "," + t[h] : t[h];
+    });
+  });
+  return out;
+}
+function sortTableTokens(table) {
+  // 同じ時間帯の中で時刻順に並べ替える（始発駅の割り当て順を安定させる）
+  var out = {};
+  Object.keys(table).forEach(function (h) {
+    out[h] = table[h].split(",").sort(function (x, y) {
+      var mx = x.match(/(\d{2})/), my = y.match(/(\d{2})/);
+      return Number(mx[1]) - Number(my[1]);
+    }).join(",");
+  });
+  return out;
+}
+/* 上り列車の始発駅に応じて登場方法を決める。
+   legStart は高尾発（仮想）の時刻で、始発駅の発車時刻は
+   駅間オフセットから逆算する。青梅・武蔵五日市方面は立川で
+   画面外から入り、大月・河口湖方面は高尾以西から入る。 */
+function applyUpOrigin(e, originName, dia) {
+  var offs = OFFSETS[e.type].up;
+  if (originName === "青梅" || originName === "武蔵五日市") {
+    e.spawnStation = 18;
+    e.spawnDep = e.legStart + offs[18].dep;
+    e.at = e.spawnDep - 1.2;
+    e.branchEntry = true;
+    e.routeStartIdx = 18;
+    e.origin = originName + "方面から";
+  } else if (ORIGIN_IDX[originName] === undefined) {
+    e.spawnRun = true;
+    e.at = e.legStart - 1.8;
+    e.routeStartIdx = LAST;
+    e.origin = originName + "方面から";
+  } else {
+    var idx = ORIGIN_IDX[originName];
+    e.spawnStation = idx;
+    e.spawnDep = e.legStart + offs[idx].dep;
+    e.at = e.spawnDep - 3;
+    e.routeStartIdx = idx;
+    e.origin = originName + clockLabel(dia.start + e.spawnDep) + "発";
+  }
+  return e;
+}
+function buildDaySchedule() {
+  var dia = DIAS.day, entries = [];
+  var downTable = sortTableTokens(mergeTables(DOWN_TOKYO, DOWN_TOKYO_EXTRA));
+  var upTable = sortTableTokens(mergeTables(UP_MITAKA, UP_MITAKA_EXTRA));
+  // 下り: 東京発
+  Object.keys(downTable).forEach(function (h) {
+    downTable[h].split(",").forEach(function (tok) {
+      var m = tok.match(/^(中特|青特|通快|特あ|特か)?(\d{2})(.)?$/);
+      if (!m) return;
+      var depMin = Number(h) * 60 + Number(m[2]);
+      var type = m[1] ? TYPE_PREFIX[m[1]] : "rapid";
+      var hm = Number(h) * 100 + Number(m[2]);
+      var dest = m[3] ? DEST_SUFFIX[m[3]] : TYPES[type].destDown;
+      var limited = TYPES[type].limited;
+      var ex = destExitInfo(dest);
+      entries.push({
+        at: depMin - 3 - dia.start, legStart: depMin - dia.start, dir: 1,
+        type: type,
+        number: limited ? (LIMITED_DOWN_TOKYO_NO[hm] || hm) : hm,
+        fullName: limited ? TYPES[type].name + (LIMITED_DOWN_TOKYO_NO[hm] || "") + "号" : null,
+        dest: dest, origin: "東京" + hmLabel(hm) + "発",
+        spawnStation: 0, spawnDep: depMin - dia.start,
+        exitIdx: ex.exitIdx, terminus: ex.terminus, branch: ex.branch,
+        routeStartIdx: 0
+      });
+    });
+  });
+  // 上り: 三鷹発時刻を骨格に、始発駅を割り当てる
+  var originCycle = {
+    rapid: ["高尾", "青梅", "高尾", "豊田", "高尾", "武蔵小金井",
+            "青梅", "高尾", "豊田", "八王子", "青梅", "高尾"],
+    chuo: ["高尾", "大月", "高尾", "高尾", "河口湖", "大月"],
+    ome: ["青梅"],
+    tsukin: ["高尾"],
+    commuter: ["高尾", "青梅", "大月", "高尾"]
+  };
+  var originCount = {};
+  function nextOrigin(type) {
+    var cyc = originCycle[type] || ["高尾"];
+    var n = originCount[type] || 0;
+    originCount[type] = n + 1;
+    return cyc[n % cyc.length];
+  }
+  Object.keys(upTable).forEach(function (h) {
+    upTable[h].split(",").forEach(function (tok) {
+      var m = tok.match(/^(中特|青特|通快|特あ|特か)?(\d{2})(.)?$/);
+      if (!m) return;
+      var mitakaDep = Number(h) * 60 + Number(m[2]);
+      var type = m[1] ? TYPE_PREFIX[m[1]] : "rapid";
+      var hm = Number(h) * 100 + Number(m[2]);
+      var e = {
+        dir: -1, type: type, number: hm, fullName: null, dest: "東京",
+        legStart: mitakaDep - OFFSETS[type].up[11].dep - dia.start,
+        exitIdx: 0, terminus: true
+      };
+      entries.push(applyUpOrigin(e, nextOrigin(type), dia));
+    });
+  });
+  // 早朝の下り（西側始発）: 始発直後の下り列車
+  [[20, 4 * 60 + 38, "rapid", "高尾"], [23, 4 * 60 + 47, "rapid", "大月"],
+   [18, 4 * 60 + 52, "rapid", "青梅"]].forEach(function (d) {
+    var spawnDep = d[1] - dia.start;
+    var ex = destExitInfo(d[3]);
+    entries.push({
+      at: spawnDep - 3, legStart: spawnDep - OFFSETS[d[2]].down[d[0]].dep,
+      dir: 1, type: d[2], number: Math.floor(d[1] / 60) * 100 + (d[1] % 60),
+      fullName: null, dest: d[3],
+      origin: STATIONS[d[0]].name + clockLabel(d[1]) + "発",
+      spawnStation: d[0], spawnDep: spawnDep,
+      exitIdx: ex.exitIdx, terminus: ex.terminus, branch: ex.branch,
+      routeStartIdx: d[0]
+    });
+  });
+  // 特急下り（新宿始発）: 高尾を通過して高尾以西へ
+  LIMITED_DOWN_SHINJUKU.forEach(function (d) {
+    var depMin = hmToMin(d[0]);
+    entries.push({
+      at: depMin - 3 - dia.start,
+      legStart: depMin - OFFSETS[d[1]].down[4].dep - dia.start,
+      dir: 1, type: d[1], number: d[3],
+      fullName: TYPES[d[1]].name + d[3] + "号", dest: d[2], origin: d[4],
+      spawnStation: 4, spawnDep: depMin - dia.start,
+      exitIdx: LAST, terminus: false, routeStartIdx: 4
+    });
+  });
+  // 特急上り: 高尾以西から入って新宿・東京へ
+  LIMITED_UP.forEach(function (d) {
+    var arrMin = hmToMin(d[0]);
+    var legStart = arrMin - OFFSETS[d[1]].up[4].arr - dia.start;
+    entries.push({
+      at: legStart - 1.8, legStart: legStart, dir: -1, type: d[1],
+      number: d[3], fullName: TYPES[d[1]].name + d[3] + "号", dest: d[2],
+      origin: "新宿" + hmLabel(d[0]) + "着", spawnRun: true,
+      exitIdx: d[2] === "東京" ? 0 : 4, terminus: true, routeStartIdx: LAST, terminus: true, routeStartIdx: LAST
+    });
+  });
+  // 通勤特快（朝上り）: 高尾・青梅・大月方面から新宿を経て東京へ
+  COMMUTER_UP_SHINJUKU.forEach(function (hm) {
+    var legStart = hmToMin(hm) - OFFSETS.commuter.up[4].dep - dia.start;
+    var e = {
+      dir: -1, type: "commuter", number: hm, fullName: null, dest: "東京",
+      legStart: legStart, exitIdx: 0, terminus: true
+    };
+    entries.push(applyUpOrigin(e, nextOrigin("commuter"), dia));
+  });
+  entries.sort(function (a, b) { return a.at - b.at; });
+  assignTokyoArrivalPlatforms(entries, dia);
+  // 終着駅での折返し充当（同じ車両が次の発車に回る）
+  [[0, 12, 2], [4, 24, 6], [11, 18, 3], [14, 18, 3], [18, 15, 3],
+   [20, 18, 3], [21, 15, 3], [23, 15, 3]].forEach(function (p) {
+    pairTerminalServices(entries, p[0], p[1], p[2]);
+  });
+  return entries;
+}
 function buildSchedule(diaKey) {
   if (diaKey === "fiction") return buildFictionSchedule();
+  if (diaKey === "day") return buildDaySchedule();
   var dia = DIAS[diaKey], entries = [];
   parseTable(DOWN_TOKYO, 1, dia, entries);
   parseTable(UP_MITAKA, -1, dia, entries);
@@ -1109,7 +1465,8 @@ function buildSchedule(diaKey) {
     entries.push({
       at: depMin - 3 - dia.start, legStart: legStart, dir: 1, type: d[1], number: d[3],
       fullName: TYPES[d[1]].name + d[3] + "号", dest: d[2], origin: d[4],
-      spawnStation: 4, spawnDep: depMin - dia.start, exitIdx: LAST
+      spawnStation: 4, spawnDep: depMin - dia.start, exitIdx: LAST,
+      terminus: false, routeStartIdx: 4
     });
   });
   LIMITED_UP.forEach(function (d) {
@@ -1119,7 +1476,7 @@ function buildSchedule(diaKey) {
       at: entryMin - 1.8 - dia.start, legStart: entryMin - dia.start, dir: -1, type: d[1],
       number: d[3], fullName: TYPES[d[1]].name + d[3] + "号", dest: d[2],
       origin: "新宿" + hmLabel(d[0]) + "着", spawnRun: true,
-      exitIdx: d[2] === "東京" ? 0 : 4
+      exitIdx: d[2] === "東京" ? 0 : 4, terminus: true, routeStartIdx: LAST
     });
   });
   COMMUTER_UP_SHINJUKU.forEach(function (hm) {
@@ -1128,7 +1485,8 @@ function buildSchedule(diaKey) {
     entries.push({
       at: entryMin - 1.8 - dia.start, legStart: entryMin - dia.start, dir: -1, type: "commuter",
       number: hm, fullName: null, dest: "東京",
-      origin: "新宿" + hmLabel(hm) + "発", spawnRun: true, exitIdx: 0
+      origin: "新宿" + hmLabel(hm) + "発", spawnRun: true, exitIdx: 0,
+      terminus: true, routeStartIdx: LAST
     });
   });
   entries.sort(function (a, b) { return a.at - b.at; });
@@ -1143,16 +1501,19 @@ function buildSchedule(diaKey) {
    発車は発車3分前から番線に停車して表示される。 */
 function pairTerminalServices(entries, stationIdx, maxWait, minTurn) {
   var arrivals = entries.filter(function (e) {
-    return e.dir < 0 && e.exitIdx === stationIdx;
+    return e.terminus !== false && !e.branch && e.exitIdx === stationIdx;
   }).map(function (e) {
-    return { e: e, arr: e.legStart + OFFSETS[e.type].up[stationIdx].arr, used: false };
+    return { e: e,
+      arr: e.legStart + OFFSETS[e.type][e.dir > 0 ? "down" : "up"][stationIdx].arr,
+      used: false };
   }).sort(function (a, b) { return a.arr - b.arr; });
   entries.filter(function (e) {
-    return e.spawnStation === stationIdx && e.spawnDep > 0.5;
+    return e.spawnStation === stationIdx && e.spawnDep > 0.5 && !e.branchEntry;
   }).sort(function (a, b) { return a.spawnDep - b.spawnDep; }).forEach(function (dep) {
     var best = null;
     arrivals.forEach(function (a) {
       if (a.used || a.e.pairedDeparture) return;
+      if (a.e.dir !== -dep.dir) return;
       if (!!TYPES[a.e.type].limited !== !!TYPES[dep.type].limited) return;
       if (a.arr > dep.spawnDep - minTurn || a.arr < dep.spawnDep - maxWait) return;
       // 直前に着いた列車を充当する（東京の2番線で到着→発車が
@@ -1248,7 +1609,8 @@ function scenarioById(id) {
   return SCENARIOS[0];
 }
 function clockLabel(minOfDay) {
-  return Math.floor(minOfDay / 60) + ":" + pad(minOfDay % 60);
+  var m = Math.round(minOfDay);
+  return Math.floor(m / 60) + ":" + pad(m % 60);
 }
 function incidentSpecPlace(spec) {
   if (spec.type === "button" || spec.type === "umbrella")
@@ -1288,6 +1650,8 @@ function newState(dia, randomMode, opts) {
       clockLabel(scenario.startMin + scenario.duration);
   }
   if (mode === "tutorial") dia = "noon";
+  if (mode === "free") dia = "day";
+  setLine(mode === "free");
   return {
     t: 0, paused: true, speed: 10, started: false, randomMode: !!randomMode,
     mode: mode, scenario: scenario, finished: false,
@@ -1298,7 +1662,7 @@ function newState(dia, randomMode, opts) {
     stats: { baseline: null, peakByTrain: {}, maxDelay: 0,
              cancels: 0, turnbacks: 0, skips: 0, singleLineUsed: false,
              singleLineChance: false },
-    dia: DIAS[dia] ? dia : "morning",
+    dia: DIAS[dia] ? dia : "day",
     trains: [], nextId: 1,
     spawnQueue: [], scheduleAnnounced: false,
     incidents: [], incidentSeq: 0, nextIncidentId: 1, pendingIncidentSpec: null,
@@ -1306,49 +1670,50 @@ function newState(dia, randomMode, opts) {
     auto: mode === "free" ? autoPref : false, nextAutoAt: 0,
     switches: initSwitches(), // 分岐器の開通方向・鎖錠状態（連動装置）
     nextIncidentAt: mode !== "free" ? Infinity
-      : randomMode ? 5 + Math.random() * 3 : 8,
+      : randomMode ? 22 + Math.random() * 8 : 30,
     selectedId: null, menuStation: null, menuClientX: undefined, confirmCancelId: null,
+    dayFinished: false,
     log: []
   };
 }
 
-/* 番線の割当（初期割当は推定）と選択可能番線。JR東日本の駅構内図に合わせる。
-   東京1・2番線（終着駅）。
+/* 番線の割当（初期割当は推定）と選択可能番線。
    新宿の普通列車は上り7・8番線／下り11・12番線のみで、特急ホーム
-   （下り9・10番線など）には入線できない。特急は上り7番線／下り9・10番線。
-   中野は下り6番線・上り8番線が本線で、7番線は上下両方向に使える中線
-   （待避・折返しは7番線を使う）。
-   三鷹は下り3・4番線／上り5・6番線。快速は副本線（下り3・上り5番線）、
-   中央特快・青梅特快・通勤快速／特快・特急は本線（下り4・上り6番線）が目安で、
-   緩急接続の待ち合わせができる。 */
-var PF_STATIONS = [0, 4, 5, LAST]; // 番線を列車ごとに割り当てる駅
+   （下り9・10番線）には入線できない。特急は上り7番線／下り9・10番線。
+   中野7番線は上下共用の中線（待避・折返し用）。
+   三鷹・国分寺は快速が副本線、特快が本線で緩急接続ができる。
+   武蔵小金井・立川・豊田・八王子・高尾は待避・折返し番線を持つ。 */
 function isPlatformStation(idx) { return PF_STATIONS.indexOf(idx) >= 0; }
+function pfCfgOf(idx) { return STATIONS[idx] ? STATIONS[idx].pf : null; }
+function typeCategory(typeKey) {
+  if (TYPES[typeKey].limited) return "limited";
+  return typeKey === "rapid" ? "rapid" : "fast";
+}
 function allowedPlatforms(tr, idx) {
-  if (idx === 0) return [1, 2];
+  var cfg = pfCfgOf(idx);
+  if (!cfg) return [];
   if (idx === 4) {
     if (TYPES[tr.type].limited) return tr.dir > 0 ? [9, 10] : [7];
     return tr.dir > 0 ? [11, 12] : [7, 8];
   }
-  if (idx === 5) return tr.dir > 0 ? [6, 7] : [8, 7]; // 7番線は上下共用
-  if (idx === LAST) return tr.dir > 0 ? [4, 3] : [6, 5];
-  return [];
+  return (tr.dir > 0 ? cfg.down : cfg.up).slice();
 }
 function preferredPlatform(typeKey, dir, number, idx) {
+  var cfg = pfCfgOf(idx);
+  if (!cfg) return null;
   if (idx === 0) {
     if (TYPES[typeKey].limited) return dir > 0 ? 2 : 1;
     return number % 2 === 0 ? 2 : 1;
   }
-  if (idx === 5) return dir > 0 ? 6 : 8;
-  if (idx === LAST) {
-    if (typeKey === "rapid") return dir > 0 ? 3 : 5;
-    return dir > 0 ? 4 : 6;
+  if (idx === 4) {
+    if (TYPES[typeKey].limited) return dir > 0 ? (typeKey === "azusa" ? 9 : 10) : 7;
+    if (dir > 0) {
+      return (typeKey === "chuo" || typeKey === "ome" || typeKey === "tsukin")
+        ? 11 : (number % 2 === 0 ? 11 : 12);
+    }
+    return (typeKey === "chuo" || typeKey === "ome") ? 7 : 8;
   }
-  if (TYPES[typeKey].limited) return dir > 0 ? (typeKey === "azusa" ? 9 : 10) : 7;
-  if (dir > 0) {
-    return (typeKey === "chuo" || typeKey === "ome" || typeKey === "tsukin")
-      ? 11 : (number % 2 === 0 ? 11 : 12);
-  }
-  return (typeKey === "chuo" || typeKey === "ome") ? 7 : 8;
+  return cfg.pref[dir > 0 ? "down" : "up"][typeCategory(typeKey)];
 }
 function platformOccupant(idx, pf, exceptId) {
   for (var i = 0; i < S.trains.length; i++) {
@@ -1405,9 +1770,17 @@ function assignPlatforms(tr, keepIdx) {
     // （maybeReroutePlatform）。手動の番線指定があればそちらが優先。
     var designated = idx === 0 && tr.dir < 0 && tr.tokyoArrPf &&
       !(plan && allowed.indexOf(plan.platform) >= 0);
-    if (idx === 5 && plan && (plan.siding || plan.turnback)) pf = 7;
+    var cfgA = pfCfgOf(idx);
+    if (plan && plan.siding && cfgA && cfgA.siding)
+      pf = cfgA.siding[tr.dir > 0 ? "down" : "up"];
+    else if (idx === 5 && plan && plan.turnback) pf = 7;
     else if (plan && allowed.indexOf(plan.platform) >= 0) pf = plan.platform;
     else if (designated) pf = tr.tokyoArrPf;
+    else if (cfgA && cfgA.terminus && tr.terminus && idx === tr.exitIdx)
+      pf = cfgA.terminus[tr.dir > 0 ? "down" : "up"];
+    else if (cfgA && cfgA.origin && tr.state === "dwell" &&
+        tr.stationIdx === idx && tr.routeStartIdx === idx)
+      pf = cfgA.origin[tr.dir > 0 ? "down" : "up"];
     else pf = preferredPlatform(tr.type, tr.dir, tr.number, idx);
     if (!designated && platformReservedBy(idx, pf, tr.id)) {
       // 中野7番線は上下共用の中線。待避・折返し以外では使わず、
@@ -1449,40 +1822,25 @@ function assignPlatforms(tr, keepIdx) {
   });
 }
 function setPlatformField(tr, idx, pf) {
-  if (idx === 0) tr.tokyoPlatform = pf;
-  else if (idx === 4) tr.shinjukuPlatform = pf;
-  else if (idx === 5) tr.nakanoPlatform = pf;
-  else if (idx === LAST) tr.mitakaPlatform = pf;
+  if (!tr.platforms) tr.platforms = {};
+  tr.platforms[idx] = pf;
 }
 function platformAt(tr, idx) {
-  if (idx === 0) return tr.tokyoPlatform;
-  if (idx === 4) return tr.shinjukuPlatform;
-  if (idx === 5) return tr.nakanoPlatform;
-  if (idx === LAST) return tr.mitakaPlatform;
+  if (tr.platforms && tr.platforms[idx] !== undefined) return tr.platforms[idx];
   return null;
 }
-/* 各駅で中央線快速系統が使う番線（実駅ののりば）。
-   東京・新宿・中野・三鷹は列車ごとの割当（上のPF_STATIONS）。 */
-var STATION_PLATFORM = [
-  null,                    // 東京（1・2番線）
-  { down: 6, up: 5 },      // 神田
-  { down: 1, up: 4 },      // 御茶ノ水
-  { down: 2, up: 1 },      // 四ツ谷
-  null,                    // 新宿（普通 上り7・8／下り11・12、特急 上り7／下り9・10）
-  null,                    // 中野（下り6・上り8、7番線は上下共用）
-  { down: 3, up: 4 },      // 高円寺
-  { down: 3, up: 4 },      // 阿佐ケ谷
-  { down: 3, up: 4 },      // 荻窪
-  { down: 3, up: 4 },      // 西荻窪
-  { down: 3, up: 4 },      // 吉祥寺
-  null                     // 三鷹（下り3・4／上り5・6）
-];
 /* 選択列車がその駅を通る予定の番線。番線を変更すれば追従する。
    中野で待避・折返しが予約されていれば、上下とも7番線を通る。 */
 function plannedPlatform(tr, idx, dir) {
   if (idx === 5) {
-    var p = peekPlan(tr, 5);
-    if ((tr.inSiding && tr.stationIdx === 5) || (p && (p.siding || p.turnback))) return 7;
+    var p5 = peekPlan(tr, 5);
+    if ((tr.inSiding && tr.stationIdx === 5) || (p5 && (p5.siding || p5.turnback))) return 7;
+  }
+  var cfgP = pfCfgOf(idx);
+  if (cfgP && cfgP.siding) {
+    var pp = peekPlan(tr, idx);
+    if ((tr.inSiding && tr.stationIdx === idx) || (pp && pp.siding))
+      return cfgP.siding[dir > 0 ? "down" : "up"];
   }
   if (isPlatformStation(idx)) return platformAt(tr, idx);
   var pf = STATION_PLATFORM[idx];
@@ -1499,13 +1857,16 @@ function setPlatform(tr, idx, pf) {
     tr.laneAnim = { fromY: fromY, start: performance.now(), dur: 650 };
   return true;
 }
-/* 待避で使う番線（新宿は端の番線、中野は上下共用の7番線） */
+/* 待避で使う番線（新宿は端の番線、中野は上下共用の7番線、
+   武蔵小金井・国分寺・立川・豊田・八王子・高尾は副本線） */
 function sidingTargetPf(tr, idx) {
   if (idx === 5) return 7;
   if (idx === 4) {
     if (isLimited(tr)) return tr.dir > 0 ? 10 : 7;
     return tr.dir > 0 ? 12 : 8;
   }
+  var cfg = pfCfgOf(idx);
+  if (cfg && cfg.siding) return cfg.siding[tr.dir > 0 ? "down" : "up"];
   return plannedPlatform(tr, idx, tr.dir);
 }
 function applySidingPlatform(tr, idx) {
@@ -1542,8 +1903,13 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
     dest: opts.dest || destFor(typeKey, dir), origin: opts.origin || "",
     fullName: opts.fullName || null,
     exitIdx: opts.exitIdx !== undefined ? opts.exitIdx : (dir > 0 ? LAST : 0),
-    routeStartIdx: dir > 0 ? (opts.spawnStation !== undefined && opts.spawnStation !== null ? opts.spawnStation : 0) : LAST,
-    tokyoPlatform: 1, shinjukuPlatform: 11, nakanoPlatform: 6, mitakaPlatform: 4,
+    terminus: opts.terminus !== undefined ? opts.terminus : dir < 0,
+    branch: !!opts.branch, branchEntry: !!opts.branchEntry,
+    branchExitAt: null, branchEnterAt: null, dayEndAt: null,
+    routeStartIdx: opts.routeStartIdx !== undefined ? opts.routeStartIdx
+      : (opts.spawnStation !== undefined && opts.spawnStation !== null
+          ? opts.spawnStation : (dir > 0 ? 0 : LAST)),
+    platforms: {},
     tokyoArrPf: opts.tokyoArrPf || null, // 朝ダイヤの東京到着予定番線（実績）
     done: false, exitRun: false, laneAnim: null,
     emergency: null, autoHold: false, sickHold: null, noiseHold: null,
@@ -1554,10 +1920,10 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
   var offs = offsets(tr), elapsed = S.t - legStart, i, idx;
   var order = [];
   for (i = 0; i <= LAST; i++) order.push(dir > 0 ? i : LAST - i);
-  if (opts.spawnStation === LAST && dir < 0 &&
+  if (opts.entryBeyond && dir < 0 &&
       (opts.fromSpawnQueue ||
        S.t <= (opts.spawnDep !== undefined ? opts.spawnDep : legStart) + 0.01)) {
-    // 上り列車は三鷹以西から入ってきて、三鷹に停車してから発車する。
+    // 上り列車は区間外から入ってきて、端の駅に停車してから発車する。
     // 登場が遅れた場合も、先行列車の前に割り込まず三鷹以西から入る。
     var arrT = (opts.spawnDep !== undefined ? opts.spawnDep : legStart) - DWELL;
     if (opts.fromSpawnQueue && S.t >= arrT - 0.01) {
@@ -1581,7 +1947,7 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
       tr.pos = STATIONS[LAST].pos;
       tr.dwellUntil = opts.spawnDep !== undefined ? opts.spawnDep : legStart;
       tr.onboard = 900;
-      tr.status = "三鷹停車中";
+      tr.status = STATIONS[LAST].name + "停車中";
     }
   } else if (opts.spawnStation !== undefined && opts.spawnStation !== null &&
       (opts.fromSpawnQueue ||
@@ -1591,9 +1957,10 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
     tr.pos = STATIONS[opts.spawnStation].pos;
     tr.dwellUntil = Math.max(opts.spawnDep !== undefined ? opts.spawnDep : legStart,
       opts.fromSpawnQueue ? S.t + 0.4 : 0);
+    if (opts.branchEntry && opts.fromSpawnQueue) tr.branchEnterAt = S.t;
     tr.status = STATIONS[opts.spawnStation].name + "停車中";
   } else if (opts.spawnRun && (elapsed <= 0.01 || opts.fromSpawnQueue)) {
-    // 三鷹以西から入ってきて三鷹を通過する列車（通勤特快・特急上り）
+    // 区間外から入ってきて端の駅を通過する列車（通勤特快・特急上りなど）
     tr.state = "run";
     tr.nextIdx = LAST;
     tr.stationIdx = -1;
@@ -1602,8 +1969,8 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
     tr.speed = 1.3;
     tr.onboard = 1100;
     tr.status = runningStatus(tr);
-  } else if (dir > 0 && elapsed > offs[LAST].dep) {
-    // 既に三鷹を出て三鷹以西を走っている下り列車
+  } else if (dir > 0 && !tr.terminus && !tr.branch && elapsed > offs[LAST].dep) {
+    // 既に端の駅を出て区間外を走っている下り列車
     tr.state = "run";
     tr.exitRun = true;
     tr.nextIdx = LAST + 1;
@@ -1627,7 +1994,8 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
         tr.status = runningStatus(tr);
         break;
       }
-      if (elapsed < offs[idx].dep) {
+      if (elapsed < offs[idx].dep ||
+          (idx === tr.exitIdx && (tr.terminus || tr.branch))) {
         tr.stationIdx = idx;
         tr.pos = STATIONS[idx].pos;
         tr.dwellUntil = legStart + offs[idx].dep;
@@ -1637,7 +2005,12 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
       }
     }
     if (tr.state === "dwell" && tr.dwellUntil === 0) {
-      if (dir > 0) {
+      if (tr.terminus || tr.branch) {
+        tr.stationIdx = tr.exitIdx;
+        tr.pos = STATIONS[tr.exitIdx].pos;
+        tr.dwellUntil = S.t + 0.4;
+        tr.status = STATIONS[tr.exitIdx].name + "停車中";
+      } else if (dir > 0) {
         tr.state = "run"; tr.exitRun = true; tr.nextIdx = LAST + 1; tr.stationIdx = -1;
         tr.pos = LINE_END + 0.3; tr.speed = 1.2;
         tr.status = runningStatus(tr);
@@ -1652,8 +2025,11 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
   assignPlatforms(tr);
   S.trains.push(tr);
   // 開始時点で終着駅に停車している列車も、消えずに折返し準備に入る
-  if (tr.state === "dwell" && tr.stationIdx === tr.exitIdx && tr.stationIdx !== LAST &&
-      tr.dir < 0) setupTerminalArrival(tr);
+  if (tr.state === "dwell" && tr.stationIdx === tr.exitIdx &&
+      tr.pendingFlipAt === null) {
+    if (tr.branch) setupBranchExit(tr);
+    else if (tr.terminus) setupTerminalArrival(tr);
+  }
   return tr;
 }
 
@@ -1720,9 +2096,10 @@ function initDiaTrains() {
   var entries = buildSchedule(S.dia);
   function entryExitAt(e) {
     var offs = OFFSETS[e.type][e.dir > 0 ? "down" : "up"];
-    if (e.dir > 0) return e.legStart + offs[LAST].dep + 2.0;
     // 終着列車は折返し発車まで区間にいる
     if (e.pairedDeparture) return e.pairedDeparture.spawnDep;
+    if (e.terminus === false && !e.branch && e.dir > 0)
+      return e.legStart + offs[LAST].dep + 2.0;
     return e.legStart + offs[e.exitIdx].arr + 2.6;
   }
   entries.forEach(function (e) {
@@ -1739,7 +2116,8 @@ function initDiaTrains() {
     // 配置する（番線が塞がっているからと登場を遅らせると、数十分
     // 遅れの列車が始発駅に突然現れてしまう）
     if (e.at <= 0 && e.spawnDep !== undefined && e.spawnDep >= 0 &&
-        (e.spawnStation === 0 || e.spawnStation === 4) &&
+        e.spawnStation !== undefined && e.spawnStation !== null &&
+        isPlatformStation(e.spawnStation) &&
         allowedPlatforms(e, e.spawnStation).every(function (pf) {
           return !!platformReservedBy(e.spawnStation, pf, null);
         })) {
@@ -1771,13 +2149,13 @@ function reset(dia, randomMode, opts) {
   } else if (S.mode === "tutorial") {
     addLog("チュートリアルを開始します。案内パネルに沿って操作してください。パネルは「小さく」で畳めます。");
   } else {
-    addLog(DIAS[S.dia].label + "（" + DIAS[S.dia].range + "）で運転しています。" +
-      "列車をタップ → 駅をタップで指示できます。");
+    addLog("フリーモード：中央線 東京〜高尾を始発（4:30頃）から終電（25:30頃）まで通しで運転します。" +
+      "列車をタップ → 駅をタップで指示できます。倍速は60×まであります。");
   }
   closeMenu();
   bannerKey = "";
   renderAll(true);
-  scrollToStation(4, false);
+  scrollToStation(S.mode === "free" ? 11 : 4, false);
 }
 
 /* ---------- ユーティリティ ---------- */
@@ -1785,13 +2163,13 @@ function pad(n) { return (n < 10 ? "0" : "") + n; }
 function fmtClock(t) {
   var total = Math.floor(START_MIN * 60 + t * 60);
   var h = Math.floor(total / 3600);
-  if (!(S && S.dia === "night")) h = h % 24; // 夜ダイヤは24時台で表示
+  if (!(S && (S.dia === "night" || S.dia === "day"))) h = h % 24; // 深夜は24・25時台で表示
   return pad(h) + ":" + pad(Math.floor(total % 3600 / 60)) + ":" + pad(total % 60);
 }
 function fmtHM(t) {
   var total = Math.floor(START_MIN + t);
   var h = Math.floor(total / 60);
-  if (!(S && S.dia === "night")) h = h % 24;
+  if (!(S && (S.dia === "night" || S.dia === "day"))) h = h % 24;
   return pad(h) + ":" + pad(total % 60);
 }
 function dirName(dir) { return dir > 0 ? "下り" : "上り"; }
@@ -1889,8 +2267,9 @@ function stationRelation(tr, idx) {
 function trainWhere(tr) {
   if (tr.shunt) return STATIONS[tr.stationIdx].name + "駅構内・入換中";
   if (tr.state === "dwell") return STATIONS[tr.stationIdx].name + "駅";
-  if (tr.nextIdx > LAST) return "三鷹以西を運転中";
-  if (tr.nextIdx === LAST && tr.dir < 0 && tr.pos > LINE_END) return "三鷹以西 → 三鷹間";
+  if (tr.nextIdx > LAST) return beyondLabel() + "を運転中";
+  if (tr.nextIdx === LAST && tr.dir < 0 && tr.pos > LINE_END)
+    return beyondLabel() + " → " + STATIONS[LAST].name + "間";
   return STATIONS[tr.nextIdx - tr.dir].name + " → " + STATIONS[tr.nextIdx].name + "間";
 }
 
@@ -2138,7 +2517,7 @@ function endIncident(inc) {
   addLog(incidentEndMsg(inc));
   S.incidents = S.incidents.filter(function (o) { return o !== inc; });
   if (S.mode === "free")
-    S.nextIncidentAt = S.t + (S.randomMode ? 5 + Math.random() * 7 : 7);
+    S.nextIncidentAt = S.t + (S.randomMode ? 18 + Math.random() * 18 : 28); // 一日ダイヤでは間隔を広げる
   bannerKey = "";
 }
 
@@ -2249,6 +2628,49 @@ function autoHoldStation(tr, inc, maxDist) {
   if (Math.abs(holdSt - progress) > (maxDist || 2)) return null; // まだ遠い列車は様子見
   return holdSt;
 }
+/* 緩急待避（オート）: 速い列車が快速に追いつきそうなとき、
+   快速を待避駅の待避番線へ入れて先に行かせる。手動指示が
+   ある列車には触らない。 */
+function autoOvertake() {
+  S.trains.forEach(function (tr) {
+    if (tr.type !== "rapid" || tr.hold || tr.emergency || tr.failed ||
+        tr.pendingFlipAt !== null || tr.inSiding || tr.shunt || tr.shuntPlan)
+      return;
+    var idx = tr.state === "dwell" ? tr.stationIdx : tr.nextIdx;
+    if (idx < 0 || idx > LAST || !STATIONS[idx].siding) return;
+    if (tr.state === "run" && !willStop(tr, idx)) return;
+    if (tr.state === "run" &&
+        Math.abs(STATIONS[idx].pos - tr.pos) > 3.2) return;
+    var plan = peekPlan(tr, idx);
+    if (plan && (plan.hold || plan.turnback || plan.skip ||
+        (plan.platform && !plan.auto))) return;
+    if (plan && plan.siding) return;
+    var behind = trainBehind(tr);
+    if (!behind || TYPES[behind.type].runFactor >= 0.95) return;
+    if (behind.emergency || behind.failed) return;
+    var gap = Math.abs(tr.pos - behind.pos);
+    if (gap > 3.4) return;
+    if (behind.state === "dwell") return;
+    if (tr.state === "dwell") {
+      if (S.t < tr.dwellUntil - 1.2) return;
+      // 入換を伴う待避は構内を塞ぐため、既に待避番線にいる場合のみ
+      if (plannedPlatform(tr, idx, tr.dir) !== sidingTargetPf(tr, idx)) return;
+      beginSidingCurrent(tr, idx, behind.id);
+      addLog("【オート】" + trainShort(tr) + "は" + STATIONS[idx].name +
+        "で待避し、" + trainShort(behind) + "を先に行かせます。");
+    } else {
+      if (tr.activeRoute && tr.activeRoute.station === idx) return;
+      if (insideHomeSignal(tr, idx) && !stoppedAtHomeSignal(tr, idx)) return;
+      var p = getPlan(tr, idx);
+      p.siding = true; p.skip = false; p.auto = true;
+      p.platform = sidingTargetPf(tr, idx);
+      setPlatform(tr, idx, p.platform);
+      tr.routeReq = null;
+      addLog("【オート】" + trainShort(tr) + "は" + STATIONS[idx].name +
+        "で待避し、" + trainShort(behind) + "を先に行かせます。");
+    }
+  });
+}
 function autoDispatch(inc) {
   if (!S.auto) return;
   var remain = inc.start + inc.dur - S.t;
@@ -2269,8 +2691,8 @@ function autoDispatch(inc) {
   }
   var singleLineRunning = (inc.type === "signal" || inc.type === "failure") && inc.singleLine;
 
-  // 番線指定: 東京・新宿・中野・三鷹へ接近中で使用中の番線を狙っている列車を空き番線へ
-  // （中野なら上下共用の7番線、三鷹ならもう一方の番線へ回す）
+  // 番線指定: 番線のある駅へ接近中で使用中の番線を狙っている列車を空き番線へ
+  // （中野の上下共用7番線は除く）
   S.trains.forEach(function (tr) {
     if (tr.state !== "run" || !isPlatformStation(tr.nextIdx) || tr.emergency) return;
     if (tr.activeRoute && tr.activeRoute.station === tr.nextIdx) return; // 鎖錠済み進路は変えない
@@ -2300,7 +2722,8 @@ function autoDispatch(inc) {
     });
 
   // 折返し: 上下線とも塞がる長めのトラブルでは、手前の折返し駅で1本折り返す
-  var turnbackBudget = (isBothLinesIncident(inc) && remain >= 8) ? 1 : 0;
+  var turnbackBudget = (isBothLinesIncident(inc) && remain >= 8 &&
+    !inc.autoTurnbackDone) ? 1 : 0;
   if (turnbackBudget > 0) {
     var turnCands = S.trains.filter(function (tr) {
       if (tr.type !== "rapid") return false;
@@ -2308,7 +2731,7 @@ function autoDispatch(inc) {
       var holdSt = autoHoldStation(tr, inc, 6);
       if (holdSt === null) return false;
       var progress = tr.state === "dwell" ? tr.stationIdx : tr.nextIdx - tr.dir;
-      return [4, 5, LAST].some(function (tIdx) {
+      return TURNBACK_STATIONS.some(function (tIdx) {
         return (tIdx - progress) * tr.dir >= 0 && (holdSt - tIdx) * tr.dir >= 0 &&
           Math.abs(tIdx - progress) <= 3;
       });
@@ -2317,7 +2740,7 @@ function autoDispatch(inc) {
       function distToTurn(tr) {
         var progress = tr.state === "dwell" ? tr.stationIdx : tr.nextIdx - tr.dir;
         var holdSt = autoHoldStation(tr, inc, 6);
-        var ts = [4, 5, LAST].filter(function (x) {
+        var ts = TURNBACK_STATIONS.filter(function (x) {
           return (x - progress) * tr.dir >= 0 && (holdSt - x) * tr.dir >= 0;
         });
         return ts.length ? Math.min.apply(null, ts.map(function (x) {
@@ -2330,7 +2753,7 @@ function autoDispatch(inc) {
       var ttr = turnCands[0];
       var tProgress = ttr.state === "dwell" ? ttr.stationIdx : ttr.nextIdx - ttr.dir;
       var tHoldSt = autoHoldStation(ttr, inc, 6);
-      var tIdx2 = [4, 5, LAST].filter(function (x) {
+      var tIdx2 = TURNBACK_STATIONS.filter(function (x) {
         return ((x - tProgress) * ttr.dir > 0 ||
           (ttr.state === "dwell" && ttr.stationIdx === x)) &&
           (tHoldSt - x) * ttr.dir >= 0;
@@ -2345,6 +2768,7 @@ function autoDispatch(inc) {
           if (tIdx2 === 5) { tp.platform = 7; setPlatform(ttr, 5, 7); ttr.routeReq = null; }
         }
         actions.push(trainShort(ttr) + "を" + STATIONS[tIdx2].name + "で折返し");
+        inc.autoTurnbackDone = true;
         turnbackBudget--;
       }
     }
@@ -2358,8 +2782,8 @@ function autoDispatch(inc) {
       var holdSt = autoHoldStation(tr, inc);
       if (holdSt === null) return;
       var progress = tr.state === "dwell" ? tr.stationIdx : tr.nextIdx - tr.dir;
-      // 快速の手前に速い列車が迫っていれば新宿・中野で待避
-      var sidingSt = [4, 5].filter(function (x) {
+      // 快速の手前に速い列車が迫っていれば待避駅で待避
+      var sidingSt = SIDING_STATIONS.filter(function (x) {
         return ((x - progress) * tr.dir > 0 ||
           (tr.state === "dwell" && tr.stationIdx === x)) &&
           (holdSt - x) * tr.dir >= 0;
@@ -2600,11 +3024,33 @@ function regulationHold(tr) {
   if (idx === 0 && tr.dir > 0) return count(1, 0, STATIONS[4].pos) >= 7;
   if (idx === 4 && tr.dir < 0) return count(-1, 0, STATIONS[4].pos) >= 7;
   if (idx === 5 && tr.dir < 0) return count(-1, 0, STATIONS[5].pos) >= 9;
-  if (idx === 4 && tr.dir > 0) return count(1, STATIONS[4].pos, STATIONS[LAST].pos) >= 11;
-  if (idx === LAST && tr.dir < 0) return count(-1, STATIONS[4].pos, STATIONS[LAST].pos) >= 11;
+  if (idx === 4 && tr.dir > 0) return count(1, STATIONS[4].pos, STATIONS[Math.min(11, LAST)].pos) >= 11;
+  if (!LINE_LONG && idx === LAST && tr.dir < 0) return count(-1, STATIONS[4].pos, STATIONS[LAST].pos) >= 11;
+  if (LINE_LONG) {
+    // 西側区間へ列車を詰め込みすぎない（通常ダイヤでは当たらない水準）
+    if (idx === 11 && tr.dir > 0) return count(1, STATIONS[11].pos, STATIONS[18].pos) >= 12;
+    if (idx === 18 && tr.dir < 0) return count(-1, STATIONS[11].pos, STATIONS[18].pos) >= 12;
+    if (idx === 18 && tr.dir > 0) return count(1, STATIONS[18].pos, STATIONS[LAST].pos) >= 10;
+    if (idx === LAST && tr.dir < 0) return count(-1, STATIONS[18].pos, STATIONS[LAST].pos) >= 10;
+  }
   return false;
 }
+/* 臨時快速が時刻表の発車を塞がないか（番線を空ける必要がある場合は除く）。
+   出発進路を先に押さえて時刻表列車と向き合わないよう、進路要求側でも使う。 */
+function extraServiceBlocked(tr) {
+  if (!tr.extraService) return false;
+  var soonDep = S.trains.some(function (o) {
+    return o !== tr && o.state === "dwell" && o.stationIdx === tr.stationIdx &&
+      o.dir === tr.dir && !o.extraService && o.dwellUntil < S.t + 1.5;
+  });
+  var arrivalWaiting = S.trains.some(function (o) {
+    return o.state === "run" && o.nextIdx === tr.stationIdx && o.routeWait;
+  });
+  return soonDep && !arrivalWaiting;
+}
 function canDepart(tr) {
+  if (tr.branchExitAt !== null) return { ok: false, reason: "分岐線へ出場中" };
+  if (tr.dayEndAt !== null) return { ok: false, reason: "終着・本日の運転終了" };
   if (tr.emergency) return { ok: false, reason: "緊急停車中・安全確認が終わるまで発車できません" };
   if (tr.failed) return { ok: false, reason: "車両故障のため発車見合わせ" };
   if (tr.sickHold) return { ok: false, reason: "急病人対応のため発車見合わせ" };
@@ -2622,17 +3068,7 @@ function canDepart(tr) {
     return { ok: false, reason: routeSwitchingFor(tr)
       ? "分岐器転換中・進路開通待ち" : "進路開通待ち（信号待ち）" };
   }
-  if (tr.extraService && tr.stationIdx === 0) {
-    // 臨時快速の発車が時刻表の発車を塞がない（番線を空ける必要がある場合は除く）
-    var soonDep = S.trains.some(function (o) {
-      return o !== tr && o.state === "dwell" && o.stationIdx === tr.stationIdx &&
-        o.dir === tr.dir && !o.extraService && o.dwellUntil < S.t + 1.5;
-    });
-    var arrivalWaiting = S.trains.some(function (o) {
-      return o.state === "run" && o.nextIdx === tr.stationIdx && o.routeWait;
-    });
-    if (soonDep && !arrivalWaiting) return { ok: false, reason: "時刻表の発車待ち" };
-  }
+  if (extraServiceBlocked(tr)) return { ok: false, reason: "時刻表の発車待ち" };
   if (sidingBlocked(tr)) return { ok: false, reason: "待避中（後続列車の通過待ち）" };
   if (regulationHold(tr)) return { ok: false, reason: "前方区間混雑のため発車見合わせ" };
   if (tr.stationIdx === LAST && tr.dir > 0) {
@@ -2720,7 +3156,11 @@ function startTurnback(tr) {
   }
   tr.newDir = -tr.dir;
   tr.exitIdx = tr.newDir > 0 ? LAST : 0;
+  tr.terminus = tr.newDir < 0 || tr.dest === "高尾";
+  tr.branch = tr.newDir > 0 && tr.type === "ome";
+  if (tr.branch) tr.exitIdx = 18;
   tr.dest = flipDest(tr);
+  if (tr.newDir > 0 && tr.dest === "高尾") tr.terminus = true;
   tr.flipIsTerminal = false;
   tr.pendingFlipAt = S.t + 1.0;
   tr.dwellUntil = Math.max(tr.dwellUntil, S.t + 2.2);
@@ -2753,9 +3193,18 @@ function beginSidingCurrent(tr, idx, waitForId) {
   tr.dwellUntil = Math.max(tr.dwellUntil, S.t + 2);
   tr.status = STATIONS[idx].name + "で待避中";
 }
-/* 終着駅（東京・新宿特急）に着いた列車の処理。消えずに同じ番線で
-   次の発車に充当されるか、充当がなければ臨時快速として発車する。
-   新宿特急は入換で7番線から9・10番線へ移ってから発車する。 */
+/* 青梅線・五日市線方面への分岐出場（立川で画面外へ）。
+   停車後、北側へ離れていく様子を表示してから区間を出る。 */
+function setupBranchExit(tr) {
+  tr.onboard = 0;
+  tr.branchExitAt = S.t + 0.7;
+  tr.dwellUntil = tr.branchExitAt;
+  tr.status = STATIONS[tr.stationIdx].name + "停車中（" + destName(tr) + "方面へ）";
+}
+/* 終着駅に着いた列車の処理。消えずに同じ番線で次の発車に
+   充当されるか、充当がなければ臨時快速として折り返す。
+   新宿特急は入換で7番線から9・10番線へ移ってから発車する。
+   終電後で次の発車がない列車は、そのまま本日の運転を終える。 */
 function setupTerminalArrival(tr) {
   var idx = tr.stationIdx;
   tr.onboard = 0;
@@ -2765,8 +3214,9 @@ function setupTerminalArrival(tr) {
     var cand = null;
     S.spawnQueue.forEach(function (e) {
       if (e.spawnStation !== idx || e.spawnDep === undefined) return;
+      if (e.branchEntry || e.dir !== -tr.dir) return;
       if (!!TYPES[e.type].limited !== !!TYPES[tr.type].limited) return;
-      if (e.spawnDep < S.t + 1.8 || e.spawnDep > S.t + 14) return;
+      if (e.spawnDep < S.t + 1.8 || e.spawnDep > S.t + 20) return;
       if (!cand || e.spawnDep < cand.spawnDep) cand = e;
     });
     if (cand) {
@@ -2775,11 +3225,12 @@ function setupTerminalArrival(tr) {
       tr.pairedEntry = cand;
     }
   }
-  if (!entry && idx === 4) {
+  if (!entry && idx === 4 && tr.dir < 0) {
     // 新宿終着の特急で次の発車に充当できない場合は、
     // 東京まで運転して東京で折り返す
     tr.dest = "東京";
     tr.exitIdx = 0;
+    tr.terminus = true;
     tr.routeStartIdx = 4;
     tr.onboard = 300;
     tr.dwellUntil = S.t + 1.0;
@@ -2789,7 +3240,7 @@ function setupTerminalArrival(tr) {
     addLog(trainFull(tr) + " は新宿終着後、東京まで運転します。");
     return;
   }
-  if (entry && idx === 4) {
+  if (entry && idx === 4 && tr.dir < 0) {
     var target = preferredPlatform(entry.type, 1, entry.number, 4);
     if (platformReservedBy(4, target, tr.id)) {
       var alt = [9, 10].filter(function (pf) {
@@ -2804,7 +3255,7 @@ function setupTerminalArrival(tr) {
   }
   if (entry) {
     tr.flipEntry = entry;
-    tr.newDir = 1;
+    tr.newDir = -tr.dir;
     tr.dest = entry.dest;
     tr.flipIsTerminal = true;
     tr.pendingFlipAt = S.t + 0.8;
@@ -2812,17 +3263,27 @@ function setupTerminalArrival(tr) {
     tr.status = STATIONS[idx].name + "で折返し中（" + entry.dest + "行きに充当）";
     return;
   }
-  // 次の発車に充当できない列車は臨時快速として発車する（番線を空ける）
+  // 一日ダイヤでは、充当のない終着列車は臨時列車として本数を
+  // 増やさず、回送入庫として整理する（車両は車庫へ。次の発車は
+  // 時刻表どおり登場する）。臨時快速が増え続けると区間全体が
+  // 詰まってしまうため。チュートリアル／シナリオは従来どおり。
+  if (S.mode === "free") {
+    tr.dayEndAt = S.t + 2.0;
+    tr.dwellUntil = tr.dayEndAt;
+    tr.status = STATIONS[idx].name + "終着（回送入庫）";
+    return;
+  }
+  // 次の発車に充当できない列車は臨時快速として折り返す（番線を空ける）
   tr.flipEntry = { extra: true, spawnDep: S.t + 2.4 };
   tr.extraService = true;
-  tr.newDir = 1;
-  tr.dest = "高尾";
+  tr.newDir = -tr.dir;
+  tr.dest = tr.newDir > 0 ? "高尾" : "東京";
   tr.flipIsTerminal = true;
   tr.pendingFlipAt = S.t + 0.8;
   tr.dwellUntil = S.t + 2.4;
   tr.status = STATIONS[idx].name + "停車中（終着・臨時快速として発車待ち）";
   addLog(trainFull(tr) + " は" + STATIONS[idx].name +
-    "終着後、臨時快速 高尾行きとして発車します。");
+    "終着後、臨時快速 " + tr.dest + "行きとして発車します。");
 }
 function arrive(tr) {
   var idx = tr.nextIdx;
@@ -2842,7 +3303,7 @@ function arrive(tr) {
     tr.activeRoute.enteredAt = S.t;
   }
   var offs = offsets(tr);
-  var isExit = idx === tr.exitIdx && idx !== LAST;
+  var isExit = idx === tr.exitIdx && (tr.terminus || tr.branch);
   if (isExit || idx === 0) tr.onboard = 0;
   else if (typeOf(tr).stops[idx]) tr.onboard = Math.round(tr.onboard * 0.72);
   var p = peekPlan(tr, idx);
@@ -2851,8 +3312,10 @@ function arrive(tr) {
     updateDelay(tr);
     return;
   }
-  if (isExit) {
-    // 東京終着／新宿終着の特急。消えずに折返し準備に入る
+  if (isExit && tr.branch) {
+    setupBranchExit(tr);
+  } else if (isExit) {
+    // 終着駅。消えずに折返し準備に入る
     setupTerminalArrival(tr);
   } else {
     var schedDep = tr.legStart + offs[idx].dep;
@@ -2866,7 +3329,7 @@ function arrive(tr) {
       if (p.autoHold) tr.autoHold = true;
       tr.status = STATIONS[idx].name + "停車中・抑止中";
     }
-    if (p.siding && !isExit && (idx === 4 || idx === 5)) {
+    if (p.siding && !isExit && STATIONS[idx].siding) {
       var behind = trainBehind(tr);
       beginSidingCurrent(tr, idx, behind ? behind.id : null);
       addLog(trainFull(tr) + " は" + STATIONS[idx].name + "で待避し、後続列車を先に行かせます。");
@@ -2887,13 +3350,15 @@ function doFlip(tr) {
   tr.pairedEntry = null;
   if (entry && entry.extra) {
     tr.type = "rapid";
-    tr.dest = "高尾";
+    tr.dest = tr.dir > 0 ? "高尾" : "東京";
     tr.fullName = "臨時快速";
-    tr.origin = "東京";
+    tr.origin = STATIONS[tr.stationIdx].name;
     tr.onboard = 0;
-    var offsD = OFFSETS.rapid.down;
-    tr.legStart = tr.dwellUntil - offsD[tr.stationIdx].dep;
-    tr.exitIdx = LAST;
+    var offsE = OFFSETS.rapid[tr.dir > 0 ? "down" : "up"];
+    tr.legStart = tr.dwellUntil - offsE[tr.stationIdx].dep;
+    tr.exitIdx = tr.dir > 0 ? LAST : 0;
+    tr.terminus = true;
+    tr.branch = false;
   } else if (entry) {
     tr.extraService = false;
     // 充当された次の発車として運転する
@@ -2904,15 +3369,24 @@ function doFlip(tr) {
     tr.fullName = entry.fullName || null;
     tr.legStart = entry.legStart;
     tr.exitIdx = entry.exitIdx;
+    tr.terminus = entry.terminus !== undefined ? entry.terminus : tr.dir < 0;
+    tr.branch = !!entry.branch;
+    // その先の終着駅で充当される発車・東京到着予定番線も引き継ぐ
+    tr.pairedEntry = entry.pairedDeparture || null;
+    if (entry.tokyoArrPf) tr.tokyoArrPf = entry.tokyoArrPf;
     tr.dwellUntil = Math.max(tr.dwellUntil, entry.spawnDep);
     tr.onboard = 260;
   } else {
     var offs = offsets(tr);
     tr.legStart = tr.dwellUntil - offs[tr.stationIdx].dep;
-    tr.exitIdx = tr.dir > 0 ? LAST : 0;
+    if (!tr.branch) tr.exitIdx = tr.dir > 0 ? LAST : 0;
+    tr.terminus = tr.dir < 0 || tr.dest === "高尾";
     tr.onboard = 0;
   }
   tr.routeStartIdx = tr.stationIdx;
+  tr.plan = {}; // 前の運用の指示（待避など）は新しい運用へ引き継がない
+  tr.inSiding = false;
+  tr.sidingWaitFor = null;
   assignPlatforms(tr, tr.stationIdx); // 今いる番線はそのまま
   tr.status = STATIONS[tr.stationIdx].name + "停車中";
   updateDelay(tr);
@@ -2920,7 +3394,7 @@ function doFlip(tr) {
 /* この駅に停まるか（種別の停車駅、または指示による臨時停車） */
 function willStop(tr, idx) {
   if (idx === 0) return true;
-  if (idx === tr.exitIdx && idx !== LAST) return true;
+  if (idx === tr.exitIdx && (tr.terminus || tr.branch)) return true;
   var p = peekPlan(tr, idx);
   if (p && (p.hold || p.siding || p.turnback || p.extra > 0)) return true;
   if (p && p.skip) return false;
@@ -2933,23 +3407,24 @@ function spawnDueTrains() {
   S.spawnQueue.forEach(function (e) {
     if (e.at > S.t) { remaining.push(e); return; }
     var blocked = false;
-    if (e.dir < 0 && (e.spawnRun || e.spawnStation === LAST)) {
-      // 三鷹以西の入口が空くまで入ってこない（進路鎖錠済みの
-      // 先行列車の前に割り込んで詰まらせない）。三鷹へ接近中・
+    if (e.dir < 0 && (e.spawnRun || e.entryBeyond)) {
+      // 区間外の入口が空くまで入ってこない（進路鎖錠済みの
+      // 先行列車の前に割り込んで詰まらせない）。端の駅へ接近中・
       // 在線中の上り列車がいる間は登場を遅らせる。
       blocked = S.trains.some(function (o) {
         return o.dir < 0 && o.nextIdx === LAST &&
           trainDisplayX(o) > stationX(LAST) + 100;
       });
-      // 三鷹で折り返して下り線へ渡っていく列車が構内東端を空けるまで、
-      // 上り列車を三鷹以西から入れない（上り線上で向き合わないため）
+      // 端の駅で折り返して下り線へ渡っていく列車が構内東端を空けるまで、
+      // 上り列車を区間外から入れない（上り線上で向き合わないため）
       if (!blocked) {
         blocked = S.trains.some(function (o) {
           return o.dir > 0 && o.exitRun && o.pos < LINE_END + 1.0 &&
-            plannedPlatform(o, LAST, o.dir) >= 5;
+            isCrossExit(LAST, 1, plannedPlatform(o, LAST, o.dir));
         });
       }
-    } else if (e.spawnStation === 0 || e.spawnStation === 4) {
+    } else if (e.spawnStation !== undefined && e.spawnStation !== null &&
+        isPlatformStation(e.spawnStation)) {
       // 使用できる番線がすべて在線・進路鎖錠中なら登場を遅らせる。
       // 発車直後の列車が番線のすぐ先にいる場合も、その車体に
       // 重なって登場しないよう、十分離れるまで待つ。
@@ -3003,13 +3478,16 @@ function step(dt) {
   S.t += dt;
   spawnDueTrains();
   if (!S.scheduleAnnounced && S.spawnQueue.length === 0 &&
-      S.t > (DIAS[S.dia].end - DIAS[S.dia].start) - 5) {
+      S.t > (DIAS[S.dia].end - DIAS[S.dia].start) - 90) {
     S.scheduleAnnounced = true;
-    addLog(DIAS[S.dia].label + "（" + DIAS[S.dia].range + "）の列車はすべて区間に入りました。" +
-      "残りの列車が抜けたら、「最初から」で再開するか、ホームに戻って別のダイヤを選んでください。");
+    addLog(S.mode === "free"
+      ? "終電の列車がすべて区間に入りました。残りの列車が終着したら本日の運行終了です。"
+      : DIAS[S.dia].label + "（" + DIAS[S.dia].range + "）の列車はすべて区間に入りました。" +
+        "残りの列車が抜けたら、「最初から」で再開するか、ホームに戻ってください。");
   }
   if (S.mode === "free") {
-    if (S.incidents.length === 0 && S.t >= S.nextIncidentAt) startIncident();
+    if (!S.dayFinished && START_MIN + S.t < 24 * 60 + 20 &&
+        S.incidents.length === 0 && S.t >= S.nextIncidentAt) startIncident();
   } else if (S.mode === "scenario") {
     // 固定トラブルは時刻どおりに発生する（車両故障で対象列車が
     // 区間にいない場合だけ、入ってくるまで数十秒単位で待つ）
@@ -3023,9 +3501,10 @@ function step(dt) {
   // 後から付近へ入ってきた列車も緊急停車させる
   S.incidents.forEach(function (inc) { markEmergencyTrains(inc, false); });
   // オート運転整理は状況の変化に合わせて定期的に見直す
-  if (S.auto && S.incidents.length && S.t >= S.nextAutoAt) {
+  if (S.auto && S.t >= S.nextAutoAt) {
     S.nextAutoAt = S.t + 1;
     S.incidents.forEach(function (inc) { autoDispatch(inc); });
+    if (S.mode === "free") autoOvertake();
   }
 
   // 連動装置: 分岐器転換の完了 → 進路の解放 → 新しい進路要求の鎖錠
@@ -3037,6 +3516,11 @@ function step(dt) {
   S.trains.slice().forEach(function (tr) {
     updateDelay(tr);
     if (tr.state === "dwell") {
+      if ((tr.branchExitAt !== null && S.t >= tr.branchExitAt) ||
+          (tr.dayEndAt !== null && S.t >= tr.dayEndAt)) {
+        tr.done = true;
+        return;
+      }
       if (tr.shunt || tr.shuntPlan) {
         updateShunt(tr);
         if (tr.shuntPlan) tr.status = STATIONS[tr.stationIdx].name + "で入換進路待ち";
@@ -3153,6 +3637,14 @@ function step(dt) {
   recordStats();
   if (S.mode === "scenario" && !S.finished && S.t >= S.scenario.duration)
     finishScenario();
+  if (S.mode === "free" && !S.dayFinished && S.spawnQueue.length === 0 &&
+      S.trains.length === 0 && START_MIN + S.t >= 24 * 60) {
+    S.dayFinished = true;
+    S.paused = true;
+    bannerKey = "";
+    addLog("本日の運行は終了しました。おつかれさまでした。");
+    if (typeof showDayEnd === "function") showDayEnd();
+  }
 }
 /* 採点用の記録: トラブル発生後の各列車の最大遅延（基準時点からの増加分） */
 function recordStats() {
@@ -3341,7 +3833,7 @@ function menuCancel(tr) {
       if (removedIds.indexOf(o.sickHold) >= 0) o.sickHold = null;
       if (removedIds.indexOf(o.noiseHold) >= 0) o.noiseHold = null;
     });
-    if (S.mode === "free") S.nextIncidentAt = S.t + 7;
+    if (S.mode === "free") S.nextIncidentAt = S.t + 20;
     bannerKey = "";
   }
   S.trains = S.trains.filter(function (o) { return o !== tr; });
@@ -3376,16 +3868,13 @@ function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
    東京は車止め付きの終端2線、新宿は7・8（上り）／9・10（特急）／11・12（下り）の6線。
    中野は上り8番線＝上り本線、7番線＝上下共用の中線、下り6番線＝下り本線の3線。
    三鷹は上り6番線＝上り本線、5番線＝上り副本線、4番線＝下り本線、3番線＝下り副本線の4線。 */
-var TOKYO_LANE = { 1: 218, 2: 296 };
-var SHINJUKU_LANE = { 7: 158, 8: 186, 9: 226, 10: 256, 11: 296, 12: 328 };
-var NAKANO_LANE = { 8: Y_UP, 7: 257, 6: Y_DOWN };
-var MITAKA_LANE = { 6: Y_UP, 5: 240, 4: Y_DOWN, 3: 342 };
+var TOKYO_LANE = PF_TOKYO.lane;
+var SHINJUKU_LANE = PF_SHINJUKU.lane;
+var NAKANO_LANE = PF_NAKANO.lane;
+var MITAKA_LANE = PF_MITAKA.lane;
 function laneMapFor(idx) {
-  if (idx === 0) return TOKYO_LANE;
-  if (idx === 4) return SHINJUKU_LANE;
-  if (idx === 5) return NAKANO_LANE;
-  if (idx === LAST) return MITAKA_LANE;
-  return null;
+  var cfg = pfCfgOf(idx);
+  return cfg ? cfg.lane : null;
 }
 function laneYForPf(idx, pf, dir) {
   var map = laneMapFor(idx);
@@ -3540,23 +4029,40 @@ var TRAIN_HALF_PX = 47;       // 配線図上の列車の半分の長さ（先�
 var TRAIN_HALF_H_PX = 9;      // 配線図上の列車の半分の高さ
 
 /* 分岐器群の定義。pfs は通常開通する番線、mainY は接続する本線。
-   side: -1=西端（東京側）、+1=東端（三鷹側） */
-var SWITCH_GROUPS = {
-  tokyoIn:    { station: 0,    side: 1,  mainY: Y_UP,   pfs: [1, 2],          def: 1 },
-  tokyoOut:   { station: 0,    side: 1,  mainY: Y_DOWN, pfs: [1, 2],          def: 2 },
-  shinWestIn: { station: 4,    side: -1, mainY: Y_DOWN, pfs: [9, 10, 11, 12], def: 11 },
-  shinWestOut:{ station: 4,    side: -1, mainY: Y_UP,   pfs: [7, 8, 11, 12],  def: 8 },
-  shinEastIn: { station: 4,    side: 1,  mainY: Y_UP,   pfs: [7, 8],          def: 8 },
-  shinEastOut:{ station: 4,    side: 1,  mainY: Y_DOWN, pfs: [7, 8, 9, 10, 11, 12], def: 11 },
-  nakWestIn:  { station: 5,    side: -1, mainY: Y_DOWN, pfs: [6, 7],          def: 6 },
-  nakWestOut: { station: 5,    side: -1, mainY: Y_UP,   pfs: [8, 7],          def: 8 },
-  nakEastIn:  { station: 5,    side: 1,  mainY: Y_UP,   pfs: [8, 7],          def: 8 },
-  nakEastOut: { station: 5,    side: 1,  mainY: Y_DOWN, pfs: [6, 7],          def: 6 },
-  mitWestIn:  { station: LAST, side: -1, mainY: Y_DOWN, pfs: [4, 3],          def: 4 },
-  mitWestOut: { station: LAST, side: -1, mainY: Y_UP,   pfs: [6, 5, 4, 3],    def: 6 },
-  mitEastIn:  { station: LAST, side: 1,  mainY: Y_UP,   pfs: [6, 5],          def: 6 },
-  mitEastOut: { station: LAST, side: 1,  mainY: Y_DOWN, pfs: [4, 3, 6, 5],    def: 4 }
-};
+   side: -1=西端（東京側）、+1=東端（高尾側）。
+   番線駅ごとに西端・東端 × 入線・出発の4群を持つ。折返しで
+   反対方向へ出る番線も出発群に含める。 */
+var SWITCH_GROUPS = {};
+function buildSwitchGroups() {
+  var groups = {
+    tokyoIn:  { station: 0, side: 1, mainY: Y_UP,   pfs: [1, 2], def: 1 },
+    tokyoOut: { station: 0, side: 1, mainY: Y_DOWN, pfs: [1, 2], def: 2 }
+  };
+  PF_STATIONS.forEach(function (idx) {
+    if (idx === 0) return;
+    var cfg = pfCfgOf(idx);
+    function uniq(a, b) {
+      var out = a.slice();
+      b.forEach(function (pf) { if (out.indexOf(pf) < 0) out.push(pf); });
+      return out;
+    }
+    var defs = cfg.groups || {
+      westIn:  { pfs: cfg.down.slice(), def: cfg.pref.down.fast },
+      westOut: { pfs: uniq(cfg.up, cfg.down), def: cfg.pref.up.fast },
+      eastIn:  { pfs: cfg.up.slice(), def: cfg.pref.up.fast },
+      eastOut: { pfs: uniq(cfg.down, cfg.up), def: cfg.pref.down.fast }
+    };
+    groups["g" + idx + "WestIn"] =
+      { station: idx, side: -1, mainY: Y_DOWN, pfs: defs.westIn.pfs, def: defs.westIn.def };
+    groups["g" + idx + "WestOut"] =
+      { station: idx, side: -1, mainY: Y_UP, pfs: defs.westOut.pfs, def: defs.westOut.def };
+    groups["g" + idx + "EastIn"] =
+      { station: idx, side: 1, mainY: Y_UP, pfs: defs.eastIn.pfs, def: defs.eastIn.def };
+    groups["g" + idx + "EastOut"] =
+      { station: idx, side: 1, mainY: Y_DOWN, pfs: defs.eastOut.pfs, def: defs.eastOut.def };
+  });
+  return groups;
+}
 function initSwitches() {
   var sw = {};
   Object.keys(SWITCH_GROUPS).forEach(function (id) {
@@ -3602,8 +4108,8 @@ function segConflict(a, b) {
 function groupIdFor(station, side, kind) {
   // kind: "in"（入線）/ "out"（出発）。東京は東端のみ。
   if (station === 0) return kind === "in" ? "tokyoIn" : "tokyoOut";
-  var prefix = station === 4 ? "shin" : station === 5 ? "nak" : "mit";
-  return prefix + (side < 0 ? "West" : "East") + (kind === "in" ? "In" : "Out");
+  return "g" + station + (side < 0 ? "West" : "East") +
+    (kind === "in" ? "In" : "Out");
 }
 /* その区間を単線運転で対向線へ出る予定か（出発進路に含めるため先に決める） */
 function willDepartWrongLine(tr) {
@@ -3627,8 +4133,10 @@ function desiredExitKey(tr) {
    対向入線の線路を横切るため、構内両方向の分岐器を押さえる。 */
 function isCrossExit(station, dir, pf) {
   if (station === 4) return (dir > 0 && pf <= 8) || (dir < 0 && pf >= 11);
-  if (station === LAST) return (dir < 0 && pf <= 4) || (dir > 0 && pf >= 5);
-  return false;
+  var cfg = pfCfgOf(station);
+  if (!cfg) return false;
+  var own = dir > 0 ? cfg.down : cfg.up;
+  return own.indexOf(pf) < 0;
 }
 function routeBundle(tr, station, pf, kind, wrong) {
   var groups = [];
@@ -3911,26 +4419,39 @@ function canGrantRoute(tr, req) {
     // 折り返して反対方向へ出る進路は、間の番線の上を横切る。
     // 横切る番線に列車がいる間は出発進路を開通させない
     // （新宿7→8、8→9、12→11、11→10／三鷹3→4・5、4→5、6→5・4、5→4）。
-    var crossPfs = req.station === 4
-      ? (tr.dir > 0
-          ? (req.pf === 7 ? [8] : req.pf === 8 ? [9] : [])
-          : (req.pf === 12 ? [11] : req.pf === 11 ? [10] : []))
-      : (tr.dir < 0
-          ? (req.pf === 3 ? [4, 5] : req.pf === 4 ? [5] : [])
-          : (req.pf === 6 ? [5, 4] : req.pf === 5 ? [4] : []));
+    var crossPfs;
+    if (req.station === 4) {
+      crossPfs = tr.dir > 0
+        ? (req.pf === 7 ? [8] : req.pf === 8 ? [9] : [])
+        : (req.pf === 12 ? [11] : req.pf === 11 ? [10] : []);
+    } else if (req.station === 11) {
+      crossPfs = tr.dir < 0
+        ? (req.pf === 3 ? [4, 5] : req.pf === 4 ? [5] : [])
+        : (req.pf === 6 ? [5, 4] : req.pf === 5 ? [4] : []);
+    } else {
+      // 自分の番線と本線の間にある番線を横切る
+      var cfgX = pfCfgOf(req.station);
+      var mainY = tr.dir > 0 ? Y_DOWN : Y_UP;
+      var myY = cfgX.lane[req.pf];
+      crossPfs = Object.keys(cfgX.lane).map(Number).filter(function (pf2) {
+        var y = cfgX.lane[pf2];
+        return pf2 !== req.pf &&
+          (myY - mainY) * (y - mainY) > 0 &&
+          Math.abs(y - mainY) < Math.abs(myY - mainY);
+      });
+    }
     for (var cp = 0; cp < crossPfs.length; cp++) {
       var occ = platformOccupant(req.station, crossPfs[cp], tr.id);
       if (!occ) continue;
-      // 三鷹で向かい合う番線同士（4番線から上り／5番線から下り）が
-      // 両方とも折返し出発を待つと互いに譲り合って詰まるため、
-      // 先に出発進路を要求した列車を先に通す（渡るのは反対側の
-      // 構内端なので、同時に出ても進路は交差しない）。
-      if (req.station === LAST &&
-          ((req.pf === 4 && crossPfs[cp] === 5) ||
-           (req.pf === 5 && crossPfs[cp] === 4)) &&
-          isCrossExit(LAST, occ.dir, crossPfs[cp]) &&
+      // 向かい合う番線同士が両方とも折返し出発を待つと互いに
+      // 譲り合って詰まるため、先に出発進路を要求した列車を先に通す。
+      if (isCrossExit(req.station, occ.dir, crossPfs[cp]) &&
           occ.routeReq && occ.routeReq.kind === "exit" &&
           req.requestedAt < occ.routeReq.requestedAt) continue;
+      // 横切る番線の列車が長く停車する場合は、その尾部の後ろを
+      // 渡って出発できる（終着駅で折返し待ちの列車に塞がれない）
+      if (occ.state === "dwell" && !occ.activeRoute &&
+          occ.dwellUntil > S.t + 2) continue;
       return false;
     }
   }
@@ -4078,13 +4599,14 @@ function updateRouteRequests(tr) {
     tr.routeReq = null;
   }
   if (tr.hold || tr.emergency || tr.failed || tr.sickHold || tr.noiseHold ||
-      sidingBlocked(tr) || regulationHold(tr)) {
+      sidingBlocked(tr) || regulationHold(tr) || extraServiceBlocked(tr)) {
     // 待避中・抑止中は出発進路を押さえず、後続／対向列車を通す
     tr.routeReq = null;
     if (tr.activeRoute && tr.activeRoute.kind === "exit") releaseRoute(tr);
     return;
   }
-  if (tr.stationIdx === tr.exitIdx && tr.stationIdx !== LAST) return;
+  if (tr.stationIdx === tr.exitIdx && (tr.terminus || tr.branch)) return;
+  if (tr.branchExitAt !== null || tr.dayEndAt !== null) return;
   // 出発進路は停車中に先に鎖錠し、分岐転換を済ませておく。
   // 東京だけは到着進路と交差するため、発車直前まで要求しない。
   if (tr.dwellUntil - S.t > (tr.stationIdx === 0 ? 0.2 : 1.0)) return;
@@ -4325,10 +4847,12 @@ function selectedRoute(sel) {
   return { effDir: effDir, start: routeStart, end: routeEnd };
 }
 function routeLaneY(sel, idx, effDir) {
-  if (idx === 0) return TOKYO_LANE[sel.tokyoPlatform] || Y_UP;
-  if (idx === 4) return SHINJUKU_LANE[sel.shinjukuPlatform] || (effDir > 0 ? Y_DOWN : Y_UP);
-  if (idx === 5) return NAKANO_LANE[plannedPlatform(sel, 5, effDir)] || (effDir > 0 ? Y_DOWN : Y_UP);
-  if (idx === LAST) return MITAKA_LANE[sel.mitakaPlatform] || (effDir > 0 ? Y_DOWN : Y_UP);
+  var cfg = pfCfgOf(idx);
+  if (cfg) {
+    var pf = idx === 5 ? plannedPlatform(sel, 5, effDir)
+      : platformAt(sel, idx);
+    if (pf !== null && cfg.lane[pf] !== undefined) return cfg.lane[pf];
+  }
   return effDir > 0 ? Y_DOWN : Y_UP;
 }
 function routePoints(sel, route) {
@@ -4356,6 +4880,15 @@ function routePoints(sel, route) {
 }
 function renderBoard() {
   var out = [];
+  // 画面外の駅・列車は描かない（24駅・最大50本超でも軽くする）
+  var visL = -1e9, visR = 1e9;
+  if (typeof fitMode !== "undefined" && !fitMode &&
+      typeof boardBox !== "undefined" && boardBox && boardBox.clientWidth > 0 &&
+      typeof boardScale !== "undefined" && boardScale > 0) {
+    visL = boardBox.scrollLeft / boardScale - 340;
+    visR = (boardBox.scrollLeft + boardBox.clientWidth) / boardScale + 340;
+  }
+  function visX(x) { return x >= visL && x <= visR; }
   out.push('<defs>' + Object.keys(INCIDENT_TYPES).map(function (k) {
     return '<pattern id="hatch-' + k + '" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
       '<rect width="13" height="13" fill="rgba(20,16,14,0.55)"/>' +
@@ -4368,6 +4901,7 @@ function renderBoard() {
   // 駅名標・停車種別・番線案内（クリック判定は駅カラム全体）
   STATIONS.forEach(function (st, i) {
     var x = stationX(i);
+    if (!visX(x)) return;
     var isMenuSt = S.menuStation === i;
     var stInc = buttonStations[i] || null;
     var isButton = !!stInc;
@@ -4392,20 +4926,16 @@ function renderBoard() {
       out.push('<text x="' + (cx + chipW / 2) + '" y="72" text-anchor="middle" font-size="' + chipFont + '" font-weight="800" fill="' +
         (stops ? type.color : "#666") + '">' + type.short + '</text>');
     });
-    if (i === 0) {
-      out.push('<text x="' + x + '" y="98" text-anchor="middle" font-size="14" font-weight="800" fill="#cfe3ff">1・2番線　終着駅</text>');
-    } else if (i === 4) {
-      out.push('<text x="' + x + '" y="94" text-anchor="middle" font-size="13" font-weight="800" fill="#ddd">普通 上り7・8／下り11・12</text>');
-      out.push('<text x="' + x + '" y="112" text-anchor="middle" font-size="13" font-weight="800" fill="#b9a8e8">特急 上り7／下り9・10</text>');
-    } else if (i === 5) {
-      out.push('<text x="' + x + '" y="94" text-anchor="middle" font-size="13" font-weight="800" fill="#ddd">下り6番線・上り8番線</text>');
-      out.push('<text x="' + x + '" y="112" text-anchor="middle" font-size="12.5" font-weight="800" fill="#cfe3ff">7番線は上下共用（待避・折返し）</text>');
-    } else if (i === LAST) {
-      out.push('<text x="' + x + '" y="94" text-anchor="middle" font-size="13" font-weight="800" fill="#ddd">下り3・4番線／上り5・6番線</text>');
-      out.push('<text x="' + x + '" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9fd8ae">三鷹以西へ続く・折返し可</text>');
-    } else if (st.turnback) {
-      out.push('<text x="' + x + '" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#cfe3ff">折返し・待避可</text>');
-    }
+    var headLines = st.pf && st.pf.head ? st.pf.head.slice()
+      : st.simplePf ? ["下り" + st.simplePf.down + "番線・上り" + st.simplePf.up + "番線"]
+      : st.turnback ? ["折返し・待避可"] : [];
+    if (i === LAST && !LINE_LONG) headLines.push("三鷹以西へ続く・折返し可");
+    headLines.forEach(function (line, li) {
+      var hy = headLines.length > 1 ? 94 + li * 18 : 98;
+      out.push('<text x="' + x + '" y="' + hy + '" text-anchor="middle" font-size="' +
+        (li === 0 ? 13 : 12.5) + '" font-weight="800" fill="' +
+        (li === 0 ? "#ddd" : "#9fd8ae") + '">' + line + '</text>');
+    });
     out.push('<line x1="' + x + '" y1="120" x2="' + x + '" y2="448" stroke="#222" stroke-width="1"/>');
     out.push('</g>');
   });
@@ -4415,6 +4945,7 @@ function renderBoard() {
   // ホーム
   STATIONS.forEach(function (st, i) {
     var x = stationX(i);
+    if (!visX(x)) return;
     if (i === 0) {
       // 東京: 1・2番線の間の島式ホーム
       out.push('<rect x="92" y="238" width="146" height="38" fill="#242424" stroke="#4a4a4a"/>');
@@ -4426,10 +4957,14 @@ function renderBoard() {
       // 中野: 7・8番線の島式ホームと、6番線南側の5・6番線ホーム（5番線は各駅停車用で表示外）
       out.push('<rect x="' + (x - 62) + '" y="228" width="124" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
       out.push('<rect x="' + (x - 62) + '" y="319" width="124" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
-    } else if (i === LAST) {
-      // 三鷹: 5・6番線と3・4番線の島式ホーム
-      out.push('<rect x="' + (x - 62) + '" y="220" width="124" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
-      out.push('<rect x="' + (x - 62) + '" y="322" width="124" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
+    } else if (st.pf) {
+      // 番線のある駅: 隣り合う番線の間に島式ホーム
+      var lanes = Object.keys(st.pf.lane).map(function (k) { return st.pf.lane[k]; })
+        .sort(function (a, b) { return a - b; });
+      for (var li2 = 0; li2 + 1 < lanes.length; li2 += 2) {
+        var py2 = Math.round((lanes[li2] + lanes[li2 + 1]) / 2) - 3;
+        out.push('<rect x="' + (x - 62) + '" y="' + py2 + '" width="124" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
+      }
     } else {
       out.push('<rect x="' + (x - 52) + '" y="' + (Y_UP - 18) + '" width="104" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
       out.push('<rect x="' + (x - 52) + '" y="' + (Y_DOWN + 11) + '" width="104" height="7" fill="#2b2b2b" stroke="#4a4a4a"/>');
@@ -4443,7 +4978,7 @@ function renderBoard() {
     for (p = 0; p < LINE_END - 0.01; p += 0.65) blocks.push([p, Math.min(LINE_END, p + 0.65)]);
     blocks.forEach(function (bl, bi) {
       var x1 = Math.max(340, xOf(bl[0])), x2 = xOf(bl[1]);
-      if (x2 <= 340) return;
+      if (x2 <= 340 || !visX((x1 + x2) / 2)) return;
       // 列車全体（先頭から尾部まで）が入っている区間を占有とする
       function trainInBlock(tr, block) {
         if (lineOf(tr) !== dir || tr.inSiding || tr.shunt) return false;
@@ -4462,7 +4997,7 @@ function renderBoard() {
     });
   });
 
-  // 本線（東京の渡り線から三鷹以西の画面外まで）
+  // 本線（東京の渡り線から区間外まで）
   out.push('<line x1="340" y1="' + Y_UP + '" x2="' + BOARD_W + '" y2="' + Y_UP + '" stroke="#d8d8d8" stroke-width="2.4"/>');
   out.push('<line x1="340" y1="' + Y_DOWN + '" x2="' + BOARD_W + '" y2="' + Y_DOWN + '" stroke="#d8d8d8" stroke-width="2.4"/>');
 
@@ -4490,6 +5025,7 @@ function renderBoard() {
   function drawAllSwitchSegs() {
     Object.keys(SWITCH_GROUPS).forEach(function (id) {
       var g = SWITCH_GROUPS[id];
+      if (!visX(stationX(g.station))) return;
       var pfs = g.pfs.slice();
       var sw = S.switches[id];
       // 折返し・単線運転で通常以外の番線へ開通している場合も描く
@@ -4569,24 +5105,32 @@ function renderBoard() {
   });
   out.push('<text x="' + nx + '" y="' + (NAKANO_LANE[7] + 34) + '" text-anchor="middle" font-size="12" fill="#999">7番線 上下共用</text>');
 
-  // 三鷹: 下り3・4番線／上り5・6番線。副本線（3・5番線）は両端で本線へ合流し、
-  // 本線はそのまま三鷹以西へ続く（折返しはしない）。
-  var mx = stationX(LAST);
-  [6, 5, 4, 3].forEach(function (pf) {
-    var ly = MITAKA_LANE[pf];
-    drawPlatformTrack(LAST, pf, mx - 72, mx + 72, ly);
-    pfLabel(mx - 128, ly, pf);
+  // 三鷹以西の番線駅（三鷹・武蔵小金井・国分寺・立川・豊田・八王子・高尾）
+  PF_STATIONS.forEach(function (idx) {
+    if (idx === 0 || idx === 4 || idx === 5) return;
+    var px2 = stationX(idx);
+    if (!visX(px2)) return;
+    var cfg2 = pfCfgOf(idx);
+    Object.keys(cfg2.lane).map(Number)
+      .sort(function (a, b) { return cfg2.lane[a] - cfg2.lane[b]; })
+      .forEach(function (pf) {
+        drawPlatformTrack(idx, pf, px2 - 72, px2 + 72, cfg2.lane[pf]);
+        pfLabel(px2 - 128, cfg2.lane[pf], pf);
+      });
+    if (idx === 18 && LINE_LONG) {
+      out.push('<text x="' + px2 + '" y="448" text-anchor="middle" font-size="12.5" fill="#9fd8ae">青梅線・五日市線方面へ分岐（画面外）</text>');
+    }
   });
 
   // 全駅の分岐器（開通方向を色で表示）
   drawAllSwitchSegs();
 
-  // 三鷹以西への継続表示（駅名は出さない）
+  // 区間外への継続表示
   [Y_UP, Y_DOWN].forEach(function (y) {
-    out.push('<line x1="3112" y1="' + (y - 11) + '" x2="3128" y2="' + (y + 11) + '" stroke="#888" stroke-width="2.4"/>');
-    out.push('<line x1="3134" y1="' + (y - 11) + '" x2="3150" y2="' + (y + 11) + '" stroke="#888" stroke-width="2.4"/>');
+    out.push('<line x1="' + (BOARD_W - 68) + '" y1="' + (y - 11) + '" x2="' + (BOARD_W - 52) + '" y2="' + (y + 11) + '" stroke="#888" stroke-width="2.4"/>');
+    out.push('<line x1="' + (BOARD_W - 46) + '" y1="' + (y - 11) + '" x2="' + (BOARD_W - 30) + '" y2="' + (y + 11) + '" stroke="#888" stroke-width="2.4"/>');
   });
-  out.push('<text x="' + (BOARD_W - 10) + '" y="448" text-anchor="end" font-size="12.5" fill="#888">三鷹以西へ続く</text>');
+  out.push('<text x="' + (BOARD_W - 10) + '" y="448" text-anchor="end" font-size="12.5" fill="#888">' + beyondLabel() + 'へ続く</text>');
 
   // 選択列車の走行経路: 配線盤の線路自体に色を付ける
   // （通過済みは薄く、これから進む進路は種別色で太く＋進行方向の矢印）
@@ -4630,8 +5174,10 @@ function renderBoard() {
     var y = dir > 0 ? Y_DOWN : Y_UP;
     for (var sp = 0.32; sp < LINE_END; sp += 0.65) {
       var sxp = xOf(sp);
-      if (sxp < 360 || (sxp > stationX(4) - 150 && sxp < stationX(5) + 150) ||
-          sxp > stationX(LAST) - 150) continue;
+      if (sxp < 360 || !visX(sxp) ||
+          PF_STATIONS.some(function (pi) {
+            return Math.abs(sxp - stationX(pi)) < 150;
+          })) continue;
       var aheadPos = sp + dir * 0.33;
       function trainNear(tr, center) {
         if (lineOf(tr) !== dir) return false;
@@ -4651,6 +5197,7 @@ function renderBoard() {
   // 転換中は黄、進路が開通していない間は赤。
   Object.keys(SWITCH_GROUPS).forEach(function (id) {
     var g = SWITCH_GROUPS[id];
+    if (!visX(stationX(g.station))) return;
     var sw = S.switches[id];
     var seg = switchSeg(id, g.def);
     var gx = seg[0][0], gy = g.mainY + (g.mainY === Y_DOWN ? 17 : -17);
@@ -4697,6 +5244,7 @@ function renderBoard() {
         out.push('<line x1="' + (xOf(b.pos) - 74) + '" y1="' + y2 + '" x2="' + xOf(b.pos) + '" y2="' + y1 + '" stroke="#d8a400" stroke-width="3" stroke-dasharray="8 6"/>');
       }
     }
+    if (!visX(midX)) return;
     out.push('<rect x="' + bandX + '" y="' + bandY + '" width="' + bandW + '" height="' + bandH +
       '" fill="url(#hatch-' + inc.type + ')" stroke="' + def.color + '" stroke-width="2" stroke-dasharray="7 5"/>');
     // 事象マーカー（ひし形）
@@ -4720,6 +5268,7 @@ function renderBoard() {
       var idx = Number(k), p = sel.plan[k];
       if (!hasPlan(p) || stationRelation(sel, idx) === "past") return;
       var x = stationX(idx);
+      if (!visX(x)) return;
       var labels = [];
       if (p.platform) labels.push(p.platform + "番線");
       if (p.turnback) labels.push("折返し");
@@ -4746,7 +5295,7 @@ function renderBoard() {
         ? (bi === sel.stationIdx ? "current" : (bi - sel.stationIdx) * effDir > 0 ? "future" : "past")
         : stationRelation(sel, bi);
       var pfNum = plannedPlatform(sel, bi, effDir);
-      if (pfNum === null) continue;
+      if (pfNum === null || !visX(stationX(bi))) continue;
       var isNext = sel.pendingFlipAt === null && sel.state === "run" && sel.nextIdx === bi;
       var isCurrent = rel === "current";
       var stopTxt = isCurrent && sel.state === "dwell" ? "停車中"
@@ -4769,7 +5318,9 @@ function renderBoard() {
   var labelRow = {};
   [1, -1].forEach(function (dir) {
     var rowRight = [-1e9, -1e9, -1e9]; // 各段で最後に置いたラベルの右端
-    S.trains.filter(function (tr) { return tr.dir === dir; })
+    S.trains.filter(function (tr) {
+        return tr.dir === dir && visX(trainDisplayX(tr));
+      })
       .sort(function (a, b) { return xOf(a.pos) - xOf(b.pos); })
       .forEach(function (tr) {
         var cx = trainDisplayX(tr), half = trainLabelWidth(tr) / 2, chosen = -1;
@@ -4789,6 +5340,16 @@ function renderBoard() {
   S.trains.forEach(function (tr) {
     var type = typeOf(tr);
     var cx = trainDisplayX(tr), cy = trainDisplayY(tr);
+    if (!visX(cx)) return;
+    // 青梅線・五日市線方面への分岐出場／分岐から入線（立川）
+    if (tr.branchExitAt !== null) {
+      var bp = Math.max(0, Math.min(1, 1 - (tr.branchExitAt - S.t) / 0.7));
+      cy -= bp * 48; cx += bp * 26;
+    } else if (tr.branchEnterAt !== null) {
+      var bp2 = Math.max(0, Math.min(1, (S.t - tr.branchEnterAt) / 1.2));
+      cy -= (1 - bp2) * 48; cx -= (1 - bp2) * 26;
+      if (bp2 >= 1) tr.branchEnterAt = null;
+    }
     var isSel = tr.id === S.selectedId;
     var labelAbove = cy < (Y_UP + Y_DOWN) / 2 ||
       (cy === (Y_UP + Y_DOWN) / 2 && tr.dir < 0); // 中野7番線は方向側にラベルを出す
@@ -4867,7 +5428,7 @@ function renderBanner() {
     ? S.incidents.map(function (o) {
         return [o.id, o.type, o.seg, o.station, o.dir, o.trainId, o.singleLine].join("|");
       }).join(";") + "#" + remain
-    : "ok|" + S.mode + "|" + (S.scenario ? S.scenario.id : "") + "|" + fired + "|" + S.finished;
+    : "ok|" + S.mode + "|" + (S.scenario ? S.scenario.id : "") + "|" + fired + "|" + S.finished + "|" + S.dayFinished;
   if (key === bannerKey) return;
   bannerKey = key;
   var el = document.getElementById("banner");
@@ -4916,9 +5477,12 @@ function renderBanner() {
   } else {
     el.className = "banner";
     el.style.borderLeftColor = "";
-    el.innerHTML = '<span class="tag ok">平常運転</span><span class="msg">中央線 東京〜三鷹は平常運転です。</span>' +
-      '<span class="sub">' + DIAS[S.dia].label + "（" + DIAS[S.dia].range + "）・" +
-      DIAS[S.dia].desc + "。列車をタップ → 駅をタップで指示。</span>";
+    el.innerHTML = S.dayFinished
+      ? '<span class="tag ok">本日の運行終了</span><span class="msg">終電はすべて終着しました。おつかれさまでした。</span>' +
+        '<span class="sub">「最初から」で翌日の始発から再開できます。</span>'
+      : '<span class="tag ok">平常運転</span><span class="msg">中央線 東京〜高尾は平常運転です。</span>' +
+        '<span class="sub">' + DIAS[S.dia].label + "（" + DIAS[S.dia].range + "）・" +
+        DIAS[S.dia].desc + "。列車をタップ → 駅をタップで指示。</span>";
   }
 }
 
@@ -4946,10 +5510,14 @@ function renderSelInfo() {
     nextTxt = "次は" + STATIONS[nextIdx].name + " " + plannedPlatform(tr, nextIdx, effDir) + "番線・" +
       (willStop(tr, nextIdx) ? "停車" : "通過") +
       "（" + fmtHM(tr.legStart + offs[nextIdx].arr) + "予定）";
+  } else if (tr.branchExitAt !== null) {
+    nextTxt = STATIONS[tr.stationIdx].name + "から" + destName(tr) + "方面へ出場";
+  } else if (tr.dayEndAt !== null) {
+    nextTxt = STATIONS[tr.stationIdx].name + "終着";
   } else if (tr.state === "dwell" && tr.stationIdx !== LAST) {
     nextTxt = STATIONS[tr.stationIdx].name + " " + plannedPlatform(tr, tr.stationIdx, effDir) + "番線・終着";
   } else {
-    nextTxt = "三鷹以西へ運転中";
+    nextTxt = beyondLabel() + "へ運転中";
   }
   var stateBadge = tr.shunt || tr.shuntPlan ? '<span class="state-badge">入換中</span>'
     : tr.pendingFlipAt !== null ? '<span class="state-badge">折返し準備中</span>'
@@ -4995,6 +5563,9 @@ function renderAll(force) {
   }
   var diaLabel = document.getElementById("dia-label");
   var diaRange = document.getElementById("dia-range");
+  var brandSub = document.getElementById("brand-sub");
+  if (brandSub) brandSub.textContent = S.mode === "free"
+    ? "中央線 東京〜高尾編" : "中央線 東京〜三鷹編";
   if (S.mode === "scenario") {
     diaLabel.textContent = "★" + S.scenario.star + " " + S.scenario.title;
     diaRange.textContent = S.finished ? "採点済み"
@@ -5003,7 +5574,7 @@ function renderAll(force) {
     diaLabel.textContent = "チュートリアル";
     diaRange.textContent = (tutorialStep + 1) + " / " + TUTORIAL_STEPS.length;
   } else {
-    diaLabel.textContent = DIAS[S.dia].label;
+    diaLabel.textContent = S.dayFinished ? "本日の運行終了" : DIAS[S.dia].label;
     diaRange.textContent = DIAS[S.dia].range;
   }
   var btnPause = document.getElementById("btn-pause");
@@ -5071,20 +5642,20 @@ function renderMenu() {
   if (!tr) {
     var stopTypes = diaTypeOrder().filter(function (k) { return TYPES[k].stops[idx]; })
       .map(function (k) { return TYPES[k].name; }).join("・");
-    var pfInfo = idx === 0 ? '<br>番線: 1・2番線（終着駅）'
-      : idx === 4 ? '<br>番線: 普通列車は上り7・8番線／下り11・12番線、特急は上り7番線／下り9・10番線'
-      : idx === 5 ? '<br>番線: 下り6番線・上り8番線。7番線は上下両方向に使える中線で、待避・折返しに使います。'
-      : idx === LAST ? '<br>番線: 下り3・4番線／上り5・6番線（快速は3・5番線、特快・特急は4・6番線が目安）。' +
-          '線路は三鷹以西へ続いており、下り列車はそのまま進み、上り列車は三鷹以西から入ってきます。折返し（打ち切り）指示もでき、同じ番線で方向を変えて再発車します。'
-      : '';
+    var pfInfo = st.pf && st.pf.info ? '<br>' + st.pf.info
+      : st.info ? '<br>' + st.info : '';
+    if (idx === LAST && !LINE_LONG)
+      pfInfo += '線路は三鷹以西へ続いており、下り列車はそのまま進み、上り列車は三鷹以西から入ってきます。';
+    var turnNames = TURNBACK_STATIONS.map(function (i) { return STATIONS[i].name; }).join("・");
+    var sidingNames = SIDING_STATIONS.map(function (i) { return STATIONS[i].name; }).join("・");
     menuEl.innerHTML =
       '<div class="menu-head"><div class="menu-stamp">駅情報</div><div class="menu-title">' + st.name + '駅</div>' +
       '<button class="menu-close" id="menu-close" type="button" aria-label="閉じる">✕</button></div>' +
       '<div class="menu-sub">停車種別: ' + stopTypes + pfInfo +
-      (idx === 4 || idx === 5 ? '<br>この駅では折返し・待避ができます。'
-        : idx === LAST ? '<br>この駅では折返しができます（待避は新宿・中野のみ）。'
-        : idx === 0 ? '<br>終着駅のため待避・折返しはありません。入線番線は列車を選んでから指定できます。'
-        : '<br>この駅では折返し・待避はできません（折返しは新宿・中野・三鷹、待避は新宿・中野のみ）。') +
+      (idx === 0 ? '<br>終着駅のため待避・折返しはありません。入線番線は列車を選んでから指定できます。'
+        : st.turnback && st.siding ? '<br>この駅では折返し・待避ができます。'
+        : st.turnback ? '<br>この駅では折返しができます（待避は' + sidingNames + '）。'
+        : '<br>この駅では折返し・待避はできません（折返しは' + turnNames + '、待避は' + sidingNames + '）。') +
       '<br>先に列車をタップして選択してから駅をタップすると、その駅での指示メニューが開きます。</div>' +
       '<p class="menu-note">メニューを開いている間も運行は続いています。</p>';
     document.getElementById("menu-close").addEventListener("click", function () { closeMenu(); renderAll(true); });
@@ -5124,16 +5695,12 @@ function renderMenu() {
       var allowedPf = allowedPlatforms(tr, idx);
       var pfDesc = idx === 0
         ? (tr.dir > 0 ? "始発駅。発車する番線" : "終着駅。入線する番線")
-        : idx === 5
-          ? (tr.dir > 0 ? "下りは6番線。7番線は上下共用（待避・折返し用）"
-                        : "上りは8番線。7番線は上下共用（待避・折返し用）")
-          : idx === LAST
-            ? (tr.dir > 0 ? "下りは3・4番線（快速は3、特快・特急は4が目安）。三鷹以西へ直通も、折返しもできます"
-                          : "上りは5・6番線（快速は5、特快・特急は6が目安）。三鷹以西から直通も、折返しもできます")
-            : isLimited(tr)
+        : idx === 4
+          ? (isLimited(tr)
               ? (tr.dir > 0 ? "特急は9・10番線" : "特急は7番線")
               : (tr.dir > 0 ? "普通列車は11・12番線のみ（9・10番線は特急ホーム）"
-                            : "普通列車は7・8番線のみ（9・10番線は特急ホーム）");
+                            : "普通列車は7・8番線のみ（9・10番線は特急ホーム）"))
+          : (st.pf && st.pf.info ? st.pf.info.replace(/^番線: /, "") : "入線する番線を選べます");
       html += '<div class="platform-row"><span class="mi-icon">番</span><span class="pf-label">入線番線' +
         '<span class="desc">' + (rel === "current" ? "入線済みのため変更できません" : pfDesc) + '</span></span>';
       allowedPf.forEach(function (pf) {
@@ -5169,12 +5736,13 @@ function renderMenu() {
       badgeHtml(p.skip ? "予約中" : "", "plan") + '</button>';
 
     var sidingOn = rel === "current" ? tr.inSiding : p.siding;
-    var sidingDisabled = !(idx === 4 || idx === 5) || flipping || !!tr.emergency ||
+    var sidingDisabled = !st.siding || flipping || !!tr.emergency ||
       !!tr.sickHold || !!tr.noiseHold;
     html += '<button class="menu-item" id="m-siding" type="button"' + (sidingDisabled ? " disabled" : "") + '><span class="mi-icon">避</span><span class="grow">待避させる…' +
       '<span class="desc">' + (idx === 0 ? "終着駅のため待避なし"
         : idx === 5 ? "7番線（上下共用）に入り後続を先に行かせる"
-        : (idx === 4 || idx === 5) ? "待避線に入り後続を先に行かせる" : "待避線なし（新宿・中野のみ）") + '</span></span>' +
+        : st.siding ? sidingTargetPf(tr, idx) + "番線（待避線）に入り後続を先に行かせる"
+        : "待避線なし（" + SIDING_STATIONS.map(function (i) { return STATIONS[i].name; }).join("・") + "のみ）") + '</span></span>' +
       badgeHtml(sidingOn ? (rel === "current" ? "待避中" : "予約中") : "", sidingOn ? (rel === "current" ? "on" : "plan") : "") + '</button>';
 
     var turnDisabled = !st.turnback || idx === 0 || flipping || tr.failed ||
@@ -5185,10 +5753,10 @@ function renderMenu() {
         : tr.sickHold ? "急病人対応中は折返しできません"
         : tr.noiseHold ? "異音確認中は折返しできません"
         : st.turnback && idx !== 0
-          ? (idx === 5 ? "7番線で" : idx === LAST ? "同じ番線で" : "") +
+          ? (idx === 5 ? "7番線で" : "同じ番線で") +
             dirName(-tr.dir) + "（" + flipDest(tr) + "行き）に変更。乗客は降車"
           : idx === 0 ? "終着駅のため折返しなし"
-          : "折返し不可（新宿・中野・三鷹のみ）") + '</span></span>' +
+          : "折返し不可（" + TURNBACK_STATIONS.map(function (i) { return STATIONS[i].name; }).join("・") + "のみ）") + '</span></span>' +
       badgeHtml(p.turnback ? "予約中" : "", "plan") + '</button>';
 
     var extraDisabled = idx === 0 && tr.dir < 0;
@@ -5332,6 +5900,16 @@ boardBox.addEventListener("wheel", function (e) {
     e.preventDefault();
   }
 }, { passive: false });
+/* 画面外を間引いて描くため、スクロールしたら描き直す（一時停止中も） */
+var boardScrollQueued = false;
+boardBox.addEventListener("scroll", function () {
+  if (fitMode || boardScrollQueued) return;
+  boardScrollQueued = true;
+  requestAnimationFrame(function () {
+    boardScrollQueued = false;
+    if (S) renderBoard();
+  });
+}, { passive: true });
 
 /* ---------- モーダル ---------- */
 var overlay = document.getElementById("overlay");
@@ -5340,6 +5918,28 @@ function openModal(html) { modal.innerHTML = html; overlay.classList.add("open")
 function closeModal() { overlay.classList.remove("open"); }
 
 var randomPref = false; // トラブル発生パターン（ホーム画面で選択）
+function showDayEnd() {
+  openModal(
+    '<h2>本日の運行終了</h2>' +
+    '<p>終電はすべて終着しました。始発から終電までの一日、おつかれさまでした。</p>' +
+    '<div class="btnrow">' +
+    '<button class="blue" id="dayend-restart" type="button">最初から（翌日の始発へ）</button>' +
+    '<button id="dayend-home" type="button">ホームへ戻る</button>' +
+    '<button id="dayend-close" type="button">配線図を見る</button>' +
+    '</div>');
+  document.getElementById("dayend-restart").addEventListener("click", function () {
+    closeModal();
+    reset("day", S.randomMode);
+    S.started = true; S.paused = false;
+    fitBoard(false);
+    renderAll(true);
+  });
+  document.getElementById("dayend-home").addEventListener("click", function () {
+    closeModal();
+    openHome("free");
+  });
+  document.getElementById("dayend-close").addEventListener("click", closeModal);
+}
 function showTrainList() {
   var sorted = S.trains.slice().sort(function (a, b) {
     return a.dir !== b.dir ? b.dir - a.dir : a.number - b.number;
@@ -5518,8 +6118,8 @@ var TUTORIAL_STEPS = [
     body: "今は時間が止まっています。画面右上の<b>「開始」</b>ボタンを押すと、列車が動き出します。" +
       "もう一度押すと止められます。考える時間が必要なときは、遠慮なく止めてください。" },
   { title: "時間の速さ", expect: "speed",
-    wait: "倍速ボタン（1×〜20×）のどれかを押してください。",
-    body: "右上の<b>1×〜20×</b>は時間の速さです。20×にすると、ゲーム内の1分が現実の3秒で過ぎます。" +
+    wait: "倍速ボタン（1×〜60×）のどれかを押してください。",
+    body: "右上の<b>1×〜60×</b>は時間の速さです。20×にすると、ゲーム内の1分が現実の3秒で過ぎます。" +
       "何も起きていないときは速く、トラブルのときはゆっくりにすると考えやすくなります。" },
   { title: "列車を選んでみよう", expect: "select",
     wait: "配線図の列車をどれかタップしてください。",
@@ -5557,7 +6157,7 @@ var TUTORIAL_STEPS = [
     body: "配線図は左右にスクロールできます。<b>「全体を見る」</b>を押すと東京〜三鷹が一画面に収まり、" +
       "もう一度押すと元に戻ります。<b>「列車一覧」</b>からは、遅れている列車をまとめて確認できます。" },
   { title: "おつかれさまでした",
-    body: "基本はこれで全部です。まずは<b>フリーモード</b>で自由に試してみてください。" +
+    body: "基本はこれで全部です。まずは<b>フリーモード</b>（東京〜高尾・始発から終電までの一日ダイヤ）で自由に試してみてください。" +
       "固定トラブルで腕試しをする<b>シナリオモード</b>は、現在準備中です。" }
 ];
 var tutorialStep = 0;
@@ -5676,8 +6276,8 @@ document.getElementById("btn-pause").addEventListener("click", function () {
   renderAll(true);
 });
 document.getElementById("btn-step").addEventListener("click", function () {
-  if (!S.started) return;
-  for (var i = 0; i < 20; i++) step(0.05);
+  if (!S.started || S.dayFinished) return;
+  for (var i = 0; i < 200; i++) step(0.05);
   renderAll(true);
 });
 Array.prototype.forEach.call(document.querySelectorAll("[data-speed]"), function (b) {
@@ -5708,7 +6308,7 @@ document.getElementById("btn-finish").addEventListener("click", function () {
 
 /* ---------- ホーム画面 ---------- */
 var homeEl = document.getElementById("home");
-var homeDia = "morning";
+var homeDia = "day";
 var homeMode = "free"; // free / scenario / tutorial
 var homeScenarioId = 1;
 /* シナリオモードは一時ロック中。実装は残すが、ホームでは
@@ -5744,9 +6344,6 @@ function syncHome() {
   document.getElementById("panel-tutorial").style.display = homeMode === "tutorial" ? "" : "none";
   document.getElementById("panel-scenario").style.display = homeMode === "scenario" ? "" : "none";
   document.getElementById("scenario-section").style.display = homeMode === "scenario" ? "" : "none";
-  Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-dia]"), function (b) {
-    b.classList.toggle("sel", b.getAttribute("data-home-dia") === homeDia);
-  });
   Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-random]"), function (b) {
     b.classList.toggle("sel", (b.getAttribute("data-home-random") === "random") === randomPref);
   });
@@ -5782,15 +6379,15 @@ function syncHome() {
       resume.textContent = S && S.started && S.mode !== "scenario"
         ? "シナリオを始めると、現在の指令は終了して最初から始まります。" : "";
     }
-  } else if (S && S.mode === "free" && S.started &&
-      homeDia === S.dia && randomPref === S.randomMode) {
+  } else if (S && S.mode === "free" && S.started && !S.dayFinished &&
+      randomPref === S.randomMode) {
     startBtn.textContent = "指令を再開する";
-    resume.textContent = DIAS[S.dia].label + "（" + fmtClock(S.t) + "）で一時停止中です。そのまま再開できます。";
+    resume.textContent = "一日ダイヤ（" + fmtClock(S.t) + "）で一時停止中です。そのまま再開できます。";
   } else if (S && S.started) {
-    startBtn.textContent = DIAS[homeDia].label + "で指令を開始する";
-    resume.textContent = "ダイヤやトラブルの発生設定を変えると、選んだダイヤの開始時刻から最初から始まります。";
+    startBtn.textContent = "一日ダイヤで指令を開始する";
+    resume.textContent = "トラブルの発生設定を変えると、始発前（4:30）から最初から始まります。";
   } else {
-    startBtn.textContent = DIAS[homeDia].label + "で指令を開始する";
+    startBtn.textContent = "一日ダイヤで指令を開始する";
     resume.textContent = "";
   }
 }
@@ -5801,7 +6398,6 @@ function openHome(modeOverride) {
   if (S) {
     homeMode = modeOverride || S.mode;
     if (SCENARIO_LOCKED && homeMode === "scenario") homeMode = "free";
-    homeDia = S.dia;
     randomPref = S.randomMode;
     if (S.scenario) homeScenarioId = S.scenario.id;
   }
@@ -5833,9 +6429,9 @@ function startFromHome() {
         S.scenario.id === homeScenarioId))
       reset("fiction", false,
         { mode: "scenario", scenarioId: homeScenarioId });
-  } else if (S.mode !== "free" || !S.started ||
-      homeDia !== S.dia || randomPref !== S.randomMode) {
-    reset(homeDia, randomPref);
+  } else if (S.mode !== "free" || !S.started || S.dayFinished ||
+      randomPref !== S.randomMode) {
+    reset("day", randomPref);
   }
   S.started = true;
   S.paused = false;
@@ -5849,9 +6445,6 @@ Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-mode]"), functi
     homeMode = mode;
     syncHome();
   });
-});
-Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-dia]"), function (b) {
-  b.addEventListener("click", function () { homeDia = b.getAttribute("data-home-dia"); syncHome(); });
 });
 Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-random]"), function (b) {
   b.addEventListener("click", function () { randomPref = b.getAttribute("data-home-random") === "random"; syncHome(); });
@@ -5950,9 +6543,9 @@ function loop(ts) {
   if (renderAcc > 0.12 && (!S.paused || animating)) { renderAcc = 0; renderAll(false); }
 }
 
-reset("morning", false);
+reset("day", false);
 fitBoard(false);
-scrollToStation(4, false);
+scrollToStation(11, false);
 syncHome();
 requestAnimationFrame(loop);
 </script>
