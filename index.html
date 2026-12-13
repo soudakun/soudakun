@@ -655,7 +655,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
     </div>
     <button class="home-start" id="home-start" type="button">指令を開始する</button>
     <div class="home-resume" id="home-resume"></div>
-    <p class="home-note">配線指令室は、路線ごとに編を増やしていくシリーズです。中央線編のダイヤは平日の公開時刻表（JR東日本 駅時刻表 2026年12月号データ）を参照しています。秒・番線・特急と通勤特快の三鷹通過時刻など公開情報にない部分は推定で、新宿始発の一部快速は省略し、駅間所要・停車時間はゲーム用に簡略化しています。ダイヤ改正で時刻は変わります。東京・新宿で折り返す列車は消えずに同じ番線で次の発車に充当され、次の発車に充当できない列車は臨時快速として発車します。三鷹でも折返し（打ち切り）指示ができ、同じ番線で方向を変えて再発車します。スマホは横向きがおすすめです。</p>
+    <p class="home-note">配線指令室は、路線ごとに編を増やしていくシリーズです。中央線編のダイヤは平日の公開時刻表（JR東日本 駅時刻表 2026年12月号データ）を参照しています。朝ダイヤの東京駅到着番線（6:00–9:00）は実績データに合わせています。秒・その他の番線・特急と通勤特快の三鷹通過時刻など公開情報にない部分は推定で、新宿始発の一部快速は省略し、駅間所要・停車時間はゲーム用に簡略化しています。ダイヤ改正で時刻は変わります。東京・新宿で折り返す列車は消えずに同じ番線で次の発車に充当され、次の発車に充当できない列車は臨時快速として発車します。三鷹でも折返し（打ち切り）指示ができ、同じ番線で方向を変えて再発車します。スマホは横向きがおすすめです。</p>
   </div>
 </div>
 <div class="wrap">
@@ -749,8 +749,12 @@ body.rotate-showing .tutorial-panel { display:none !important; }
    夕方17:00-20:00 / 夜21:00-24:00。いずれも平日の公開時刻表
    （JR東日本 駅時刻表 2026年12月号データ）の東京駅下り・
    三鷹駅上り・新宿駅の発車時刻と特急の時刻を参照。
-   秒・番線・三鷹通過時刻は推定で、駅間所要・停車時間は
+   秒・三鷹通過時刻は推定で、駅間所要・停車時間は
    ゲーム用に簡略化している。新宿始発の一部快速は省略。
+   朝ダイヤ（6:00–9:00）の東京駅到着番線は、実績の到着番線
+   データに合わせて上り列車へ割り当てる（折返し発車も同じ番線。
+   番線が塞がっている場合や番線変更指示がある場合は変更・待機する）。
+   それ以外の番線は推定。
    三鷹では通常は折返しせず、下りは三鷹以西へ直通、上りは三鷹以西から
    時刻表どおり入ってくる。折返し指示ができるのは新宿・中野・三鷹
    （東京は終着駅で待避・折返しなし、待避は新宿・中野のみ）。
@@ -951,6 +955,54 @@ var LIMITED_UP = [
 var LIMITED_DOWN_TOKYO_NO = { 1615:39, 1645:41, 1715:43, 1745:45, 1815:47, 1845:49,
   1915:51, 1945:53, 2045:55, 2145:57, 2245:59 };
 var COMMUTER_UP_SHINJUKU = [743, 755, 902, 926]; // 通勤特快 新宿発
+/* 朝6:00–9:00の東京駅到着番線（実績データ）。
+   [到着時刻（分）, 番線, 種別]。種別は特記のあるものだけ記し、
+   それ以外は快速。ゲーム内の上り列車の東京到着予定時刻と
+   突き合わせて割り当てる（assignTokyoArrivalPlatforms）。 */
+var TOKYO_ARR_PF_MORNING = [
+  [364,1],[371,2],[376,1],[381,2],[384,1],[390,2],[401,1],[408,2],
+  [413,1,"ome"],[419,2],[421,1,"chuo"],[425,2],[430,1],[434,2,"chuo"],
+  [440,1],[444,2],[446,1],[451,1],[454,2],[456,1],[459,2],[463,1],
+  [465,2,"limited"],[468,1],[472,1],[475,2],[477,1,"commuter"],[479,2],
+  [482,1],[484,2],[487,1],[489,2,"commuter"],[492,1],[494,2],[497,1],
+  [499,2],[502,1],[504,2],[506,1],[508,2],[510,1],[512,2],[515,1],
+  [517,2],[519,1],[521,2],[523,1],[525,2],[528,1],[530,2],[532,1],
+  [534,2],[536,1],[539,2,"limited"]
+];
+/* 朝ダイヤの上り列車に、実績の東京到着番線を割り当てる。
+   駅間所要を簡略化しているため到着予定時刻は実績と数分ずれる。
+   種別が一致する列車を優先しつつ、到着時刻の近い順に1対1で
+   対応付ける。対応付けられない列車は従来の割当のまま。
+   割り当てた番線は「予定番線」で、塞がっていれば待機・変更でき、
+   プレイヤーの番線変更指示が優先される。 */
+function assignTokyoArrivalPlatforms(entries, dia) {
+  var ups = entries.filter(function (e) {
+    return e.dir < 0 && e.exitIdx === 0;
+  }).map(function (e) {
+    return { e: e, arr: dia.start + e.legStart + OFFSETS[e.type].up[0].arr,
+             family: TYPES[e.type].limited ? "limited" : e.type };
+  }).filter(function (u) { return u.arr >= 360 && u.arr < 545; });
+  var pairs = [];
+  ups.forEach(function (u, ui) {
+    TOKYO_ARR_PF_MORNING.forEach(function (slot, si) {
+      var diff = Math.abs(u.arr - slot[0]);
+      if (diff > 6) return;
+      var slotType = slot[2] || "rapid";
+      pairs.push({ cost: diff + (u.family === slotType ? 0 : 6),
+                   diff: diff, ui: ui, si: si });
+    });
+  });
+  pairs.sort(function (a, b) {
+    return a.cost - b.cost || a.diff - b.diff || a.ui - b.ui || a.si - b.si;
+  });
+  var usedUp = {}, usedSlot = {};
+  pairs.forEach(function (p) {
+    if (usedUp[p.ui] || usedSlot[p.si]) return;
+    usedUp[p.ui] = true;
+    usedSlot[p.si] = true;
+    ups[p.ui].e.tokyoArrPf = TOKYO_ARR_PF_MORNING[p.si][1];
+  });
+}
 var DEST_SUFFIX = { "青":"青梅", "武":"武蔵小金井", "豊":"豊田", "八":"八王子",
   "立":"立川", "大":"大月", "河":"河口湖", "竜":"竜王", "松":"松本", "甲":"甲府" };
 var TYPE_PREFIX = { "中特":"chuo", "青特":"ome", "通快":"tsukin", "特あ":"azusa", "特か":"kaiji" };
@@ -1080,6 +1132,7 @@ function buildSchedule(diaKey) {
     });
   });
   entries.sort(function (a, b) { return a.at - b.at; });
+  if (diaKey === "morning") assignTokyoArrivalPlatforms(entries, dia);
   pairTerminalServices(entries, 0, 12, 2);  // 東京: 上り終着 → 下り発車（同じ列車・同じ番線）
   pairTerminalServices(entries, 4, 24, 6);  // 新宿: 特急上り終着 → 特急下り発車（入換あり）
   return entries;
@@ -1346,10 +1399,17 @@ function assignPlatforms(tr, keepIdx) {
     if (idx === keepIdx) return;
     var plan = peekPlan(tr, idx);
     var pf;
+    // 朝ダイヤの東京到着予定番線（実績）。登場時点（何十分も前）で
+    // その番線が使用中でも、到着までには空くので予定番線を維持する。
+    // 実際に塞がったままなら接近時に待機・変更する
+    // （maybeReroutePlatform）。手動の番線指定があればそちらが優先。
+    var designated = idx === 0 && tr.dir < 0 && tr.tokyoArrPf &&
+      !(plan && allowed.indexOf(plan.platform) >= 0);
     if (idx === 5 && plan && (plan.siding || plan.turnback)) pf = 7;
     else if (plan && allowed.indexOf(plan.platform) >= 0) pf = plan.platform;
+    else if (designated) pf = tr.tokyoArrPf;
     else pf = preferredPlatform(tr.type, tr.dir, tr.number, idx);
-    if (platformReservedBy(idx, pf, tr.id)) {
+    if (!designated && platformReservedBy(idx, pf, tr.id)) {
       // 中野7番線は上下共用の中線。待避・折返し以外では使わず、
       // 本線番線が空くまで信号で待つ（対向進路と競合させない）。
       var free = allowed.filter(function (a) {
@@ -1359,8 +1419,9 @@ function assignPlatforms(tr, keepIdx) {
           !(idx === 5 && plan && (plan.siding || plan.turnback))) pf = free[0];
     }
     // 接近中の列車が入ろうとしている番線や、発車直後の列車が
-    // すぐ先にいる番線は避ける（空き番線がある場合）
-    if (!(plan && (plan.platform || plan.siding || plan.turnback))) {
+    // すぐ先にいる番線は避ける（空き番線がある場合）。
+    // 東京到着予定番線（実績）はここでは変えない。
+    if (!designated && !(plan && (plan.platform || plan.siding || plan.turnback))) {
       var arrivalTarget = S.trains.some(function (o) {
         if (o === tr || o.state !== "run" || o.nextIdx !== idx) return false;
         if (plannedPlatform(o, idx, o.dir) !== pf) return false;
@@ -1483,6 +1544,7 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
     exitIdx: opts.exitIdx !== undefined ? opts.exitIdx : (dir > 0 ? LAST : 0),
     routeStartIdx: dir > 0 ? (opts.spawnStation !== undefined && opts.spawnStation !== null ? opts.spawnStation : 0) : LAST,
     tokyoPlatform: 1, shinjukuPlatform: 11, nakanoPlatform: 6, mitakaPlatform: 4,
+    tokyoArrPf: opts.tokyoArrPf || null, // 朝ダイヤの東京到着予定番線（実績）
     done: false, exitRun: false, laneAnim: null,
     emergency: null, autoHold: false, sickHold: null, noiseHold: null,
     pairedEntry: opts.pairedDeparture || null, // 終着後に充当される次の発車
@@ -2217,7 +2279,10 @@ function autoDispatch(inc) {
     var idx = tr.nextIdx;
     var plan0 = peekPlan(tr, idx);
     if (plan0 && plan0.platform) return; // 手動指定を優先
-    if (!platformReservedBy(idx, plannedPlatform(tr, idx, tr.dir), tr.id)) return;
+    var holder0 = platformReservedBy(idx, plannedPlatform(tr, idx, tr.dir), tr.id);
+    if (!holder0) return;
+    // 東京到着予定番線（実績）がまもなく空く見込みなら変えない
+    if (designatedTokyoWait(tr, idx, plannedPlatform(tr, idx, tr.dir), holder0)) return;
     var free = allowedPlatforms(tr, idx).filter(function (pf) {
       return !(idx === 5 && pf === 7) && !platformReservedBy(idx, pf, tr.id);
     });
@@ -2458,10 +2523,14 @@ return "単線区間・対向列車待ち";
         return "単線区間・対向列車待ち";
     }
   }
-  // 単線運転で対向線を走ってくる列車が区間内にいれば進入できない
-  if (self && segmentOccupant(seg, self, dir) &&
-      segmentOccupant(seg, self, dir).dir !== dir)
-    return "単線区間・対向列車待ち";
+  // 単線運転で対向線を走ってくる列車が区間内にいれば進入できない。
+  // 区間内に自方向の列車もいる場合に segmentOccupant がそちらを
+  // 先に返して対向列車を見落とさないよう、全列車を確認する
+  // （復旧直後に単線区間へ入って向き合う詰まりを防ぐ）。
+  if (self && S.trains.some(function (o) {
+    return o !== self && o.dir !== dir && lineOf(o) === dir &&
+      o.pos > STATIONS[seg].pos - 0.35 && o.pos < STATIONS[seg + 1].pos + 0.35;
+  })) return "単線区間・対向列車待ち";
   for (var i = 0; i < S.incidents.length; i++) {
     var inc = S.incidents[i];
     if (isStationIncident(inc)) continue;
@@ -2808,6 +2877,9 @@ function arrive(tr) {
 function doFlip(tr) {
   // 同じ番線に停車したまま方向・行き先を変える（番線は変えない）
   tr.dir = tr.newDir;
+  // 東京到着予定番線はその到着限り。折返し後に再び東京へ向かう
+  // 列車（打ち切り折返し等）には引き継がない。
+  if (tr.dir > 0) tr.tokyoArrPf = null;
   tr.pendingFlipAt = null;
   tr.flipIsTerminal = false;
   var entry = tr.flipEntry;
@@ -4033,6 +4105,26 @@ function updateRouteRequests(tr) {
   requestRoute(tr, tr.stationIdx,
     plannedPlatform(tr, tr.stationIdx, tr.dir), "exit");
 }
+/* 朝ダイヤの東京到着予定番線（実績）を塞いでいる列車が、通常どおり
+   発車・通過して空ける見込みなら true（番線を変えず信号で待つ）。
+   塞いでいる列車が抑止・緊急停車・故障等で動けない場合や、到着予定
+   時刻を3分以上過ぎても空かない場合は false（空き番線へ変更してよい）。 */
+function designatedTokyoWait(tr, idx, pf, holder) {
+  if (idx !== 0 || !tr.tokyoArrPf || tr.tokyoArrPf !== pf || !holder) return false;
+  if (holder.hold || holder.emergency || holder.failed ||
+      holder.sickHold || holder.noiseHold || holder.shuntPlan) return false;
+  // 在線列車の発車時刻を過ぎても発車できていない場合は、その列車が
+  // 何かに塞がれている（単線運転で到着列車自身が進路を塞いでいる等）。
+  // 待っても空かないので、空き番線があればそちらへ入る。
+  if (holder.state === "dwell" && holder.dwellUntil < S.t - 1.0) return false;
+  // トラブル中は予定番線に固執せず、空き番線があればそちらへ入る
+  // （在線列車がすぐ発車する場合だけ待つ）。固執すると東京手前の
+  // 列車が詰まって全体が止まることがある。
+  if (S.incidents.length > 0)
+    return holder.state === "dwell" && holder.dwellUntil < S.t + 1.0;
+  var schedArr = tr.legStart + offsets(tr)[0].arr;
+  return S.t <= schedArr + 3;
+}
 /* 予定番線が長く塞がっていて空き番線がある場合は、そちらへ進路を引く。
    手動指定の番線と、待避・折返し先の中野7番線は変更しない。
    場内信号の内側に入った列車の番線は変更しない。 */
@@ -4064,6 +4156,10 @@ function maybeReroutePlatform(tr, idx) {
   if (!holder) return;
   if (holder.state === "dwell" && holder.dwellUntil < S.t + 0.6 &&
       !holder.shuntPlan && holder.pendingFlipAt === null) return; // すぐ空く
+  // 朝ダイヤの東京到着予定番線（実績）は、塞いでいる列車が通常どおり
+  // 発車・通過する見込みなら信号で待って予定番線へ入る。トラブル等で
+  // 長く塞がっている場合は従来どおり空き番線へ変更する。
+  if (designatedTokyoWait(tr, idx, pf, holder)) return;
   var free = allowedPlatforms(tr, idx).filter(function (a) {
     if (a === pf || platformReservedBy(idx, a, tr.id)) return false;
     // 中野7番線は上下共用の中線で、待避・折返し専用とする。
