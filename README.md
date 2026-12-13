@@ -133,6 +133,22 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
 .ticker .tag { background: #c98a00; color: #140e00; font-weight: 800; border-radius: 2px; padding: 1px 8px; flex: 0 0 auto; font-size: 13.5px; }
 .ticker .time { color: #999; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 .ticker .text { overflow: hidden; text-overflow: ellipsis; }
+/* 列車選択中は下部に運行情報を出さず、その列車の情報だけを大きく表示 */
+.bottombar { min-height: 48px; }
+.bottombar.has-sel .ticker { display: none; }
+.bottombar.has-sel .sel-info {
+  flex: 1 1 auto; display: flex; align-items: center; gap: 12px; font-size: 16.5px;
+}
+.sel-info .train-name { font-size: 18.5px; font-weight: 900; flex: 0 0 auto; }
+.sel-info .seg { flex: 0 0 auto; }
+.sel-info .where { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #ddd; font-weight: 600; }
+.sel-info .next { color: #cfe3ff; font-weight: 800; flex: 0 0 auto; }
+.sel-info .state-badge {
+  flex: 0 0 auto; border-radius: 3px; padding: 2px 9px; font-size: 13.5px; font-weight: 800;
+  background: #6b4a00; border: 1px solid #a67c00; color: #ffe1a8;
+}
+.sel-info .state-badge.bad { background: #8c1d22; border-color: #e04040; color: #ffd7d7; }
+.bottombar.has-sel .sel-info .delay-badge { padding: 2px 11px; font-size: 14.5px; flex: 0 0 auto; }
 
 /* ===== 列車×駅 指示メニュー（スクロールなしで全項目表示） ===== */
 .menu {
@@ -261,7 +277,9 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   #btn-help { height: 34px; font-size: 13px; }
   .btn, .banner, .ticker { height: 33px; font-size: 13px; }
   .banner .btn { height: 26px; font-size: 12px; }
-  .bottombar { font-size: 13.5px; }
+  .bottombar { font-size: 13.5px; min-height: 41px; }
+  .bottombar.has-sel .sel-info { font-size: 15px; gap: 9px; }
+  .sel-info .train-name { font-size: 16.5px; }
   .menu { padding: 8px 10px; }
   .menu-title { font-size: 16px; }
   .menu-close { width: 31px; height: 31px; }
@@ -309,6 +327,9 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
   .banner { font-size: 12.5px; padding: 0 7px; }
   .ticker { font-size: 12.5px; padding: 0 8px; gap: 5px; }
   .sel-info { font-size: 12.5px; }
+  .bottombar.has-sel .sel-info { font-size: 13.5px; gap: 7px; }
+  .sel-info .train-name { font-size: 15px; }
+  .bottombar.has-sel .sel-info .delay-badge { font-size: 12.5px; padding: 1px 7px; }
 }
 </style>
 </head>
@@ -355,8 +376,8 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
     </div>
   </div>
 
-  <!-- 下部バー: 選択列車 + テロップ -->
-  <div class="bottombar">
+  <!-- 下部バー: 未選択時は運行情報、列車選択中はその列車の情報だけ -->
+  <div class="bottombar" id="bottombar">
     <span class="sel-info" id="sel-info"></span>
     <div class="ticker" aria-live="polite">
       <span class="tag">運行情報</span>
@@ -725,6 +746,33 @@ function platformAt(tr, idx) {
   if (idx === 4) return tr.shinjukuPlatform;
   return null;
 }
+/* 各駅で中央線快速系統が使う番線（実駅ののりば。東京・新宿は列車ごとの割当）。
+   中野上りは通常8番線（7番線は上下共用の中線で、待避時はそちら）、
+   三鷹は下り4番線・上り6番線が主本線。 */
+var STATION_PLATFORM = [
+  null,                    // 東京（1・2番線を列車ごとに割当）
+  { down: 6, up: 5 },      // 神田
+  { down: 1, up: 4 },      // 御茶ノ水
+  { down: 2, up: 1 },      // 四ツ谷
+  null,                    // 新宿（普通 上り7・8／下り11・12、特急 上り7／下り9・10）
+  { down: 6, up: 8 },      // 中野
+  { down: 3, up: 4 },      // 高円寺
+  { down: 3, up: 4 },      // 阿佐ケ谷
+  { down: 3, up: 4 },      // 荻窪
+  { down: 3, up: 4 },      // 西荻窪
+  { down: 3, up: 4 },      // 吉祥寺
+  { down: 4, up: 6 }       // 三鷹
+];
+/* 選択列車がその駅を通る予定の番線。東京・新宿で番線を変更すれば追従する */
+function plannedPlatform(tr, idx, dir) {
+  if (idx === 0 || idx === 4) return platformAt(tr, idx);
+  if (idx === 5 && dir < 0) {
+    var p = peekPlan(tr, 5);
+    if ((tr.inSiding && tr.stationIdx === 5) || (p && p.siding)) return 7;
+  }
+  var pf = STATION_PLATFORM[idx];
+  return pf ? (dir > 0 ? pf.down : pf.up) : null;
+}
 /* 進路（番線）を設定する。駅構内・接近中なら横移動として見せる */
 function setPlatform(tr, idx, pf) {
   if (allowedPlatforms(tr, idx).indexOf(pf) < 0) return false;
@@ -755,6 +803,7 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
     dest: opts.dest || destFor(typeKey, dir), origin: opts.origin || "",
     fullName: opts.fullName || null,
     exitIdx: opts.exitIdx !== undefined ? opts.exitIdx : (dir > 0 ? LAST : 0),
+    routeStartIdx: dir > 0 ? (opts.spawnStation !== undefined && opts.spawnStation !== null ? opts.spawnStation : 0) : LAST,
     tokyoPlatform: 1, shinjukuPlatform: 11, done: false, exitRun: false, laneAnim: null
   };
   var offs = offsets(tr), elapsed = S.t - legStart, i, idx;
@@ -1276,6 +1325,7 @@ function doFlip(tr) {
   var offs = offsets(tr);
   tr.legStart = tr.dwellUntil - offs[tr.stationIdx].dep;
   tr.exitIdx = tr.dir > 0 ? LAST : 0;
+  tr.routeStartIdx = tr.stationIdx;
   assignPlatforms(tr);
   if (Math.abs(trainDisplayY(tr) - fromY) > 2)
     tr.laneAnim = { fromY: fromY, start: performance.now(), dur: 800 };
@@ -1798,6 +1848,41 @@ function renderBoard() {
       out.push('<text x="' + x + '" y="444" text-anchor="middle" font-size="14.5" font-weight="800" fill="#cfe3ff">' + txt + '</text>');
     });
   }
+
+  // 選択列車が各駅を通る予定の番線（停車・通過とも。通過済みは薄く表示）
+  if (sel) {
+    var effDir = sel.pendingFlipAt !== null && sel.newDir ? sel.newDir : sel.dir;
+    var routeStart = sel.pendingFlipAt !== null ? sel.stationIdx
+      : (sel.routeStartIdx !== undefined ? sel.routeStartIdx : (effDir > 0 ? 0 : LAST));
+    var routeEnd = sel.exitIdx;
+    Object.keys(sel.plan).forEach(function (k) {
+      var pIdx = Number(k);
+      if (sel.plan[k].turnback && (pIdx - routeStart) * effDir >= 0 &&
+          (routeEnd - pIdx) * effDir > 0) routeEnd = pIdx;
+    });
+    for (var bi = 0; bi <= LAST; bi++) {
+      if ((bi - routeStart) * effDir < 0 || (routeEnd - bi) * effDir < 0) continue;
+      var rel = sel.pendingFlipAt !== null
+        ? (bi === sel.stationIdx ? "current" : (bi - sel.stationIdx) * effDir > 0 ? "future" : "past")
+        : stationRelation(sel, bi);
+      var pfNum = plannedPlatform(sel, bi, effDir);
+      if (pfNum === null) continue;
+      var isNext = sel.pendingFlipAt === null && sel.state === "run" && sel.nextIdx === bi;
+      var isCurrent = rel === "current";
+      var stopTxt = isCurrent && sel.state === "dwell" ? "停車中"
+        : willStop(sel, bi) ? "停車" : "通過";
+      var bx = stationX(bi), bw = 156;
+      var stroke = rel === "past" ? "#3a3a3a"
+        : (isCurrent || isNext) ? "#d8a400" : typeOf(sel).color;
+      var fill = rel === "past" ? "#141414" : (isCurrent || isNext) ? "#262626" : "#101418";
+      var mainFill = rel === "past" ? "#777" : "#fff";
+      var subFill = rel === "past" ? "#666" : (stopTxt === "通過" ? "#ffb020" : "#9fd8ae");
+      out.push('<rect x="' + (bx - bw / 2) + '" y="122" width="' + bw + '" height="29" fill="' + fill +
+        '" stroke="' + stroke + '" stroke-width="' + (isCurrent || isNext ? 2.6 : 1.8) + '"/>');
+      out.push('<text x="' + bx + '" y="142" text-anchor="middle" font-size="16.5" font-weight="800" fill="' + mainFill + '">' +
+        dirName(effDir) + pfNum + '番線<tspan fill="' + subFill + '">・' + stopTxt + '</tspan></text>');
+    }
+  }
   out.push('</g>');
 
   // 列車ラベルの段割り当て
@@ -1916,20 +2001,42 @@ function renderBanner() {
 function renderSelInfo() {
   var el = document.getElementById("sel-info");
   var tr = selectedTrain();
+  // 選択中は運行情報テロップを隠し、この列車の情報だけを下部いっぱいに表示
+  document.getElementById("bottombar").classList.toggle("has-sel", !!tr);
   if (!tr) {
     el.innerHTML = '列車情報 <span class="hint">列車をタップして選択</span>';
     return;
   }
   var onTime = delaySeconds(tr) <= 0;
-  var pf = "";
-  if (tr.state === "dwell" && (tr.stationIdx === 0 || tr.stationIdx === 4))
-    pf = ' <span class="pf">' + STATIONS[tr.stationIdx].name + platformAt(tr, tr.stationIdx) + '番線</span>';
-  else if (tr.state === "run" && (tr.nextIdx === 0 || tr.nextIdx === 4))
-    pf = ' <span class="pf">次は' + STATIONS[tr.nextIdx].name + platformAt(tr, tr.nextIdx) + '番線</span>';
-  el.innerHTML = '<span style="color:' + typeOf(tr).color + '">' + trainFull(tr) + '</span> ' +
-    dirName(tr.dir) + '・' + destName(tr) + '行き ' +
-    '<span class="delay-badge' + (onTime ? " ontime" : "") + '">' + fmtDelay(tr) + '</span>' + pf +
-    ' <span class="hint">' + esc(trainWhere(tr)) + '／駅をタップで指示・列車を再タップで解除</span>';
+  var effDir = tr.pendingFlipAt !== null && tr.newDir ? tr.newDir : tr.dir;
+  // 次駅（停車中はその次の駅）と、そこを通る予定の番線
+  var nextTxt = "";
+  var nextIdx = tr.state === "dwell" ? tr.stationIdx + effDir : tr.nextIdx;
+  if (tr.pendingFlipAt !== null) {
+    nextTxt = STATIONS[tr.stationIdx].name + "で折返し → " + dirName(effDir) + "・" + destName(tr) + "行き";
+  } else if (nextIdx >= 0 && nextIdx <= LAST && (tr.exitIdx - nextIdx) * effDir >= 0) {
+    var offs = offsets(tr);
+    nextTxt = "次は" + STATIONS[nextIdx].name + " " + plannedPlatform(tr, nextIdx, effDir) + "番線・" +
+      (willStop(tr, nextIdx) ? "停車" : "通過") +
+      "（" + fmtHM(tr.legStart + offs[nextIdx].arr) + "予定）";
+  } else if (tr.state === "dwell" && tr.stationIdx !== LAST) {
+    nextTxt = STATIONS[tr.stationIdx].name + " " + plannedPlatform(tr, tr.stationIdx, effDir) + "番線・終着";
+  } else {
+    nextTxt = "三鷹以西へ運転中";
+  }
+  var stateBadge = tr.failed ? '<span class="state-badge bad">故障中</span>'
+    : tr.hold ? '<span class="state-badge">抑止中</span>'
+    : tr.inSiding ? '<span class="state-badge">待避中</span>'
+    : tr.wrongLine ? '<span class="state-badge">単線運転中</span>' : "";
+  el.innerHTML =
+    '<span class="train-name" style="color:' + typeOf(tr).color + '">' + esc(trainFull(tr)) + '</span>' +
+    '<span class="seg">' + dirName(effDir) + '・' + esc(destName(tr)) + '行き</span>' +
+    (tr.fullName && tr.origin ? '<span class="seg hide-sm">' + esc(tr.origin) + '</span>' : "") +
+    '<span class="delay-badge' + (onTime ? " ontime" : "") + '">' + fmtDelay(tr) + '</span>' +
+    stateBadge +
+    '<span class="where">' + esc(trainWhere(tr)) + '</span>' +
+    '<span class="next">' + esc(nextTxt) + '</span>' +
+    '<span class="hint hide-sm">駅タップで指示／再タップで解除</span>';
 }
 
 function renderAll(force) {
@@ -2257,7 +2364,8 @@ function helpHtml(isStart) {
     '<ul>' +
     '<li><b>指示の出し方</b>: 列車をタップして選択 → 駅をタップすると、その駅での指示メニューが開きます。<b>メニューを開いても運行は止まりません</b></li>' +
     '<li><b>選択解除</b>: 選択中の列車をもう一度タップ、または列車・駅・メニュー以外の場所をタップ</li>' +
-    '<li><b>遅延表示</b>: 列車を選ぶと、ラベルの上に遅延が秒単位で小さく表示されます（定時なら「定時」）</li>' +
+    '<li><b>選択中の表示</b>: 列車を選ぶと、画面下部は運行情報の代わりにその列車の情報（種別・行き先・遅延秒数・現在位置・次駅）だけが大きく表示されます。選択を解除すると運行情報に戻ります</li>' +
+    '<li><b>予定番線</b>: 列車を選ぶと、配線図の各駅にその列車が通る予定の番線が表示されます（停車・通過とも。通過済みの駅は薄く表示）</li>' +
     '<li><b>抑止</b>: 駅で発車を見合わせ、間隔を調整する</li>' +
     '<li><b>臨時通過</b>: 停車駅に停まらず通過して遅れを取り戻す</li>' +
     '<li><b>延発</b>: 発車時刻を1分単位で遅らせる</li>' +
@@ -2270,7 +2378,7 @@ function helpHtml(isStart) {
     '上り列車は三鷹以西から時刻表どおり入ってきます。東京は車止めのある終着駅です。</p>' +
     '<p><b>番線</b>: 東京は1・2番線。新宿の普通列車（快速・中央特快・青梅特快・通勤快速など）は上り7・8番線、下り11・12番線のみで、' +
     '特急ホームには入線できません。特急あずさ・かいじは上り7番線、下り9・10番線です。' +
-    '東京・新宿に停車中／接近中の列車には使用番線が小さく表示されます（初期割当は推定）。</p>' +
+    '列車を選ぶと各駅の予定番線が配線図に表示され、東京・新宿で番線を変更すると表示も変わります（初期割当は推定）。</p>' +
     '<p><b>トラブル</b>は5種類。' +
     '<span style="color:#e84393;font-weight:800">信号故障</span>（片方向が不通）、' +
     '<span style="color:#ff4040;font-weight:800">非常停止ボタン押下</span>（その駅の発着・通過が停止、短時間）、' +
