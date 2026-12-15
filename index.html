@@ -351,6 +351,7 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
 .home-title { font-size:clamp(34px,6vw,54px); font-weight:900; letter-spacing:.1em; line-height:1.1; margin:2px 0; }
 .home-sub { font-size:clamp(14px,2.4vw,18px); font-weight:800; color:#cfd6dd; }
 .home-sub .line-chip { display:inline-block; background:#d35400; color:#fff; border-radius:2px; padding:1px 9px; margin-right:8px; letter-spacing:.06em; }
+.home-version { margin-top:5px; font-size:12.5px; font-weight:800; letter-spacing:.08em; color:#9fb0bd; }
 .home-grid { display:grid; grid-template-columns:1.12fr .88fr; gap:18px; margin-top:16px; align-items:start; }
 .home-sec-title { font-size:13px; font-weight:900; letter-spacing:.22em; color:#9fb0bd; margin:0 0 8px; }
 .route-list { display:flex; flex-direction:column; gap:8px; }
@@ -576,6 +577,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
         <div class="home-kicker">列車運行指令ゲーム</div>
         <div class="home-title">配線指令室</div>
         <div class="home-sub" id="home-sub"><span class="line-chip">中央線</span>東京〜高尾編</div>
+        <div class="home-version" id="home-version"></div>
       </div>
     </div>
     <div class="mode-tabs" role="tablist" aria-label="モードを選ぶ">
@@ -697,6 +699,8 @@ body.rotate-showing .tutorial-panel { display:none !important; }
     <div class="banner" id="banner"></div>
   </div>
 
+  <!-- 列車アイコンの定義（毎フレーム描画でも再利用する） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="train-icon-defs"></defs></svg>
   <!-- 配線図（横スクロール） -->
   <div class="board-box" id="board-box">
     <div class="board-inner" id="board-inner">
@@ -746,6 +750,9 @@ body.rotate-showing .tutorial-panel { display:none !important; }
 
 <script>
 "use strict";
+/* バージョン表示。更新のたびにこの2つを上げる。 */
+var APP_VERSION = "1.1";
+var APP_UPDATED = "2026-12-15";
 /* ============================================================
    配線指令室 中央線 東京〜高尾編
    フリーモード: 東京〜高尾（24駅）を、始発（4:30頃）から
@@ -926,108 +933,135 @@ var STATIONS_LONG = STATIONS_SHORT.slice(0, 11).concat([
 ]);
 
 /* 東海道線 東京〜熱海（21駅）。pos は東京からの営業キロ（実距離）。
-   番線構成は公開情報で確認できる範囲で実駅に合わせ、確認できない
-   部分（新橋・平塚・湯河原・熱海の一部など）は推定。旅客線のほか
+   配線は送付された配線図3枚（東京〜横浜／横浜〜国府津／国府津〜熱海）
+   を読み取り、番線構成・渡り線・折返し設備・分岐設備・引上線・
+   留置線・車両基地への出入線を反映した。分岐・留置・車庫の描画は
+   drawTokaidoFacilities が担い、折返し・待避の可否と番線はここの
+   turnback / siding / pf で連動・進路設定に整合させる。配線図画像に
+   番線番号の記載はないため、番線番号は従来の推定を維持する
+   （早川・真鶴・湯河原の着発線／待避線はゲーム上3・4番線として扱う）。
    藤沢・茅ヶ崎の貨物線ホーム（特急「湘南」用）も待避線として使う。
    東京は上野東京ラインの通過駅で、東京以北は画面外。戸塚で
    湘南新宿ラインが合流・分岐する（戸塚以北は画面外）。 */
 var STATIONS_TOKAIDO = [
-  stDef("東京", 0.0, { pf: { down: [9, 10], up: [7, 8],
+  stDef("東京", 0.0, { turnback: true, siding: true,
+    pf: { down: [9, 10], up: [7, 8],
     pref: { down: { rapid: 9, fast: 9, limited: 9 },
             up: { rapid: 7, fast: 7, limited: 7 } },
     lane: { 10: 172, 9: 206, 7: 308, 8: 342 },
-    head: ["下り9・10番線／上り7・8番線", "上野東京ライン直通（東京以北は画面外）"],
-    info: "番線: 下り（横浜・熱海方面）9・10番線／上り（上野・宇都宮・高崎方面）7・8番線。上野東京ラインの通過駅で、普通列車は東京以北へ直通します。特急「湘南」「踊り子」は東京発着です。" } }),
+    siding: { down: 10, up: 8 }, terminus: { down: 10, up: 8 },
+    origin: { down: 10, up: 8 },
+    head: ["下り9・10番線／上り7・8番線", "東北本線・総武本線方へ分岐・折返し可"],
+    info: "番線: 下り（横浜・熱海方面）9・10番線／上り（上野・宇都宮・高崎方面）7・8番線。両端に渡り線があり折返し・待避ができます。東京以北では東北本線（上野東京ライン）と総武本線・横須賀線方へ分岐します（画面外）。特急「湘南」「踊り子」は東京発着です。" } }),
   stDef("新橋", 1.9, { simplePf: { down: 5, up: 6 },
-    info: "番線: 下り5番線・上り6番線（推定。山手線・京浜東北線は別ホーム）。" }),
-  stDef("品川", 6.8, { siding: true,
+    info: "番線: 下り5番線・上り6番線（推定）。東海道線の両側に山手線・京浜東北線と横須賀線・総武快速線が並走し、浜松町〜田町付近に渡り線があります（並走線は簡略表示）。" }),
+  stDef("品川", 6.8, { turnback: true, siding: true,
     pf: pf4([12, 11], [6, 7], 12, 12, 6, 6,
       { 11: 172, 12: 206, 6: 308, 7: 342 },
-      { siding: { down: 11, up: 7 },
-        head: ["下り11・12番線／上り6・7番線", "待避可"],
-        info: "番線: 下り11・12番線（通常12番線）／上り6・7番線（通常6番線）。11・7番線は待避にも使います（横須賀線・京浜東北線・山手線は別ホーム）。" }) }),
+      { siding: { down: 11, up: 7 }, terminus: { down: 11, up: 7 },
+        origin: { down: 11, up: 7 },
+        head: ["下り11・12番線／上り6・7番線", "田町派出所出入線・横須賀線分岐・折返し可"],
+        info: "番線: 下り11・12番線（通常12番線）／上り6・7番線（通常6番線）。東京方に東京総合車両センター田町派出所への出入線と留置線群があり、運用データの田町出庫・入庫はここへ出入りします。横浜方で横須賀線が分岐し、折返し・待避ができます（京浜東北線・山手線は別ホーム）。" }) }),
   stDef("川崎", 18.2, { simplePf: { down: 1, up: 2 },
-    info: "番線: 下り1番線・上り2番線（京浜東北線・南武線は別ホーム）。" }),
-  stDef("横浜", 28.8, { siding: true,
+    info: "番線: 下り1番線・上り2番線。南武線（尻手方面）が分岐し、横浜方には川崎貨物・塩浜・浮島・千鳥方面への貨物線分岐と留置線があります（貨物線は分岐の存在のみ簡略表示）。京浜東北線は別ホームです。" }),
+  stDef("横浜", 28.8, { turnback: true, siding: true,
     pf: pf4([5, 6], [7, 8], 5, 5, 7, 7,
       { 6: 172, 5: 206, 7: 308, 8: 342 },
-      { siding: { down: 6, up: 8 },
-        head: ["下り5・6番線／上り7・8番線", "待避可"],
-        info: "番線: 下り5・6番線／上り7・8番線。6・8番線は待避にも使います（横須賀線・湘南新宿ラインの横浜停車は別ホームのため表示外）。" }) }),
+      { siding: { down: 6, up: 8 }, terminus: { down: 6, up: 8 },
+        origin: { down: 6, up: 8 },
+        head: ["下り5・6番線／上り7・8番線", "根岸線分岐・折返し可"],
+        info: "番線: 下り5・6番線／上り7・8番線。戸塚方で根岸線（桜木町方面）が分岐し、東京方には東神奈川の鎌倉車両センター派出所の留置線群があります。折返し・待避ができます（横須賀線・湘南新宿ラインは別ホーム）。" }) }),
   stDef("戸塚", 40.9, { turnback: true, siding: true,
     pf: pf4([3, 4], [1, 2], 3, 3, 1, 1,
       { 4: 172, 3: 206, 1: 308, 2: 342 },
       { siding: { down: 4, up: 2 }, terminus: { down: 4, up: 2 },
         origin: { down: 4, up: 2 },
-        head: ["下り3・4番線／上り1・2番線", "湘南新宿ライン合流・分岐（画面外）"],
-        info: "番線: 下り3・4番線／上り1・2番線。湘南新宿ライン快速・特別快速はここで東海道線に合流・分岐します（戸塚以北は画面外）。折返し・待避ができます。" }) }),
+        head: ["下り3・4番線／上り1・2番線", "湘南新宿ライン合流・分岐・折返し可"],
+        info: "番線: 下り3・4番線／上り1・2番線。東京方で湘南新宿ライン（貨物線経由）が合流・分岐し、湘南新宿ライン快速・特別快速はここから東海道線に入ります（戸塚以北は画面外）。横須賀線は別線で並走し、折返し・待避ができます。" }) }),
   stDef("大船", 46.5, { turnback: true, siding: true,
     pf: pf4([3, 4], [1, 2], 3, 3, 1, 1,
       { 4: 172, 3: 206, 1: 308, 2: 342 },
       { siding: { down: 4, up: 2 }, terminus: { down: 4, up: 2 },
         origin: { down: 4, up: 2 },
-        head: ["下り3・4番線／上り1・2番線", "折返し・待避可"],
-        info: "番線: 下り3・4番線／上り1・2番線（横須賀線・根岸線は別ホーム）。折返し・待避ができます。" }) }),
+        head: ["下り3・4番線／上り1・2番線", "横須賀線・根岸線分岐・鎌倉車両センター出入線"],
+        info: "番線: 下り3・4番線／上り1・2番線。東京方で根岸線（本郷台方面）と横須賀線（北鎌倉方面）が分岐し、藤沢方に鎌倉車両センターへの出入線と留置線群があります。運用データの鎌倉車両センター出庫・入庫はここへ出入りし、横須賀線直通はここで分岐・合流します。折返し・待避ができます。" }) }),
   stDef("藤沢", 51.1, { siding: true,
     pf: pf4([4, 2], [3, 1], 4, 4, 3, 3,
       { 2: 172, 4: 206, 3: 308, 1: 342 },
       { siding: { down: 2, up: 1 },
-        head: ["下り4番線／上り3番線（旅客線）", "2・1番線は貨物線ホーム（特急湘南・待避）"],
-        info: "番線: 旅客線は下り4番線／上り3番線、貨物線ホームは下り2番線／上り1番線（特急「湘南」用）。ゲームでは2・1番線を待避線として使います。" }) }),
+        head: ["下り4番線／上り3番線（旅客線）", "貨物線2・1番線・引上線"],
+        info: "番線: 旅客線は下り4番線／上り3番線、貨物線ホームは下り2番線／上り1番線（特急「湘南」用）。旅客線・貨物線の4線区間で、辻堂方に引上線があります。ゲームでは2・1番線を待避線として使います（小田急線・江ノ電は別ホーム）。" }) }),
   stDef("辻堂", 54.8, { simplePf: { down: 1, up: 2 },
-    info: "番線: 下り1番線・上り2番線。湘南新宿ライン特別快速は通過します。" }),
-  stDef("茅ヶ崎", 58.6, { siding: true,
+    info: "番線: 下り1番線・上り2番線。旅客線の両側に貨物線が並走する4線区間で、両端に渡り線があります。湘南新宿ライン特別快速は通過します。" }),
+  stDef("茅ヶ崎", 58.6, { turnback: true, siding: true,
     pf: pf4([6, 4], [5, 3], 6, 6, 5, 5,
       { 4: 172, 6: 206, 5: 308, 3: 342 },
-      { siding: { down: 4, up: 3 },
-        head: ["下り6番線／上り5番線（旅客線）", "4・3番線は貨物線ホーム（特急湘南・待避）"],
-        info: "番線: 旅客線は下り6番線／上り5番線、貨物線ホームは下り4番線／上り3番線（特急「湘南」用）。ゲームでは4・3番線を待避線として使います（相模線は別ホーム）。" }) }),
+      { siding: { down: 4, up: 3 }, terminus: { down: 4, up: 3 },
+        origin: { down: 4, up: 3 },
+        head: ["下り6番線／上り5番線（旅客線）", "相模線分岐・留置線・折返し可"],
+        info: "番線: 旅客線は下り6番線／上り5番線、貨物線ホームは下り4番線／上り3番線（特急「湘南」用）。平塚方で相模線（北茅ヶ崎方面）が分岐し、上り線側に留置線群があります。運用データの茅ヶ崎留置はここへ出入りし、折返し・待避ができます。" }) }),
   stDef("平塚", 63.8, { turnback: true, siding: true,
     pf: pf4([2, 3], [1, 4], 2, 2, 1, 1,
       { 3: 172, 2: 206, 1: 308, 4: 342 },
       { siding: { down: 3, up: 4 }, terminus: { down: 3, up: 4 },
         origin: { down: 3, up: 4 },
-        head: ["下り2・3番線／上り1・4番線", "折返し・待避可"],
-        info: "番線: 2面4線で折返し・分割併合が行われます（番線の割り当ては推定）。普通・湘南新宿ラインの平塚折返しが多く設定されています。" }) }),
+        head: ["下り2・3番線／上り1・4番線", "電留線・折返し可"],
+        info: "番線: 下り2・3番線／上り1・4番線（割り当ては推定）。上下線側に電留線（留置線）があり、運用データの平塚電留出庫・入庫はここへ出入りします。大磯方には相模貨物の貨物線分岐があります（簡略表示）。折返し・分割併合・待避ができます。" }) }),
   stDef("大磯", 67.8, { simplePf: { down: 1, up: 2 },
-    info: "番線: 下り1番線・上り2番線。湘南新宿ライン特別快速は通過します。" }),
+    info: "番線: 下り1番線・上り2番線。両端に渡り線があります。湘南新宿ライン特別快速は通過します。" }),
   stDef("二宮", 73.1, { simplePf: { down: 1, up: 2 },
-    info: "番線: 下り1番線・上り2番線。湘南新宿ライン特別快速は通過します。" }),
+    info: "番線: 下り1番線・上り2番線。国府津方に渡り線があります。湘南新宿ライン特別快速は通過します。" }),
   stDef("国府津", 77.7, { turnback: true, siding: true,
     pf: pf4([1, 2], [4, 5], 1, 1, 4, 4,
       { 2: 172, 1: 206, 4: 308, 5: 342 },
       { siding: { down: 2, up: 5 }, terminus: { down: 2, up: 5 },
         origin: { down: 2, up: 5 },
-        head: ["下り1・2番線／上り4・5番線", "折返し・待避可（御殿場線分岐）"],
-        info: "番線: 下り1・2番線／上り4・5番線（3番線は御殿場線）。国府津車両センターへの入出庫・回送が多く、折返し・待避ができます。" }) }),
+        head: ["下り1・2番線／上り4・5番線", "御殿場線分岐・国府津車両センター出入線"],
+        info: "番線: 下り1・2番線／上り4・5番線で、3番線は御殿場線（松田方面へ分岐）。小田原方に国府津車両センターへの出入線と留置線（8番線など）があり、運用データの出庫・入庫はここへ出入りします。東京方には西湘貨物の貨物線分岐があります（簡略表示）。折返し・待避ができます。" }) }),
   stDef("鴨宮", 80.8, { simplePf: { down: 2, up: 1 },
-    info: "番線: 下り2番線・上り1番線。湘南新宿ライン特別快速は通過します。" }),
+    info: "番線: 下り2番線・上り1番線。小田原方では複線が増えて小田原の構内へ入ります。湘南新宿ライン特別快速は通過します。" }),
   stDef("小田原", 83.9, { turnback: true, siding: true,
     pf: pf4([3, 4], [5, 6], 3, 3, 5, 5,
       { 4: 172, 3: 206, 5: 308, 6: 342 },
       { siding: { down: 4, up: 6 }, terminus: { down: 4, up: 6 },
         origin: { down: 4, up: 6 },
-        head: ["下り3・4番線／上り5・6番線", "折返し・待避可"],
-        info: "番線: 下り3・4番線／上り5・6番線。普通・湘南新宿ライン・特急「湘南」の小田原折返しが多く設定されています。" }) }),
-  stDef("早川", 86.0, { simplePf: { down: 1, up: 2 },
-    info: "番線: 下り1番線・上り2番線。" }),
-  stDef("根府川", 90.4, { siding: true,
+        head: ["下り3・4番線／上り5・6番線", "引上線・留置線・折返し可"],
+        info: "番線: 下り3・4番線／上り5・6番線。両端に渡り線があり、東京方・熱海方の上下に引上線・留置線（上1番・下引上2など）があります。運用データの小田原留置はここへ出入りします（大雄山線・小田急線・箱根登山線は別ホーム）。折返し・待避ができます。" }) }),
+  stDef("早川", 86.0, { turnback: true, siding: true,
+    pf: pf4([1, 3], [2, 4], 1, 1, 2, 2,
+      { 3: 172, 1: 206, 2: 308, 4: 342 },
+      { siding: { down: 3, up: 4 }, terminus: { down: 3, up: 4 },
+        origin: { down: 3, up: 4 },
+        head: ["下り1番線／上り2番線", "着発線・折返し可"],
+        info: "番線: 下り1番線／上り2番線で、両側に着発線があります（ゲーム上3・4番線として扱います）。運用データの早川着発線留置はここへ出入りし、折返し・待避ができます。" }) }),
+  stDef("根府川", 90.4, { turnback: true, siding: true,
     pf: pf4([4, 3], [2, 3], 4, 4, 2, 2,
       { 4: 206, 3: 257, 2: 308 },
-      { siding: { down: 3, up: 3 },
-        head: ["下り4番線／上り2番線", "3番線は上下共用の待避線"],
-        info: "番線: 下り4番線／上り2番線、3番線は上下共用の待避線です。待避ができます。" }) }),
-  stDef("真鶴", 95.8, { simplePf: { down: 1, up: 2 },
-    info: "番線: 下り1番線・上り2番線。" }),
-  stDef("湯河原", 99.1, { simplePf: { down: 1, up: 2 },
-    info: "番線: 下り1番線・上り2番線（推定）。特急「踊り子」が停車します。" }),
+      { siding: { down: 3, up: 3 }, terminus: { down: 3, up: 3 },
+        origin: { down: 3, up: 3 },
+        head: ["下り4番線／上り2番線", "3番線は上下共用の待避・留置線"],
+        info: "番線: 下り4番線／上り2番線、3番線は上下共用の待避線で、下り線側に留置線があります。回送の折返し・留置と待避ができます。" }) }),
+  stDef("真鶴", 95.8, { turnback: true, siding: true,
+    pf: pf4([1, 3], [2, 4], 1, 1, 2, 2,
+      { 3: 172, 1: 206, 2: 308, 4: 342 },
+      { siding: { down: 3, up: 4 }, terminus: { down: 3, up: 4 },
+        origin: { down: 3, up: 4 },
+        head: ["下り1番線／上り2番線", "待避線・折返し可"],
+        info: "番線: 下り1番線／上り2番線で、両側に待避線があります（ゲーム上3・4番線として扱います）。折返し・待避ができます。" }) }),
+  stDef("湯河原", 99.1, { turnback: true, siding: true,
+    pf: pf4([1, 3], [2, 4], 1, 1, 2, 2,
+      { 3: 172, 1: 206, 2: 308, 4: 342 },
+      { siding: { down: 3, up: 4 }, terminus: { down: 3, up: 4 },
+        origin: { down: 3, up: 4 },
+        head: ["下り1番線／上り2番線", "待避線・折返し可"],
+        info: "番線: 下り1番線／上り2番線（推定）で、両側に待避線があり熱海方に渡り線があります（待避線はゲーム上3・4番線として扱います）。特急「踊り子」が停車し、折返し・待避ができます。" }) }),
   stDef("熱海", 104.6, { turnback: true, siding: true,
     pf: pf4([2, 3], [5, 4], 2, 2, 5, 5,
       { 3: 172, 2: 206, 5: 308, 4: 342 },
       { siding: { down: 3, up: 4 }, terminus: { down: 3, up: 4 },
         origin: { down: 3, up: 4 },
-        head: ["下り2・3番線／上り4・5番線", "熱海以西・伊東線へ続く（画面外）・折返し可"],
-        info: "番線: 下り2・3番線／上り4・5番線（一部推定）。線路は熱海以西（沼津方面）と伊東線へ続いており、一部の列車はそのまま進み、上り列車は画面外から入ってきます。折返しもできます。" }) })
+        head: ["下り2・3番線／上り4・5番線", "伊東線・函南／来宮方分岐・折返し可"],
+        info: "番線: 下り2・3番線／上り4・5番線（一部推定）。両端に渡り線があり、熱海以西（函南・沼津方面）と伊東線（伊豆多賀方面）へ分岐します。来宮の留置線（上1番・下1番）への回送は熱海以西へ出入りします。折返し・待避ができます。" }) })
 ];
 var LINE_LONG = false;
 var LINE_ID = "chuo"; // chuo / tokaido（フリーモードの路線）
@@ -1066,7 +1100,8 @@ function setLine(long, line) {
     OFFSETS[k] = { down: legOffsets(1, TYPES[k]), up: legOffsets(-1, TYPES[k]) };
   });
   SWITCH_GROUPS = buildSwitchGroups();
-  BOARD_W = Math.round(ST_X0 + LINE_END * PX_PER_KM + 190);
+  BOARD_W = Math.round(ST_X0 + LINE_END * PX_PER_KM +
+    (LINE_ID === "tokaido" ? 520 : 190));
   buildSignals();
   var board = document.getElementById("board");
   if (board) {
@@ -1105,48 +1140,48 @@ function stopsExcept(skip) {
   return a;
 }
 var TYPES = {
-  rapid:   { key: "rapid",   name: "快速",     short: "快",   color: "#e07a1e",
+  rapid:   { key: "rapid",   name: "快速",     short: "快",   color: "#e07a1e", body: "#e9e9e9", stripe: "#f15a24", stripe2: "#c7431a",
              destDown: "高尾", skipShort: [], skipLong: [],
              stops: stopsExcept([]), runFactor: 1.0,  vmax: 1.67 },
-  chuo:    { key: "chuo",    name: "中央特快", short: "中特", color: "#4da3ff",
+  chuo:    { key: "chuo",    name: "中央特快", short: "中特", color: "#4da3ff", body: "#e9e9e9", stripe: "#f15a24", stripe2: "#c7431a",
              destDown: "高尾", skipShort: [6, 7, 8, 9, 10],
              skipLong: [6, 7, 8, 9, 10, 12, 13, 14, 16, 17],
              stops: stopsExcept([6, 7, 8, 9, 10]), runFactor: 0.88, vmax: 1.67 },
-  ome:     { key: "ome",     name: "青梅特快", short: "青特", color: "#2ecc71",
+  ome:     { key: "ome",     name: "青梅特快", short: "青特", color: "#2ecc71", body: "#e9e9e9", stripe: "#f15a24", stripe2: "#c7431a",
              destDown: "青梅", skipShort: [6, 7, 8, 9, 10],
              skipLong: [6, 7, 8, 9, 10, 12, 13, 14, 16, 17, 19, 20, 21, 22, 23],
              stops: stopsExcept([6, 7, 8, 9, 10]), runFactor: 0.88, vmax: 1.67 },
-  tsukin:  { key: "tsukin",  name: "通勤快速", short: "通快", color: "#c084fc",
+  tsukin:  { key: "tsukin",  name: "通勤快速", short: "通快", color: "#c084fc", body: "#e9e9e9", stripe: "#f15a24", stripe2: "#c7431a",
              destDown: "高尾", skipShort: [6, 7, 9],
              skipLong: [6, 7, 9, 12, 13, 14, 16, 17],
              stops: stopsExcept([6, 7, 9]), runFactor: 0.9,  vmax: 1.67 },
-  commuter: { key: "commuter", name: "通勤特快", short: "通特", color: "#ff4081",
+  commuter: { key: "commuter", name: "通勤特快", short: "通特", color: "#ff4081", body: "#e9e9e9", stripe: "#f15a24", stripe2: "#c7431a",
              destDown: "高尾", skipShort: [5, 6, 7, 8, 9, 10, 11],
              skipLong: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 22],
              stops: stopsExcept([5, 6, 7, 8, 9, 10, 11]), runFactor: 0.8, vmax: 1.67 },
-  azusa:   { key: "azusa",   name: "特急", short: "特", color: "#8ab6ff",
+  azusa:   { key: "azusa",   name: "特急", short: "特", color: "#8ab6ff", body: "#e8ecf2", stripe: "#26348a", stripe2: "#7fb2e5",
              destDown: "松本", skipShort: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
              skipLong: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 22, 23],
              stops: stopsExcept([1, 2, 3, 5, 6, 7, 8, 9, 10, 11]),
              runFactor: 0.78, vmax: 2.17, limited: true },
-  kaiji:   { key: "kaiji",   name: "特急", short: "特", color: "#8ab6ff",
+  kaiji:   { key: "kaiji",   name: "特急", short: "特", color: "#8ab6ff", body: "#e8ecf2", stripe: "#26348a", stripe2: "#7fb2e5",
              destDown: "甲府", skipShort: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
              skipLong: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 22, 23],
              stops: stopsExcept([1, 2, 3, 5, 6, 7, 8, 9, 10, 11]),
              runFactor: 0.78, vmax: 2.17, limited: true },
-  local:   { key: "local",   name: "各駅停車", short: "各停", color: "#e6a817",
+  local:   { key: "local",   name: "各駅停車", short: "各停", color: "#e6a817", body: "#e9e9e9", stripe: "#ffd400", stripe2: "#d9b400",
              destDown: "青梅", skipShort: [], skipLong: [],
              stops: stopsExcept([]), runFactor: 1.0, vmax: 1.5 },
-  futsu:   { key: "futsu",   name: "普通",     short: "普通", color: "#7fae2e",
+  futsu:   { key: "futsu",   name: "普通",     short: "普通", color: "#7fae2e", body: "#e9e9e9", stripe: "#f15a24", stripe2: "#c7431a",
              destDown: "大月", skipShort: [], skipLong: [],
              stops: stopsExcept([]), runFactor: 1.0, vmax: 1.5 },
-  kaiso:   { key: "kaiso",   name: "回送",     short: "回送", color: "#8b95a1",
+  kaiso:   { key: "kaiso",   name: "回送",     short: "回送", color: "#8b95a1", body: "#9aa3ab", stripe: "#6b7280", stripe2: "#565d66",
              destDown: "豊田",
              skipShort: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
              skipLong: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
              stops: stopsExcept([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
              runFactor: 1.0, vmax: 1.5 },
-  kaisoL:  { key: "kaisoL",  name: "回送",     short: "回送", color: "#8b95a1",
+  kaisoL:  { key: "kaisoL",  name: "回送",     short: "回送", color: "#8b95a1", body: "#9aa3ab", stripe: "#6b7280", stripe2: "#565d66",
              destDown: "甲府",
              skipShort: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
              skipLong: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
@@ -1157,56 +1192,56 @@ var TYPES = {
      を通過する。特急は列車により停車駅が異なる（湘南／踊り子／
      サフィール踊り子）。快速アクティー・通勤快速は廃止済みのため
      入れない。最高速度は普通・快速系110km/h、特急120km/h目安。 */
-  tokaido: { key: "tokaido", name: "普通", short: "普通", color: "#f68b1e",
+  tokaido: { key: "tokaido", name: "普通", short: "普通", color: "#f68b1e", body: "#e9e9e9", stripe: "#f68b1e", stripe2: "#009444",
              destDown: "熱海", destUp: "宇都宮",
              skipShort: [], skipLong: [], skipTokaido: [],
              stops: stopsExcept([]), runFactor: 1.0, vmax: 1.83 },
   /* アーバン・ラビットは区間内は各駅停車（種別表示は運用データどおり）。
      横須賀線直通（逗子・大船方面のY列車）は大船で分岐・合流し、
      戸塚は通過する。 */
-  urban:   { key: "urban", name: "アーバン", short: "アーバン", color: "#ffa94d",
+  urban:   { key: "urban", name: "アーバン", short: "アーバン", chip: "アバ", color: "#ffa94d", body: "#e9e9e9", stripe: "#f68b1e", stripe2: "#009444",
              destDown: "熱海", destUp: "高崎",
              skipShort: [], skipLong: [], skipTokaido: [],
              stops: stopsExcept([]), runFactor: 1.0, vmax: 1.83 },
-  rabbit:  { key: "rabbit", name: "ラビット", short: "ラビット", color: "#ffcf5c",
+  rabbit:  { key: "rabbit", name: "ラビット", short: "ラビット", chip: "ラビ", color: "#ffcf5c", body: "#e9e9e9", stripe: "#f68b1e", stripe2: "#009444",
              destDown: "熱海", destUp: "宇都宮",
              skipShort: [], skipLong: [], skipTokaido: [],
              stops: stopsExcept([]), runFactor: 1.0, vmax: 1.83 },
-  yokosuka: { key: "yokosuka", name: "普通", short: "普通", color: "#f68b1e",
+  yokosuka: { key: "yokosuka", name: "普通", short: "普通", color: "#f68b1e", body: "#e9e9e9", stripe: "#f68b1e", stripe2: "#009444",
              destDown: "逗子", destUp: "宇都宮",
              skipShort: [5], skipLong: [5], skipTokaido: [5],
              stops: stopsExcept([5]), runFactor: 1.0, vmax: 1.83 },
-  yokosukaRapid: { key: "yokosukaRapid", name: "快速", short: "快速", color: "#ff5c5c",
+  yokosukaRapid: { key: "yokosukaRapid", name: "快速", short: "快速", color: "#ff5c5c", body: "#e9e9e9", stripe: "#f68b1e", stripe2: "#009444",
              destDown: "逗子", destUp: "宇都宮",
              skipShort: [5], skipLong: [5], skipTokaido: [5],
              stops: stopsExcept([5]), runFactor: 1.0, vmax: 1.83 },
-  shonanRapid: { key: "shonanRapid", name: "快速", short: "快速", color: "#ff5c5c",
+  shonanRapid: { key: "shonanRapid", name: "快速", short: "快速", color: "#ff5c5c", body: "#e9e9e9", stripe: "#f68b1e", stripe2: "#009444",
              destDown: "小田原", destUp: "新宿",
              skipShort: [0, 1, 2, 3], skipLong: [0, 1, 2, 3],
              skipTokaido: [0, 1, 2, 3],
              stops: stopsExcept([0, 1, 2, 3]), runFactor: 1.0, vmax: 1.83 },
-  specialRapid: { key: "specialRapid", name: "特別快速", short: "特快", color: "#c084fc",
+  specialRapid: { key: "specialRapid", name: "特別快速", short: "特快", color: "#c084fc", body: "#e9e9e9", stripe: "#f68b1e", stripe2: "#009444",
              destDown: "小田原", destUp: "高崎",
              skipShort: [0, 1, 2, 3, 8, 11, 12, 14],
              skipLong: [0, 1, 2, 3, 8, 11, 12, 14],
              skipTokaido: [0, 1, 2, 3, 8, 11, 12, 14],
              stops: stopsExcept([0, 1, 2, 3, 8, 11, 12, 14]),
              runFactor: 0.86, vmax: 1.83 },
-  shonan:  { key: "shonan", name: "特急湘南", short: "湘南", color: "#2e9be6",
+  shonan:  { key: "shonan", name: "特急湘南", short: "湘南", color: "#2e9be6", body: "#dfe6ea", stripe: "#0068b7", stripe2: "#00a08a",
              destDown: "小田原", destUp: "東京",
              skipShort: [1, 5, 14, 16, 17, 18, 19, 20],
              skipLong: [1, 5, 14, 16, 17, 18, 19, 20],
              skipTokaido: [1, 5, 14, 16, 17, 18, 19, 20],
              stops: stopsExcept([1, 5, 14, 16, 17, 18, 19, 20]),
              runFactor: 0.8, vmax: 2.0, limited: true },
-  odoriko: { key: "odoriko", name: "特急踊り子", short: "踊り子", chip: "踊り", color: "#ffd166",
+  odoriko: { key: "odoriko", name: "特急踊り子", short: "踊り子", chip: "踊り", color: "#ffd166", body: "#dfe6ea", stripe: "#0068b7", stripe2: "#00a08a",
              destDown: "伊豆急下田", destUp: "東京",
              skipShort: [1, 5, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18],
              skipLong: [1, 5, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18],
              skipTokaido: [1, 5, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18],
              stops: stopsExcept([1, 5, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18]),
              runFactor: 0.78, vmax: 2.0, limited: true },
-  saphir:  { key: "saphir", name: "サフィール踊り子", short: "サフィール", chip: "サフ", color: "#7fd4ff",
+  saphir:  { key: "saphir", name: "サフィール踊り子", short: "サフィール", chip: "サフ", color: "#7fd4ff", body: "#16294d", stripe: "#7fd4ff", stripe2: "#2e6fb7",
              destDown: "伊豆急下田", destUp: "東京",
              skipShort: [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
              skipLong: [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
@@ -3778,13 +3813,15 @@ function buildTokaidoSchedule() {
     if (dir > 0) {
       plan[0] = alt ? 10 : 9; plan[2] = 12; plan[4] = alt ? 6 : 5;
       plan[5] = 3; plan[6] = alt ? 4 : 3; plan[7] = 4; plan[9] = 6;
-      plan[10] = 2; plan[13] = 1; plan[15] = 3; plan[17] = 4; plan[20] = 2;
+      plan[10] = 2; plan[13] = 1; plan[15] = 3; plan[16] = 1; plan[17] = 4;
+      plan[18] = 1; plan[19] = 1; plan[20] = 2;
       if (type === "shonan") { plan[7] = 2; plan[9] = 4; } // 貨物線ホーム
       if (type === "shonanRapid" || type === "specialRapid") plan[5] = 4;
     } else {
       plan[0] = alt ? 8 : 7; plan[2] = 6; plan[4] = alt ? 8 : 7;
       plan[5] = 1; plan[6] = alt ? 2 : 1; plan[7] = 3; plan[9] = 5;
-      plan[10] = 1; plan[13] = 4; plan[15] = 5; plan[17] = 2; plan[20] = 5;
+      plan[10] = 1; plan[13] = 4; plan[15] = 5; plan[16] = 2; plan[17] = 2;
+      plan[18] = 2; plan[19] = 2; plan[20] = 5;
       if (type === "shonan") { plan[7] = 1; plan[9] = 3; }
       if (type === "shonanRapid" || type === "specialRapid") plan[5] = 2;
     }
@@ -3792,7 +3829,8 @@ function buildTokaidoSchedule() {
                    6: dir > 0 ? 4 : 2, 7: dir > 0 ? 2 : 1,
                    9: dir > 0 ? 4 : 3, 10: dir > 0 ? 3 : 4,
                    13: dir > 0 ? 2 : 5, 15: dir > 0 ? 4 : 6,
-                   17: 3, 20: dir > 0 ? 3 : 4 };
+                   16: dir > 0 ? 3 : 4, 17: 3, 18: dir > 0 ? 3 : 4,
+                   19: dir > 0 ? 3 : 4, 20: dir > 0 ? 3 : 4 };
     if (terminusIdx !== null && terminusIdx !== undefined && termPf[terminusIdx])
       plan[terminusIdx] = termPf[terminusIdx];
     if (originIdx !== null && originIdx !== undefined && termPf[originIdx])
@@ -4006,6 +4044,62 @@ function buildTokaidoSchedule() {
     if (lk.from.pairedDeparture || lk.to.pairedArrival) return;
     lk.from.pairedDeparture = lk.to;
     lk.to.pairedArrival = lk.from;
+  });
+  /* 出庫・入庫・留置の対応設備。運用の出庫先／入庫先、入庫・留置
+     注記、20分を超える留置接続から、列車がどの設備へ出入りするかを
+     決める（表示は TK_FACILITY_POINTS の位置へ出入りする）。
+     平塚2・3番／小田原5番のように番線そのものが留置先の場合は
+     設備へ動かさず、その番線で待つ。 */
+  function tkFacilityKey(name, text, force) {
+    text = text || "";
+    if (name === "品川") return "tamachi";
+    if (name === "大船") return "kamakura";
+    if (name === "茅ヶ崎") return "chigasaki";
+    if (name === "国府津") return "kozu";
+    if (name === "早川") return "hayakawa";
+    if (name === "根府川") return "nebukawa";
+    if (name === "平塚")
+      return (force || text.indexOf("電留") >= 0) ? "hiratsuka" : null;
+    if (name === "小田原") {
+      if (text.indexOf("下引上") >= 0) return "odawaraLower";
+      if (text.indexOf("上") >= 0) return "odawaraUpper";
+      return force ? "odawaraLower" : null;
+    }
+    if (!force) return null;
+    return { "東京": "tokyo", "川崎": "kawasaki", "横浜": "yokohama",
+             "戸塚": "totsuka", "藤沢": "fujisawa", "真鶴": "manazuru",
+             "湯河原": "yugawara", "熱海": "kinomiya" }[name] || null;
+  }
+  unyos.forEach(function (u) {
+    u.legs.forEach(function (leg, i) {
+      if (leg.marker) return;
+      var e = legEntry[u.id + ":" + i];
+      if (!e) return;
+      var prev = null, prevMarker = "", next = null, nextMarker = "", j;
+      for (j = i - 1; j >= 0; j--) {
+        if (u.legs[j].marker) { prevMarker = u.legs[j].marker; continue; }
+        prev = u.legs[j]; break;
+      }
+      for (j = i + 1; j < u.legs.length; j++) {
+        if (u.legs[j].marker) { nextMarker = u.legs[j].marker; continue; }
+        next = u.legs[j]; break;
+      }
+      if (e.spawnStation !== undefined && e.spawnStation !== null &&
+          TK_INSIDE_IDX[leg.org] === e.spawnStation) {
+        var outKey = prevMarker ? tkFacilityKey(leg.org, prevMarker, true)
+          : (prev && prev.dst === leg.org && leg.dep - prev.arr > 20)
+            ? tkFacilityKey(leg.org, "", true)
+          : !prev ? tkFacilityKey(leg.org, u.depotOut, false) : null;
+        if (outKey) e.facilityOut = outKey;
+      }
+      if (e.terminus && TK_INSIDE_IDX[leg.dst] === e.exitIdx) {
+        var inKey = nextMarker ? tkFacilityKey(leg.dst, nextMarker, true)
+          : (next && next.org === leg.dst && next.dep - leg.arr > 20)
+            ? tkFacilityKey(leg.dst, "", true)
+          : !next ? tkFacilityKey(leg.dst, u.depotIn, false) : null;
+        if (inKey) e.facilityIn = inKey;
+      }
+    });
   });
   /* ----- 特急レイヤー（推定。運用データに含まれていない） ----- */
   var limitedEntries = [];
@@ -4775,6 +4869,9 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
     tachikawaDownPf: opts.tachikawaDownPf || null, // 立川下り予定番線（実績）
     done: false, exitRun: false, laneAnim: null,
     emergency: null, autoHold: false, sickHold: null, noiseHold: null,
+    facilityOut: opts.facilityOut || null, // 出庫元の設備（東海道線）
+    facilityIn: opts.facilityIn || null,   // 入庫先の設備（東海道線）
+    facilityAnim: null,
     pairedEntry: opts.pairedDeparture || null, // 終着後に充当される次の発車
     flipEntry: null, shunt: null, shuntPlan: null,
     routeReq: null, activeRoute: null, routeWait: ""
@@ -4911,6 +5008,13 @@ function makeTrain(dir, legStart, number, typeKey, opts) {
   }
   if (typeKey === "kaiso" || typeKey === "kaisoL") tr.onboard = 0;
   assignPlatforms(tr);
+  // 出庫列車は対応設備（田町派出所・電留線・留置線など）から番線へ入る
+  if (opts.fromSpawnQueue && opts.facilityOut &&
+      TK_FACILITY_POINTS[opts.facilityOut] &&
+      opts.spawnStation !== undefined && opts.spawnStation !== null &&
+      TK_FACILITY_POINTS[opts.facilityOut].station === opts.spawnStation)
+    tr.facilityAnim = { key: opts.facilityOut, kind: "out",
+                        start: S.t, dur: 1.5 };
   S.trains.push(tr);
   // 開始時点で終着駅に停車している列車も、消えずに折返し準備に入る
   // （立川始発で青梅線へ出る列車は、発車時刻まで停車してから分岐へ）
@@ -5024,6 +5128,7 @@ function initDiaTrains() {
   S.trains.forEach(updateDelay);
 }
 function reset(dia, randomMode, opts) {
+  simAcc = 0; prevTrainPos = null; prevSimT = null; uiAcc = 0;
   var keepSpeed = S ? S.speed : 10;
   S = newState(dia, randomMode, opts);
   S.speed = S.mode === "tutorial" ? 5 : keepSpeed;
@@ -6218,6 +6323,7 @@ function startTurnback(tr) {
   tr.hold = false;
   tr.autoHold = false;
   tr.inSiding = false; tr.sidingWaitFor = null;
+  tr.facilityIn = null; tr.facilityAnim = null;
   tr.plan = {};
   if (tr.type === "commuter" || tr.type === "tsukin" || isLimited(tr) ||
       tr.type === "specialRapid" || tr.type === "shonanRapid" ||
@@ -6405,9 +6511,18 @@ function setupTerminalArrival(tr) {
   if (S.mode === "free") {
     tr.dayEndAt = S.t + 1.2;
     tr.dwellUntil = tr.dayEndAt;
-    tr.status = STATIONS[idx].name +
-      (tr.type === "kaiso" || tr.type === "kaisoL"
-        ? "回送終着（入庫）" : "終着（回送入庫・引上）");
+    var facPt = tr.facilityIn && TK_FACILITY_POINTS[tr.facilityIn];
+    if (facPt && facPt.station === idx) {
+      // 対応設備（田町派出所・電留線・留置線など）へ入庫・留置する
+      tr.facilityAnim = { key: tr.facilityIn, kind: "in",
+                          start: S.t, dur: 1.2 };
+      tr.status = STATIONS[idx].name + "終着（" +
+        TK_FACILITY_NAMES[tr.facilityIn] + "へ入庫・留置）";
+    } else {
+      tr.status = STATIONS[idx].name +
+        (tr.type === "kaiso" || tr.type === "kaisoL"
+          ? "回送終着（入庫）" : "終着（回送入庫・引上）");
+    }
     return;
   }
   // 次の発車に充当できない列車は臨時快速として折り返す（番線を空ける）
@@ -6445,7 +6560,8 @@ function arrive(tr) {
   if (isExit || (idx === 0 && isChuo())) tr.onboard = 0;
   else if (typeOf(tr).stops[idx]) tr.onboard = Math.round(tr.onboard * 0.72);
   var p = peekPlan(tr, idx);
-  if (p && p.turnback && STATIONS[idx].turnback && idx !== 0) {
+  if (p && p.turnback && STATIONS[idx].turnback &&
+      !(isChuo() && idx === 0)) {
     if (beginTurnbackCurrent(tr)) {
       updateDelay(tr);
       return;
@@ -6538,6 +6654,8 @@ function doFlip(tr) {
     tr.branch = !!entry.branch;
     // その先の終着駅で充当される発車・実績の予定番線も引き継ぐ
     tr.pairedEntry = entry.pairedDeparture || null;
+    tr.facilityIn = entry.facilityIn || null;
+    tr.facilityOut = null; tr.facilityAnim = null;
     tr.tokyoArrPf = entry.tokyoArrPf || null;
     tr.shinjukuUpPf = entry.shinjukuUpPf || null;
     tr.shinjukuDownPf = entry.shinjukuDownPf || null;
@@ -7195,7 +7313,7 @@ function menuTurnback(tr, idx) {
     p.turnback = !p.turnback;
     if (p.turnback) {
       p.skip = false; p.siding = false; p.platform = null;
-      if (idx === 5) { p.platform = 7; setPlatform(tr, 5, 7); tr.routeReq = null; }
+      if (isChuo() && idx === 5) { p.platform = 7; setPlatform(tr, 5, 7); tr.routeReq = null; }
     } else {
       clearPlanPlatform(tr, idx);
       tr.routeReq = null;
@@ -7282,23 +7400,33 @@ var TRAIN_ICONS = {
      特別快速=E231系特別快速表示、アーバン・ラビット=E231系普通表示、
      回送=E233系普通表示（減光）、特急湘南=E257系湘南、
      踊り子=E257系ODORIKO表示、サフィール踊り子=E261系 */
-function trainIconSrc(tr) {
+function trainIconKey(tr) {
   switch (tr.type) {
-    case "tokaido": case "yokosuka": return TRAIN_ICONS.tkOrdinary;
-    case "shonanRapid": case "yokosukaRapid": return TRAIN_ICONS.tkRapid;
-    case "specialRapid": return TRAIN_ICONS.tkSpecial;
-    case "urban": case "rabbit": return TRAIN_ICONS.tkUrban;
-    case "shonan": return TRAIN_ICONS.tkShonan;
-    case "odoriko": return TRAIN_ICONS.tkOdoriko;
-    case "saphir": return TRAIN_ICONS.tkSaphir;
-    case "kaiso": return isChuo() ? TRAIN_ICONS.rapid : TRAIN_ICONS.tkOrdinary;
-    case "tsukin": case "commuter": return TRAIN_ICONS.tsukin;
-    case "chuo": return TRAIN_ICONS.chuo;
-    case "ome": return TRAIN_ICONS.ome;
-    case "azusa": case "kaiji": return TRAIN_ICONS.e353;
-    default: return TRAIN_ICONS.rapid;
+    case "tokaido": case "yokosuka": return "tkOrdinary";
+    case "shonanRapid": case "yokosukaRapid": return "tkRapid";
+    case "specialRapid": return "tkSpecial";
+    case "urban": case "rabbit": return "tkUrban";
+    case "shonan": return "tkShonan";
+    case "odoriko": return "tkOdoriko";
+    case "saphir": return "tkSaphir";
+    case "kaiso": return isChuo() ? "rapid" : "tkOrdinary";
+    case "tsukin": case "commuter": return "tsukin";
+    case "chuo": return "chuo";
+    case "ome": return "ome";
+    case "azusa": case "kaiji": return "e353";
+    default: return "rapid";
   }
 }
+/* アイコン画像は一度だけ defs に置き、列車描画では <use> で参照する。
+   毎フレーム描画しても data URI を列車ごとに繰り返さないため軽い。 */
+(function initTrainIconDefs() {
+  var defs = document.getElementById("train-icon-defs");
+  if (!defs) return;
+  defs.innerHTML = Object.keys(TRAIN_ICONS).map(function (k) {
+    return '<image id="train-icon-' + k + '" href="' + TRAIN_ICONS[k] +
+      '" width="30" height="34" preserveAspectRatio="xMidYMid meet"/>';
+  }).join("");
+})();
 
 /* ---------- 配線図の描画 ---------- */
 var BOARD_W = 3744, BOARD_H = 460;
@@ -8485,6 +8613,241 @@ function routePoints(sel, route) {
   if (effDir < 0 && route.end === 0) pts.push([80, routeLaneY(sel, 0, effDir)]);
   return pts;
 }
+/* 東海道線の分岐・留置・車庫設備（送付配線図3枚から読み取り）。
+   番線・渡り線の進路鎖錠は STATIONS_TOKAIDO の pf / turnback /
+   siding で連動装置が担い、ここでは旅客列車が通常使わない分岐線・
+   貨物線・留置線・車両基地への出入線を、存在が分かる範囲で描く。
+   貨物駅・車庫内の線数は簡略化している（分岐の存在は落とさない）。
+   TK_FACILITY_POINTS は運用データの出庫・入庫・留置列車が
+   対応設備へ出入りする表示位置。 */
+var TK_FACILITY_POINTS = {
+  tokyo:     { station: 0,  dx: -90,  y: 172 },
+  tamachi:   { station: 2,  dx: -255, y: 135 },
+  kawasaki:  { station: 3,  dx: 290,  y: 135 },
+  yokohama:  { station: 4,  dx: 220,  y: 389 },
+  totsuka:   { station: 5,  dx: -260, y: 129 },
+  kamakura:  { station: 6,  dx: 300,  y: 125 },
+  fujisawa:  { station: 7,  dx: 225,  y: 148 },
+  chigasaki: { station: 9,  dx: -295, y: 389 },
+  hiratsuka: { station: 10, dx: 305,  y: 389 },
+  kozu:      { station: 13, dx: 270,  y: 389 },
+  odawaraUpper: { station: 15, dx: -265, y: 135 },
+  odawaraLower: { station: 15, dx: 235,  y: 389 },
+  hayakawa:  { station: 16, dx: -170, y: 172 },
+  nebukawa:  { station: 17, dx: -285, y: 135 },
+  manazuru:  { station: 18, dx: -170, y: 172 },
+  yugawara:  { station: 19, dx: 170,  y: 172 },
+  kinomiya:  { station: 20, dx: 325,  y: 389 }
+};
+var TK_FACILITY_NAMES = {
+  tokyo: "引上線", tamachi: "田町派出所", kawasaki: "留置線",
+  yokohama: "留置線", totsuka: "引上線", kamakura: "鎌倉車両センター",
+  fujisawa: "引上線", chigasaki: "留置線", hiratsuka: "平塚電留線",
+  kozu: "国府津車両センター", odawaraUpper: "上引上線",
+  odawaraLower: "下引上線", hayakawa: "早川着発線", nebukawa: "留置線",
+  manazuru: "待避線", yugawara: "待避線", kinomiya: "来宮留置線"
+};
+function drawTokaidoFacilities(out, visX) {
+  function SX(i, dx) { return stationX(i) + (dx || 0); }
+  function KX(km) { return xOf(km); }
+  function line(x1, y1, x2, y2, color, width, dash) {
+    if (!visX(x1) && !visX(x2) && !visX((x1 + x2) / 2)) return;
+    out.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+      '" stroke="' + (color || "#6f7d88") + '" stroke-width="' + (width || 2.2) +
+      '" opacity="0.85"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") +
+      ' stroke-linecap="round"/>');
+  }
+  function label(x, y, text, color) {
+    if (!visX(x)) return;
+    var w = text.length * 11.5 + 16;
+    out.push('<rect x="' + (x - w / 2) + '" y="' + (y - 9) + '" width="' + w +
+      '" height="18" fill="rgba(10,14,16,0.88)" stroke="#44525c" stroke-width="1"/>');
+    out.push('<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="' +
+      (color || "#cfe3d8") + '">' + text + '</text>');
+  }
+  function buffer(x, y) {
+    if (!visX(x)) return;
+    out.push('<rect x="' + (x - 3) + '" y="' + (y - 8) + '" width="6" height="16" fill="#3a3a3a" stroke="#9aa3ab"/>');
+  }
+  /* 留置線群（2線に簡略化）。dir は車止めのある向き */
+  function fan(x1, x2, y, dir) {
+    [y, y + 14].forEach(function (yy) {
+      line(x1, yy, x2, yy, "#7d8b96", 2.4);
+      buffer(dir > 0 ? x2 : x1, yy);
+    });
+  }
+  function pullup(x1, x2, y, dir) {
+    line(x1, y, x2, y, "#7d8b96", 2.4);
+    buffer(dir > 0 ? x2 : x1, y);
+  }
+  /* 上下本線間の渡り線（単線運転用ではなく折返し・入換用） */
+  function crossover(cx) {
+    line(cx - 42, Y_DOWN, cx + 42, Y_UP, "#5d6a74", 2);
+    line(cx - 42, Y_UP, cx + 42, Y_DOWN, "#5d6a74", 2);
+  }
+
+  /* 並走線: 東京〜横浜は横須賀線／京浜東北線・貨物線、大船〜国府津は貨物線 */
+  line(0, 148, SX(4, 104), 148, "#54626d", 2);
+  line(0, 366, SX(4, 104), 366, "#54626d", 2);
+  line(SX(6, 104), 172, SX(13, -104), 172, "#54626d", 2);
+  line(SX(6, 104), 342, SX(13, -104), 342, "#54626d", 2);
+  line(SX(13, 104), 172, SX(15, -104), 172, "#54626d", 2);
+  line(SX(13, 104), 342, SX(15, -104), 342, "#54626d", 2);
+  label((SX(0) + SX(2)) / 2, 136, "横須賀線・総武快速線並走", "#aebbc4");
+  label((SX(2) + SX(3)) / 2, 136, "京浜東北線・貨物線並走", "#aebbc4");
+  label(SX(8), 160, "貨物線", "#aebbc4");
+  label(SX(8), 356, "貨物線", "#aebbc4");
+
+  /* 東京: 東北本線・総武本線方への分岐 */
+  line(SX(0, -104), Y_DOWN, 0, 148, "#7d8b96", 2.4);
+  line(SX(0, -104), Y_UP, 0, 366, "#7d8b96", 2.4);
+  label(96, 136, "総武本線・横須賀線方へ", "#9fd8ae");
+  label(116, 384, "東北本線（上野東京ライン）方へ", "#9fd8ae");
+  label(SX(0, 170), 136, "折返し渡り線", "#cfe3d8");
+
+  /* 新橋〜品川: 浜松町・田町の渡り線 */
+  crossover(SX(1, 210));
+  label(SX(1, 210), 136, "浜松町・田町 渡り線", "#cfe3d8");
+
+  /* 品川: 田町派出所への出入線・留置線群と横須賀線分岐 */
+  fan(SX(2, -360), SX(2, -150), 128, -1);
+  line(SX(2, -150), 142, SX(2, -104), 172, "#7d8b96", 2.4);
+  line(SX(2, -150), 128, SX(2, -104), 206, "#7d8b96", 2.4);
+  label(SX(2, -255), 114, "東京総合車両センター田町派出所", "#cfe3d8");
+  line(SX(2, 104), 342, SX(2, 330), 404, "#7d8b96", 2.4);
+  line(SX(2, 104), 308, SX(2, 330), 382, "#7d8b96", 2.4);
+  label(SX(2, 300), 424, "横須賀線（大船方面）分岐", "#9fd8ae");
+  /* 東京貨物ターミナル・大井機関区、蒲田の留置線（分岐の存在のみ） */
+  line(KX(11.0), 366, KX(11.0) + 180, 420, "#54626d", 2);
+  label(KX(11.0) + 90, 438, "東京貨物ターミナル・大井機関区方面", "#aebbc4");
+  fan(KX(13.2), KX(14.2), 382, 1);
+  line(KX(13.2), 382, KX(12.9), 366, "#54626d", 2);
+  label((KX(13.2) + KX(14.2)) / 2, 424, "蒲田・留置線", "#aebbc4");
+
+  /* 川崎: 南武線分岐、川崎貨物・塩浜／浮島・千鳥方面、渡り線 */
+  crossover(SX(3, -200));
+  label(SX(3, -200), 136, "渡り線", "#cfe3d8");
+  line(SX(3, 30), 342, SX(3, 240), 420, "#7d8b96", 2.4);
+  label(SX(3, 170), 438, "南武線（尻手方面）分岐", "#9fd8ae");
+  fan(SX(3, 170), SX(3, 430), 128, 1);
+  line(SX(3, 170), 142, SX(3, 104), 206, "#54626d", 2);
+  label(SX(3, 300), 114, "川崎貨物・塩浜／浮島・千鳥方面", "#aebbc4");
+
+  /* 鶴見: 貨物線分岐（駅自体はゲーム外。分岐の存在を表示） */
+  line(KX(22.6), 148, KX(23.6), Y_DOWN, "#54626d", 2);
+  line(KX(22.6), 366, KX(23.6), Y_UP, "#54626d", 2);
+  crossover(KX(23.3));
+  fan(KX(23.9), KX(24.9), 118, 1);
+  label(KX(23.3), 104, "鶴見・貨物線分岐（浜川崎方面）", "#aebbc4");
+  /* 横浜線分岐と東神奈川派出所の留置線群 */
+  line(KX(26.8), 148, KX(26.2), 96, "#7d8b96", 2.4);
+  label(KX(26.5), 82, "横浜線（大口方面）分岐", "#9fd8ae");
+  fan(SX(4, -430), SX(4, -180), 128, -1);
+  line(SX(4, -180), 142, SX(4, -104), 172, "#7d8b96", 2.4);
+  label(SX(4, -305), 114, "鎌倉車両センター東神奈川派出所", "#cfe3d8");
+
+  /* 横浜: 根岸線分岐。横浜〜大船は横須賀線が並走 */
+  line(SX(4, 104), 342, SX(4, 340), 404, "#7d8b96", 2.4);
+  label(SX(4, 300), 424, "根岸線（桜木町方面）分岐", "#9fd8ae");
+  line(SX(4, 104), 366, SX(6, -104), 366, "#54626d", 2);
+  label((SX(4) + SX(5)) / 2, 384, "横須賀線並走", "#aebbc4");
+  pullup(KX(33.6), KX(34.4), 148, 1);
+  label(KX(34.0), 136, "保土ヶ谷・引上線", "#aebbc4");
+
+  /* 戸塚: 湘南新宿ライン合流・分岐 */
+  line(SX(5, -104), 172, SX(5, -340), 118, "#7d8b96", 2.4);
+  line(SX(5, -104), Y_DOWN, SX(5, -340), 140, "#7d8b96", 2.4);
+  label(SX(5, -300), 104, "湘南新宿ライン（新宿・高崎方面）合流・分岐", "#9fd8ae");
+
+  /* 大船: 根岸線・横須賀線分岐と鎌倉車両センター出入線 */
+  line(SX(6, -104), 172, SX(6, -330), 118, "#7d8b96", 2.4);
+  label(SX(6, -290), 104, "根岸線（本郷台方面）分岐", "#9fd8ae");
+  fan(SX(6, 170), SX(6, 430), 118, 1);
+  line(SX(6, 170), 132, SX(6, 104), 172, "#7d8b96", 2.4);
+  label(SX(6, 300), 104, "鎌倉車両センター", "#cfe3d8");
+  line(SX(6, 104), Y_UP, SX(6, 340), 382, "#7d8b96", 2.4);
+  line(SX(6, 104), 342, SX(6, 340), 404, "#7d8b96", 2.4);
+  label(SX(6, 300), 424, "横須賀線（北鎌倉・逗子方面）分岐", "#9fd8ae");
+
+  /* 藤沢: 引上線 */
+  pullup(SX(7, 150), SX(7, 300), 148, 1);
+  line(SX(7, 150), 148, SX(7, 104), 172, "#7d8b96", 2.4);
+  label(SX(7, 225), 136, "引上線", "#cfe3d8");
+  label(SX(7), 424, "小田急線・江ノ電（別ホーム）", "#aebbc4");
+
+  /* 辻堂: 両端の渡り線 */
+  crossover(SX(8, -180));
+  crossover(SX(8, 180));
+
+  /* 茅ヶ崎: 相模線分岐と留置線群 */
+  fan(SX(9, -420), SX(9, -170), 382, -1);
+  line(SX(9, -170), 382, SX(9, -104), 342, "#7d8b96", 2.4);
+  label(SX(9, -295), 424, "留置線", "#cfe3d8");
+  line(SX(9, 104), 342, SX(9, 320), 404, "#7d8b96", 2.4);
+  label(SX(9, 280), 424, "相模線（北茅ヶ崎方面）分岐", "#9fd8ae");
+
+  /* 平塚: 電留線（上下両側）と相模貨物分岐 */
+  fan(SX(10, -430), SX(10, -180), 128, -1);
+  line(SX(10, -180), 142, SX(10, -104), 172, "#7d8b96", 2.4);
+  label(SX(10, -305), 114, "電留線", "#cfe3d8");
+  fan(SX(10, 180), SX(10, 430), 382, 1);
+  line(SX(10, 180), 382, SX(10, 104), 342, "#7d8b96", 2.4);
+  label(SX(10, 305), 424, "電留線", "#cfe3d8");
+  fan(KX(65.0), KX(66.0), 128, 1);
+  line(KX(65.0), 142, KX(64.7), 172, "#54626d", 2);
+  label(KX(65.5), 114, "相模貨物・貨物線分岐", "#aebbc4");
+
+  /* 大磯・二宮: 渡り線 */
+  crossover(SX(11, -180));
+  crossover(SX(11, 180));
+  crossover(SX(12, 220));
+  label(SX(12, 220), 136, "渡り線", "#cfe3d8");
+
+  /* 国府津: 御殿場線3番線、国府津車両センター出入線、西湘貨物分岐 */
+  fan(KX(74.8), KX(75.8), 128, 1);
+  line(KX(75.8), 142, KX(76.1), 172, "#54626d", 2);
+  label(KX(75.3), 114, "西湘貨物・貨物線分岐", "#aebbc4");
+  line(SX(13, -72), 257, SX(13, 190), 257, "#8a97a3", 3);
+  line(SX(13, 190), 257, SX(13, 360), 214, "#7d8b96", 2.4);
+  if (visX(SX(13, -100))) {
+    out.push('<rect x="' + SX(13, -112) + '" y="247" width="24" height="20" fill="#111" stroke="#555"/>');
+    out.push('<text x="' + SX(13, -100) + '" y="262" text-anchor="middle" font-size="13" font-weight="800" fill="#eee">3</text>');
+  }
+  label(SX(13, 300), 196, "御殿場線（松田方面）分岐", "#9fd8ae");
+  fan(SX(13, 160), SX(13, 380), 382, 1);
+  line(SX(13, 160), 382, SX(13, 104), 342, "#7d8b96", 2.4);
+  label(SX(13, 270), 424, "国府津車両センター・留置線（8番線等）", "#cfe3d8");
+
+  /* 鴨宮: 渡り線 */
+  crossover(SX(14, -180));
+
+  /* 小田原: 上下の引上線・留置線 */
+  fan(SX(15, -360), SX(15, -170), 128, -1);
+  line(SX(15, -170), 142, SX(15, -104), 172, "#7d8b96", 2.4);
+  label(SX(15, -265), 114, "上引上線・留置線", "#cfe3d8");
+  fan(SX(15, 170), SX(15, 300), 382, 1);
+  line(SX(15, 170), 382, SX(15, 104), 342, "#7d8b96", 2.4);
+  label(SX(15, 235), 424, "下引上線・留置線", "#cfe3d8");
+  label(SX(15, 260), 132, "大雄山線・小田急線（別ホーム）", "#aebbc4");
+
+  /* 早川・根府川・真鶴・湯河原: 着発線／留置線／待避線 */
+  label(SX(16, -170), 154, "着発線", "#cfe3d8");
+  label(SX(16, 170), 360, "着発線", "#cfe3d8");
+  fan(SX(17, -400), SX(17, -170), 128, -1);
+  line(SX(17, -170), 142, SX(17, -104), Y_DOWN, "#7d8b96", 2.4);
+  label(SX(17, -285), 114, "留置線", "#cfe3d8");
+  label(SX(18, -170), 154, "待避線", "#cfe3d8");
+  crossover(SX(19, 220));
+  label(SX(19, 220), 154, "待避線・渡り線", "#cfe3d8");
+
+  /* 熱海: 伊東線分岐と来宮留置線・函南方面 */
+  line(SX(20, 104), 172, SX(20, 360), 118, "#7d8b96", 2.4);
+  label(SX(20, 320), 104, "伊東線（伊豆多賀方面）分岐", "#9fd8ae");
+  fan(SX(20, 180), SX(20, 470), 382, 1);
+  line(SX(20, 180), 382, SX(20, 104), 342, "#7d8b96", 2.4);
+  label(SX(20, 325), 424, "来宮留置線（上1・下1番）・函南方面", "#cfe3d8");
+}
+
 function renderBoard() {
   var out = [];
   // 画面外の駅・列車は描かない（24駅・最大50本超でも軽くする）
@@ -8526,23 +8889,33 @@ function renderBoard() {
     out.push('<text x="' + x + '" y="39" text-anchor="middle" font-size="' +
       (st.name.length >= 5 ? 28 : 33) + '" font-weight="800" fill="#f0f0f0">' + st.name + '</text>');
     var chipTypes = diaTypeOrder();
-    var chipW = Math.floor((164 - (chipTypes.length - 1) * 5) / chipTypes.length);
+    // 東海道線は種別が多いため2段に分けて、文字が重ならない幅を確保する
+    var chipRows = chipTypes.length > 6 ? 2 : 1;
+    var chipPerRow = Math.ceil(chipTypes.length / chipRows);
+    var chipW = Math.floor((164 - (chipPerRow - 1) * 5) / chipPerRow);
     var chipFont = chipTypes.length >= 6 ? 11.5 : 13;
     chipTypes.forEach(function (k, ti) {
       var type = TYPES[k], stops = type.stops[i];
-      var cx = x - 82 + ti * (chipW + 5);
-      out.push('<rect x="' + cx + '" y="56" width="' + chipW + '" height="22" fill="' +
+      var row = Math.floor(ti / chipPerRow), col = ti % chipPerRow;
+      var rowCount = Math.min(chipPerRow, chipTypes.length - row * chipPerRow);
+      var rowW = rowCount * chipW + (rowCount - 1) * 5;
+      var cx = x - rowW / 2 + col * (chipW + 5);
+      var cy = chipRows > 1 ? 54 + row * 20 : 56;
+      out.push('<rect x="' + cx + '" y="' + cy + '" width="' + chipW + '" height="' +
+        (chipRows > 1 ? 18 : 22) + '" fill="' +
         (stops ? "#111" : "transparent") + '" stroke="' +
         (stops ? type.color : "#333") + '" stroke-width="1.6" opacity="' + (stops ? 1 : 0.45) + '"/>');
-      out.push('<text x="' + (cx + chipW / 2) + '" y="72" text-anchor="middle" font-size="' + chipFont + '" font-weight="800" fill="' +
+      out.push('<text x="' + (cx + chipW / 2) + '" y="' + (cy + (chipRows > 1 ? 13.5 : 16)) +
+        '" text-anchor="middle" font-size="' + chipFont + '" font-weight="800" fill="' +
         (stops ? type.color : "#666") + '">' + (type.chip || type.short) + '</text>');
     });
     var headLines = st.pf && st.pf.head ? st.pf.head.slice()
       : st.simplePf ? ["下り" + st.simplePf.down + "番線・上り" + st.simplePf.up + "番線"]
       : st.turnback ? ["折返し・待避可"] : [];
-    if (i === LAST && !LINE_LONG) headLines.push("三鷹以西へ続く・折返し可");
+    if (isChuo() && i === LAST && !LINE_LONG) headLines.push("三鷹以西へ続く・折返し可");
     headLines.forEach(function (line, li) {
-      var hy = headLines.length > 1 ? 94 + li * 18 : 98;
+      var hy = (headLines.length > 1 ? 94 + li * 18 : 98) +
+        (chipRows > 1 ? 8 : 0);
       out.push('<text x="' + x + '" y="' + hy + '" text-anchor="middle" font-size="' +
         (li === 0 ? 13 : 12.5) + '" font-weight="800" fill="' +
         (li === 0 ? "#ddd" : "#9fd8ae") + '">' + line + '</text>');
@@ -8613,8 +8986,10 @@ function renderBoard() {
   var mainX1 = isChuo() ? 335 : 0;
   out.push('<line x1="' + mainX1 + '" y1="' + Y_UP + '" x2="' + BOARD_W + '" y2="' + Y_UP + '" stroke="#d8d8d8" stroke-width="2.4"/>');
   out.push('<line x1="' + mainX1 + '" y1="' + Y_DOWN + '" x2="' + BOARD_W + '" y2="' + Y_DOWN + '" stroke="#d8d8d8" stroke-width="2.4"/>');
-  if (!isChuo())
+  if (!isChuo()) {
     out.push('<text x="10" y="448" font-size="12.5" fill="#9fd8ae">← 上野・宇都宮線・高崎線方面（画面外）</text>');
+    drawTokaidoFacilities(out, visX);
+  }
 
   /* 分岐器の開通方向を色で表示する:
      緑=開通している進路（太い緑は列車の進路として鎖錠中）、
@@ -8735,9 +9110,6 @@ function renderBoard() {
       });
     if (isChuo() && idx === 18 && LINE_LONG) {
       out.push('<text x="' + px2 + '" y="448" text-anchor="middle" font-size="12.5" fill="#9fd8ae">青梅線・五日市線方面へ分岐（画面外）</text>');
-    }
-    if (!isChuo() && idx === 5) {
-      out.push('<text x="' + px2 + '" y="448" text-anchor="middle" font-size="12.5" fill="#9fd8ae">湘南新宿ライン方面へ分岐（画面外）</text>');
     }
   });
 
@@ -8955,14 +9327,31 @@ function renderBoard() {
     var type = typeOf(tr);
     var cx = trainDisplayX(tr), cy = trainDisplayY(tr);
     if (!visX(cx)) return;
-    // 青梅線・五日市線方面への分岐出場／分岐から入線（立川）
+    // 分岐線への出場／分岐線からの入線。方向は分岐駅ごとに合わせる
+    // （戸塚=湘南新宿ラインは北西、大船=横須賀線は南東、立川=青梅線は北東）
     if (tr.branchExitAt !== null) {
       var bp = Math.max(0, Math.min(1, 1 - (tr.branchExitAt - S.t) / 0.7));
-      cy -= bp * 48; cx += bp * 26;
+      var bOff = !isChuo() && tr.stationIdx === 5 ? [-34, -52]
+        : !isChuo() && tr.stationIdx === 6 ? [34, 52] : [26, -48];
+      cx += bp * bOff[0]; cy += bp * bOff[1];
     } else if (tr.branchEnterAt !== null) {
       var bp2 = Math.max(0, Math.min(1, (S.t - tr.branchEnterAt) / 1.2));
-      cy -= (1 - bp2) * 48; cx -= (1 - bp2) * 26;
+      var bIdx3 = tr.branchIdx !== null && tr.branchIdx !== undefined
+        ? tr.branchIdx : tr.stationIdx;
+      var bOff2 = !isChuo() && bIdx3 === 5 ? [-34, -52]
+        : !isChuo() && bIdx3 === 6 ? [34, 52] : [-26, -48];
+      cx += (1 - bp2) * bOff2[0]; cy += (1 - bp2) * bOff2[1];
       if (bp2 >= 1) tr.branchEnterAt = null;
+    }
+    // 出庫・入庫・留置: 対応設備と番線の間を移動して見せる
+    if (tr.facilityAnim && TK_FACILITY_POINTS[tr.facilityAnim.key]) {
+      var fPt = TK_FACILITY_POINTS[tr.facilityAnim.key];
+      var fProg = Math.max(0, Math.min(1,
+        (S.t - tr.facilityAnim.start) / tr.facilityAnim.dur));
+      var fK = tr.facilityAnim.kind === "out" ? 1 - fProg : fProg;
+      fK = fK * fK * (3 - 2 * fK);
+      cx += (stationX(fPt.station) + fPt.dx - cx) * fK;
+      cy += (fPt.y - cy) * fK;
     }
     var isSel = tr.id === S.selectedId;
     var labelAbove = cy < (Y_UP + Y_DOWN) / 2 ||
@@ -8972,11 +9361,44 @@ function renderBoard() {
     ly = Math.max(4, Math.min(BOARD_H - 36, ly));
     out.push('<g data-train="' + tr.id + '" role="button" tabindex="0" aria-label="' + trainFull(tr) + 'を選択">');
     out.push('<rect x="' + (cx - 66) + '" y="' + (Math.min(cy, ly) - 12) + '" width="132" height="100" fill="transparent"/>');
-    out.push('<rect x="' + (cx - 36) + '" y="' + (cy - 9) + '" width="72" height="18" fill="#e6e6e6" stroke="#111" stroke-width="1"/>');
-    out.push('<rect x="' + (cx - 36) + '" y="' + (cy + 2) + '" width="72" height="5" fill="' + type.color + '"/>');
-    for (var wi = 0; wi < 4; wi++)
-      out.push('<rect x="' + (cx - 30 + wi * 17) + '" y="' + (cy - 6) + '" width="11" height="6" fill="#333"/>');
     var noseDir = tr.shunt ? shuntPathPoint(tr).dir : trainEffDir(tr);
+    // 車体色は路線・種別のイメージカラー（湘南色=橙+緑帯、E257系=青、
+    // E261系=濃紺、中央線=橙帯、特急E353系=紺、回送=灰色）。
+    // 15両（10両+5両）は編成ごとに区切り、連結部に継ぎ目と連結器を
+    // 出す（5両編成は東京側。長さ比は両数どおり5:10）。
+    var bodySegs = tr.cars === 15 ? [5, 10] : [tr.cars || 10];
+    var segTotal = bodySegs.reduce(function (a, b) { return a + b; }, 0);
+    // 併結時は車体を後方へずらし、先頭アイコンに隠れず継ぎ目が見えるようにする
+    var bodyX0 = cx - 36 - (bodySegs.length > 1 ? noseDir * 12 : 0);
+    var segX = bodyX0;
+    bodySegs.forEach(function (segCars, si) {
+      var segW = 72 * segCars / segTotal;
+      var drawX = segX + (si > 0 ? 2 : 0);
+      var drawW = segW - (bodySegs.length > 1 ? 2 : 0);
+      out.push('<rect x="' + drawX + '" y="' + (cy - 9) + '" width="' + drawW +
+        '" height="18" fill="' + (type.body || "#e6e6e6") + '" stroke="#111" stroke-width="1"/>');
+      out.push('<rect x="' + drawX + '" y="' + (cy + 2) + '" width="' + drawW +
+        '" height="5" fill="' + (type.stripe || type.color) + '"/>');
+      out.push('<rect x="' + drawX + '" y="' + (cy + 7) + '" width="' + drawW +
+        '" height="2.5" fill="' + (type.stripe2 || type.stripe || type.color) + '"/>');
+      var winCount = bodySegs.length > 1 ? (segCars >= 10 ? 3 : 2) : 4;
+      var winFill = tr.type === "saphir" ? "#cfe8ff" : "#333";
+      for (var wi = 0; wi < winCount; wi++) {
+        var winW = bodySegs.length > 1 ? 8 : 11;
+        var winX = winCount === 1 ? drawX + 6
+          : drawX + 5 + wi * Math.max(10, (drawW - winW - 10) / (winCount - 1));
+        out.push('<rect x="' + winX + '" y="' + (cy - 6) + '" width="' + winW +
+          '" height="6" fill="' + winFill + '"/>');
+      }
+      segX += segW;
+    });
+    if (bodySegs.length > 1) {
+      var seamX = bodyX0 + 72 * bodySegs[0] / segTotal;
+      out.push('<line x1="' + seamX + '" y1="' + (cy - 9) + '" x2="' + seamX +
+        '" y2="' + (cy + 9) + '" stroke="#111" stroke-width="2.4"/>');
+      out.push('<rect x="' + (seamX - 3) + '" y="' + (cy - 2) +
+        '" width="6" height="4" fill="#222" stroke="#9aa3ab" stroke-width="1"/>');
+    }
     // 正面アイコンは編成の先頭側に置く（先頭位置は従来の鼻先=中心+47pxに合わせる）。
     // 番線タグより後に描いて、アイコンが隠れないようにする
     var iconCx = cx + noseDir * 32, iconW = 30, iconH = 34;
@@ -9005,7 +9427,9 @@ function renderBoard() {
     if (pfIdx !== null) {
       var pfTxt = STATIONS[pfIdx].name + " " + plannedPlatform(tr, pfIdx, tr.dir) + "番線";
       var pfW = pfTxt.length * 12 + 18;
-      var pfY = Math.min(BOARD_H - 24, ly + 33);
+      // ラベルが上側の列車は、番線タグを車体の下に出して
+      // 車体色と連結部の継ぎ目を隠さない
+      var pfY = labelAbove ? cy + 14 : Math.min(BOARD_H - 24, ly + 33);
       var pfCx = labelAbove ? cx - noseDir * 26 : cx;
       out.push('<rect x="' + (pfCx - pfW / 2) + '" y="' + pfY + '" width="' + pfW + '" height="21" fill="#111" stroke="#6b87a8" stroke-width="1.4"/>');
       out.push('<text x="' + pfCx + '" y="' + (pfY + 15) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#cfe3ff">' + pfTxt + '</text>');
@@ -9015,9 +9439,9 @@ function renderBoard() {
         '" width="' + (iconW + 6) + '" height="' + (iconH + 6) + '" fill="none" stroke="' +
         (tr.emergency ? "#ff4040" : "#d8a400") + '" stroke-width="3"/>');
     }
-    out.push('<image href="' + trainIconSrc(tr) + '" x="' + (iconCx - iconW / 2) +
-      '" y="' + (cy - iconH / 2) + '" width="' + iconW + '" height="' + iconH +
-      '" preserveAspectRatio="xMidYMid meet"' +
+    out.push('<use href="#train-icon-' + trainIconKey(tr) + '" x="' +
+      (iconCx - iconW / 2) + '" y="' + (cy - iconH / 2) +
+      '" width="' + iconW + '" height="' + iconH + '"' +
       (tr.type === "kaiso" ? ' opacity="0.78"' : '') + '/>');
     var isUmbrellaTrain = S.incidents.some(function (o) {
       return o.type === "umbrella" && o.trainId === tr.id;
@@ -9158,8 +9582,19 @@ function renderSelInfo() {
     '<span class="hint hide-sm">駅タップで指示／再タップで解除</span>';
 }
 
-function renderAll(force) {
+function renderAll(force, light) {
   document.getElementById("clock").textContent = fmtClock(S.t);
+  if (light) {
+    // 毎フレーム描画用: 配線図と時計だけ更新し、バナー・列車情報・
+    // 指令記録などのDOM更新は通常描画（約10fps）に任せる
+    renderBoard();
+    var menuDelayLight = document.getElementById("menu-delay");
+    if (menuDelayLight) {
+      var selLight = selectedTrain();
+      if (selLight) menuDelayLight.textContent = fmtDelay(selLight);
+    }
+    return;
+  }
   var btnAuto = document.getElementById("btn-auto");
   if (btnAuto) {
     // オートはフリーモードのみ。シナリオ・チュートリアルでは出さない
@@ -9263,7 +9698,7 @@ function renderMenu() {
       .map(function (k) { return TYPES[k].name; }).join("・");
     var pfInfo = st.pf && st.pf.info ? '<br>' + st.pf.info
       : st.info ? '<br>' + st.info : '';
-    if (idx === LAST && !LINE_LONG)
+    if (isChuo() && idx === LAST && !LINE_LONG)
       pfInfo += '線路は三鷹以西へ続いており、下り列車はそのまま進み、上り列車は三鷹以西から入ってきます。';
     var turnNames = TURNBACK_STATIONS.map(function (i) { return STATIONS[i].name; }).join("・");
     var sidingNames = SIDING_STATIONS.map(function (i) { return STATIONS[i].name; }).join("・");
@@ -9425,7 +9860,7 @@ function renderMenu() {
         : tr.failed ? "車両故障中は折返しできません"
         : tr.sickHold ? "急病人対応中は折返しできません"
         : tr.noiseHold ? "異音確認中は折返しできません"
-        : st.turnback && idx !== 0
+        : st.turnback && !(isChuo() && idx === 0)
           ? (isChuo() && idx === 5 ? "7番線で" : "同じ番線で") +
             dirName(-tr.dir) + "（" + flipDest(tr) + "行き）に変更。乗客は降車"
           : isChuo() && idx === 0 ? "終着駅のため折返しなし"
@@ -9954,7 +10389,8 @@ document.getElementById("btn-pause").addEventListener("click", function () {
 });
 document.getElementById("btn-step").addEventListener("click", function () {
   if (!S.started || S.dayFinished) return;
-  for (var i = 0; i < 200; i++) step(0.05);
+  for (var i = 0; i < Math.round(10 / SIM_DT); i++) step(SIM_DT);
+  simAcc = 0; prevTrainPos = null; prevSimT = null;
   renderAll(true);
 });
 Array.prototype.forEach.call(document.querySelectorAll("[data-speed]"), function (b) {
@@ -9995,7 +10431,7 @@ var HOME_TOKAIDO_FREE_DETAIL =
   '時間帯の選択はありません。平日ダイヤの運用（小山・国府津車両センターの全223運用）どおりに、始発前の出庫・回送から終電後の入庫まで一日を通して運転します。同じ編成は同じ番線で次の列車に充当され、列車情報に運用番号と編成両数（10両・5両・15両）が出ます。10両+5両の分割・併合も運用どおりに再現します。回送列車も灰色で表示され、指令の対象になります。<br>' +
   '東京以北（上野・宇都宮線・高崎線方面）、戸塚以北の湘南新宿ライン（新宿・高崎方面）、大船から分岐する横須賀線（逗子方面）、熱海以西（沼津方面）・伊東線方面は画面外で、列車が入出場します。特急「湘南」「踊り子」「サフィール踊り子」は運用データに含まれていないため推定ダイヤです。倍速は60×まであります。';
 var HOME_TOKAIDO_NOTE =
-  '配線指令室は、路線ごとに編を増やしていくシリーズです。東海道線フリーモードは平日ダイヤの運用データに基づきます。運用・始発終着時刻・分割併合・出庫入庫・回送はデータどおりで、途中駅時刻は実距離と停車駅から補間しています。番線と特急「湘南」「踊り子」「サフィール踊り子」の時刻は推定です。普通は上野東京ライン直通で東京以北へ、湘南新宿ライン快速・特別快速は戸塚で合流・分岐し、横須賀線直通は大船で分岐・合流します（特別快速は辻堂・大磯・二宮・鴨宮を通過）。快速アクティー・通勤快速は廃止済みのため入れていません。駅間隔は実際の営業キロに比例させ、駅間所要は実距離と最高速度（普通・快速系110km/h、特急120km/h目安）・加減速度から計算しています。信号機は全駅・全番線の出発信号機と、駅間に約600m間隔の閉塞信号機を置き、現示に連動して列車が減速・停止します（正確な位置は推定）。トラブル時も単線運転はしません。平塚・国府津・小田原・熱海など主要駅は実駅に近い番線構成で、待避・折返しができます。ダイヤ改正で時刻は変わります。チュートリアルは中央線 東京〜三鷹編のままです。スマホは横向きがおすすめです。';
+  '配線指令室は、路線ごとに編を増やしていくシリーズです。東海道線フリーモードは平日ダイヤの運用データに基づきます。運用・始発終着時刻・分割併合・出庫入庫・回送はデータどおりで、途中駅時刻は実距離と停車駅から補間しています。番線と特急「湘南」「踊り子」「サフィール踊り子」の時刻は推定です。普通は上野東京ライン直通で東京以北へ、湘南新宿ライン快速・特別快速は戸塚で合流・分岐し、横須賀線直通は大船で分岐・合流します（特別快速は辻堂・大磯・二宮・鴨宮を通過）。快速アクティー・通勤快速は廃止済みのため入れていません。駅間隔は実際の営業キロに比例させ、駅間所要は実距離と最高速度（普通・快速系110km/h、特急120km/h目安）・加減速度から計算しています。信号機は全駅・全番線の出発信号機と、駅間に約600m間隔の閉塞信号機を置き、現示に連動して列車が減速・停止します（正確な位置は推定）。トラブル時も単線運転はしません。配線は送付された配線図（東京〜横浜／横浜〜国府津／国府津〜熱海）を読み取り、折返し設備・分岐設備・引上線・留置線・車両基地への出入線を反映しました（田町派出所、鎌倉・国府津車両センター、平塚電留線、茅ヶ崎留置線、早川着発線、根府川留置線、来宮留置線など）。貨物駅・貨物線（鶴見・川崎貨物・相模貨物・西湘貨物など）と車庫内の線数は、分岐の存在が分かる範囲で簡略表示しています。配線図画像に番線番号の記載はないため番線番号は推定のままで、早川・真鶴・湯河原の着発線／待避線はゲーム上3・4番線として扱います。ダイヤ改正で時刻は変わります。チュートリアルは中央線 東京〜三鷹編のままです。スマホは横向きがおすすめです。';
 var homeScenarioId = 1;
 /* シナリオモードは一時ロック中。実装は残すが、ホームでは
    鍵アイコン＋「準備中」で選択不可にし、開始もできない。
@@ -10021,6 +10457,8 @@ function buildScenarioCards() {
   });
 }
 function syncHome() {
+  document.getElementById("home-version").textContent =
+    "Ver." + APP_VERSION + " / " + APP_UPDATED + " 更新";
   if (SCENARIO_LOCKED && homeMode === "scenario") homeMode = "free";
   buildScenarioCards();
   Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-mode]"), function (b) {
@@ -10239,21 +10677,63 @@ document.addEventListener("keydown", function (e) {
   if (e.code === "Escape") { deselectTrain(); }
 });
 
-/* ---------- メインループ ---------- */
-var lastTs = null, renderAcc = 0;
+/* ---------- メインループ ----------
+   シミュレーションは固定ステップ（SIM_DT分）で進め、描画は
+   requestAnimationFrame の毎フレーム行う。描画位置は直前ステップと
+   現在ステップの間を補間するので、倍速でも列車がカクカクしない。
+   シミュレーション結果は描画フレームレートに依存しない。 */
+var SIM_DT = 0.05; // シミュレーション固定ステップ（ゲーム内分。従来の検証刻みと同じ）
+var lastTs = null, simAcc = 0, uiAcc = 0;
+var prevTrainPos = null, prevSimT = null;
+function snapshotPrevTrains() {
+  prevTrainPos = {};
+  S.trains.forEach(function (tr) { prevTrainPos[tr.id] = tr.pos; });
+  prevSimT = S.t;
+}
+function renderInterpolated(light) {
+  if (prevTrainPos && S.started && !S.paused) {
+    var alpha = Math.max(0, Math.min(1, simAcc / SIM_DT));
+    if (alpha < 1) {
+      var savedT = S.t, saved = [];
+      S.trains.forEach(function (tr) {
+        if (prevTrainPos[tr.id] !== undefined) {
+          saved.push([tr, tr.pos]);
+          tr.pos = prevTrainPos[tr.id] +
+            (tr.pos - prevTrainPos[tr.id]) * alpha;
+        }
+      });
+      S.t = prevSimT + (savedT - prevSimT) * alpha;
+      renderAll(false, light);
+      S.t = savedT;
+      saved.forEach(function (pair) { pair[0].pos = pair[1]; });
+      return;
+    }
+  }
+  renderAll(false, light);
+}
 function loop(ts) {
   requestAnimationFrame(loop);
   if (lastTs === null) { lastTs = ts; return; }
   var dtReal = Math.min(0.1, (ts - lastTs) / 1000);
   lastTs = ts;
   if (!S.paused && S.started) {
-    var dtGame = dtReal * S.speed / 60;
-    var steps = Math.max(1, Math.ceil(dtGame / 0.02));
-    for (var i = 0; i < steps; i++) step(dtGame / steps);
+    simAcc += dtReal * S.speed / 60;
+    var steps = 0;
+    while (simAcc >= SIM_DT && steps < 16) {
+      snapshotPrevTrains();
+      step(SIM_DT);
+      simAcc -= SIM_DT;
+      steps++;
+    }
+    if (simAcc >= SIM_DT) simAcc = 0; // 大きな遅れは切り捨てて追いつく
   }
-  renderAcc += dtReal;
+  if (homeEl.classList.contains("open")) return;
+  uiAcc += dtReal;
   var animating = S.trains.some(function (tr) { return !!tr.laneAnim; });
-  if (renderAcc > 0.12 && (!S.paused || animating)) { renderAcc = 0; renderAll(false); }
+  if (!S.paused || animating) {
+    if (uiAcc >= 0.1) { uiAcc = 0; renderInterpolated(false); }
+    else renderInterpolated(true);
+  }
 }
 
 reset("day", false);
