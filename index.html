@@ -1,3 +1,4 @@
+<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8" />
@@ -464,6 +465,13 @@ svg.board [data-train], svg.board [data-station] { cursor: pointer; }
 .scenario-card .sc-trouble { display:block; font-size:13px; color:#d7dee5; font-weight:600; }
 .scenario-card .sc-goal { display:block; font-size:12.5px; color:#9fd8ae; font-weight:800; margin-top:3px; }
 .scenario-card.sel { background:#241408; border-color:#d35400; box-shadow:inset 0 0 0 1px #d35400; }
+.scenario-card .sc-best { display:block; font-size:12.5px; color:#9fd8ae; font-weight:800; margin-top:3px; }
+.scenario-card .sc-best.unplayed { color:#8d99a4; }
+.scenario-card.locked { opacity:.55; cursor:not-allowed; }
+.scenario-card.locked .sc-star { color:#8d99a4; border-color:#39424b; background:#101317; }
+.scenario-card .sc-lock { display:inline-flex; align-items:center; gap:5px; font-size:12.5px;
+  color:#a7b2bc; font-weight:800; margin-top:3px; }
+.scenario-card .sc-lock svg { width:13px; height:13px; flex:0 0 auto; }
 .scenario-detail { background:#12161a; border:1px solid #2c353d; border-radius:3px; padding:11px 13px;
   font-size:13.5px; line-height:1.65; color:#d7dee5; }
 .scenario-detail b { color:#fff; }
@@ -660,7 +668,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
       </div>
     </div>
     <div id="scenario-section" style="display:none;margin-top:16px">
-      <p class="home-sec-title">シナリオを選ぶ（★が増えるほど難しくなります）</p>
+      <p class="home-sec-title">シナリオを選ぶ（★が増えるほど難しくなります。C評価以上でクリアすると次の★が解放されます）</p>
       <div class="scenario-grid" id="scenario-grid"></div>
     </div>
     <button class="home-start" id="home-start" type="button">指令を開始する</button>
@@ -759,7 +767,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
 <script>
 "use strict";
 /* バージョン表示。更新のたびにこの2つを上げる。 */
-var APP_VERSION = "2.1";
+var APP_VERSION = "2.2";
 var APP_UPDATED = "2026-12-15";
 /* ============================================================
    鉄道指令センター - RAILWAY CONTROL CENTER -
@@ -4253,7 +4261,7 @@ var INCIDENT_SEQ = [
   { type: "person",   seg: 8, dur: 10 },                 // 荻窪〜西荻窪
   { type: "umbrella", dur: 5 },                          // ドアの傘挟まりで非常停止ボタン
   { type: "failure",  dur: 12 },
-  { type: "door",     station: 8, dir: 1, dur: 7 },      // 荻窪駅 下り線のみ
+  { type: "door",     station: 8, dir: 1, dur: 7 },      // 荻窪駅 3番線（下り）
   { type: "noise",    dur: 7 },                          // 異音で停車して点検
   { type: "signal",   seg: 4, dir: 1, dur: 14 },         // 新宿〜中野 下り線
   { type: "smoke",    seg: 6, dur: 10 }                  // 高円寺〜阿佐ケ谷
@@ -4879,6 +4887,7 @@ function assignPlatforms(tr, keepIdx) {
       // 新宿・中野・三鷹始発の回送が登場する時点で予定番線が塞がっていたら、
       // 重なって登場せず空き番線へ変更する（手動指定があれば上記で優先済み）
       var spawnFree = allowed.filter(function (a) {
+        if (isDoorClosedPf(idx, a)) return false;
         if (platformReservedBy(idx, a, tr.id)) return false;
         var laneY = laneYForPf(idx, a, tr.dir);
         return !S.trains.some(function (o) {
@@ -4923,7 +4932,8 @@ function assignPlatforms(tr, keepIdx) {
           });
       }
       var free = cand.filter(function (a) {
-        return !(isChuo() && idx === 5 && a === 7) &&
+        return !isDoorClosedPf(idx, a) &&
+          !(isChuo() && idx === 5 && a === 7) &&
           !(isChuo() && idx === 13 && a === 2 && tr.dir > 0 && !tr.higashikoganeiDownPf) &&
           !(isChuo() && idx === 14 && a === 2 && tr.dir < 0 && tr.musashikoganeiUpPf !== 2) &&
           !(isChuo() && idx === 14 && a === 3 && tr.dir > 0 && tr.musashikoganeiDownPf !== 3) &&
@@ -4960,7 +4970,8 @@ function assignPlatforms(tr, keepIdx) {
           !(isChuo() && idx === 5 && pf === 7 &&
             (tr.type === "kaiso" || tr.type === "kaisoL"))) {
         var alt = allowed.filter(function (a) {
-          return a !== pf && !(isChuo() && idx === 5 && a === 7) &&
+          return a !== pf && !isDoorClosedPf(idx, a) &&
+            !(isChuo() && idx === 5 && a === 7) &&
             !(isChuo() && idx === 13 && a === 2 && tr.dir > 0 && !tr.higashikoganeiDownPf) &&
             !(isChuo() && idx === 14 && a === 2 && tr.dir < 0 && tr.musashikoganeiUpPf !== 2) &&
           !(isChuo() && idx === 14 && a === 3 && tr.dir > 0 && tr.musashikoganeiDownPf !== 3) &&
@@ -4969,6 +4980,24 @@ function assignPlatforms(tr, keepIdx) {
             !platformReservedBy(idx, a, tr.id) && !proximity(a);
         });
         if (alt.length) pf = alt[0];
+      }
+    }
+    // 予定番線がホームドア点検中で使用不可なら、他の使用可能な
+    // 番線へ回す（手動指定・待避指定が点検番線を指していた場合も）。
+    // 他番線がない列車はそのまま手前で信号待ちする。
+    if (isDoorClosedPf(idx, pf)) {
+      var doorPlan = peekPlan(tr, idx);
+      if (doorPlan) {
+        if (doorPlan.platform === pf) doorPlan.platform = null;
+        if (doorPlan.siding && sidingTargetPf(tr, idx) === pf)
+          doorPlan.siding = false;
+      }
+      var doorAlt = allowed.filter(function (a) { return a !== pf; });
+      if (doorAlt.length) {
+        var doorFree = doorAlt.filter(function (a) {
+          return !platformReservedBy(idx, a, tr.id);
+        });
+        pf = doorFree.length ? doorFree[0] : doorAlt[0];
       }
     }
     setPlatformField(tr, idx, pf);
@@ -4987,12 +5016,16 @@ function platformAt(tr, idx) {
 function plannedPlatform(tr, idx, dir) {
   if (isChuo() && idx === 5) {
     var p5 = peekPlan(tr, 5);
-    if ((tr.inSiding && tr.stationIdx === 5) || (p5 && (p5.siding || p5.turnback))) return 7;
+    // 7番線がホームドア点検中で使用不可なら、待避・折返し予定でも
+    // 本線番線（6・8番線）へ入線する。既に7番線にいる列車はそのまま。
+    if ((tr.inSiding && tr.stationIdx === 5) ||
+        (p5 && (p5.siding || p5.turnback) && !isDoorClosedPf(5, 7))) return 7;
   }
   var cfgP = pfCfgOf(idx);
   if (cfgP && cfgP.siding) {
     var pp = peekPlan(tr, idx);
-    if ((tr.inSiding && tr.stationIdx === idx) || (pp && pp.siding)) {
+    if ((tr.inSiding && tr.stationIdx === idx) ||
+        (pp && pp.siding && !isDoorClosedPf(idx, sidingTargetPf(tr, idx)))) {
       if (isChuo() && idx === 4)
         return isLimited(tr) ? (dir > 0 ? 10 : 7) : (dir > 0 ? 12 : 8);
       var sidingPf = cfgP.siding[dir > 0 ? "down" : "up"];
@@ -5003,9 +5036,84 @@ function plannedPlatform(tr, idx, dir) {
   var pf = STATION_PLATFORM[idx];
   return pf ? (dir > 0 ? pf.down : pf.up) : null;
 }
+/* ホームドア点検中の番線。その番線は使用不可で、停車中の列車は
+   発車できず、入線予定の列車は他の使用可能な番線へ回る（他番線が
+   ない列車・単一番線の駅では手前で信号待ちする）。点検が終われば
+   そのまま使用可能に戻る。付近列車の緊急停止はしない。 */
+function doorIncidentAt(idx) {
+  if (!S || !S.incidents) return null;
+  for (var i = 0; i < S.incidents.length; i++) {
+    var inc = S.incidents[i];
+    if (inc.type === "door" && inc.station === idx) return inc;
+  }
+  return null;
+}
+function doorClosedPf(idx) {
+  var inc = doorIncidentAt(idx);
+  return inc && inc.pf !== undefined ? inc.pf : null;
+}
+function isDoorClosedPf(idx, pf) {
+  var closed = doorClosedPf(idx);
+  return closed !== null && closed === pf;
+}
+function doorPlaceLabel(inc) {
+  return STATIONS[inc.station].name + "駅 " +
+    (inc.pf ? inc.pf + "番線" : dirName(inc.dir) + "線");
+}
+/* 点検中の番線へ入線予定だった列車を、他の使用可能な番線へ回す。
+   既に構内へ入って分岐を渡っている列車と、点検番線に停車中の
+   列車は動かさない（停車中の列車は点検終了まで発車できない）。 */
+function rerouteTrainsFromDoor(inc) {
+  var idx = inc.station;
+  S.trains.forEach(function (tr) {
+    if (tr.shuntPlan && tr.shuntPlan.station === idx &&
+        tr.shuntPlan.toPf === inc.pf) {
+      tr.shuntPlan = null;
+      tr.routeReq = null;
+      if (tr.state === "dwell")
+        tr.status = STATIONS[idx].name + "停車中";
+    }
+    if (!isPlatformStation(idx)) return;
+    if (tr.state === "dwell" && tr.stationIdx === idx) return;
+    var progress = tr.state === "dwell" ? tr.stationIdx : tr.nextIdx - tr.dir;
+    if ((idx - progress) * tr.dir <= 0) return; // 既に通過した駅は変えない
+    var plan = peekPlan(tr, idx);
+    if (plan) {
+      if (plan.platform === inc.pf) plan.platform = null;
+      if (plan.siding && sidingTargetPf(tr, idx) === inc.pf)
+        plan.siding = false;
+    }
+    if (plannedPlatform(tr, idx, tr.dir) !== inc.pf) return;
+    // 場内信号の内側で分岐を渡っている列車は進路を変えられない。
+    // そのまま入線し、点検が終わるまでその番線で発車を待つ。
+    if (tr.activeRoute && tr.activeRoute.station === idx &&
+        (tr.activeRoute.kind === "entry" || tr.activeRoute.kind === "pass") &&
+        insideHomeSignal(tr, idx) && !stoppedAtHomeSignal(tr, idx)) return;
+    if (tr.activeRoute && tr.activeRoute.station === idx)
+      releaseRoute(tr);
+    tr.routeReq = null;
+    var alt = allowedPlatforms(tr, idx).filter(function (a) {
+      return a !== inc.pf;
+    });
+    if (!alt.length) return; // 他番線がない列車は手前で信号待ちする
+    var free = alt.filter(function (a) {
+      return !platformReservedBy(idx, a, tr.id);
+    });
+    var toPf = free.length ? free[0] : alt[0];
+    setPlatformField(tr, idx, toPf);
+    if (tr.state === "run" && tr.nextIdx === idx)
+      addLog(trainShort(tr) + " は" + STATIONS[idx].name + inc.pf +
+        "番線がホームドア点検中のため" + toPf + "番線に入線します。");
+  });
+}
 /* 進路（番線）を設定する。駅構内・接近中なら横移動として見せる */
 function setPlatform(tr, idx, pf) {
   if (allowedPlatforms(tr, idx).indexOf(pf) < 0) return false;
+  // ホームドア点検中の番線へは新たに進路を設定できない
+  // （既にその番線に停車中の列車の番線表示はそのまま）
+  if (isDoorClosedPf(idx, pf) &&
+      !(tr.state === "dwell" && tr.stationIdx === idx &&
+        plannedPlatform(tr, idx, tr.dir) === pf)) return false;
   var fromY = trainDisplayY(tr);
   setPlatformField(tr, idx, pf);
   tr.laneAnim = null;
@@ -5561,7 +5669,8 @@ function segLabel(seg, dir) {
 function incidentPlace(inc) {
   if (inc.type === "button" || inc.type === "umbrella")
     return STATIONS[inc.station].name + "駅";
-  if (inc.type === "door" || inc.type === "sick")
+  if (inc.type === "door") return doorPlaceLabel(inc);
+  if (inc.type === "sick")
     return STATIONS[inc.station].name + "駅 " + dirName(inc.dir) + "線";
   if (inc.type === "failure" || inc.type === "noise") {
     var tr = null;
@@ -5594,10 +5703,13 @@ function incidentStartMsg(inc) {
     case "door": {
       var dtr = null;
       S.trains.forEach(function (o) { if (o.id === inc.trainId) dtr = o; });
-      return STATIONS[inc.station].name + "駅" + dirName(inc.dir) + "線" +
-        (inc.pf ? inc.pf + "番線" : "") + "でホームドアの点検を行っています。" +
+      return doorPlaceLabel(inc) + "でホームドアの点検を行っています。" +
+        "同番線は使用できません。" +
         (dtr ? trainFull(dtr) + "は発車を見合わせています。"
-             : "当該ホームの列車は発車を見合わせます。") +
+             : "同番線への入線はできません。") +
+        (isPlatformStation(inc.station)
+          ? "他の列車は使用可能な他の番線を使用します。"
+          : "後続列車は手前で信号待ちします。") +
         "付近の列車は通常運転です。";
     }
     case "smoke":
@@ -5633,7 +5745,7 @@ function incidentEndMsg(inc) {
       S.trains.forEach(function (o) { if (o.id === inc.trainId) tr = o; });
       return (tr ? trainFull(tr) : "故障車両") + "の車両故障は復旧しました。運転再開です。";
     }
-    case "door": return STATIONS[inc.station].name + "駅" + dirName(inc.dir) + "線のホームドア点検が終わりました。安全確認完了、運転再開です。";
+    case "door": return doorPlaceLabel(inc) + "のホームドア点検が終わりました。同番線は使用可能に戻りました。安全確認完了、運転再開です。";
     case "smoke": return segLabel(inc.seg) + "の線路内発煙は安全が確認できました。運転再開です。";
     case "sick": return STATIONS[inc.station].name + "駅の急病人対応が終わりました。運転再開です。";
     case "umbrella": return STATIONS[inc.station].name + "駅のドアの傘は取り除かれ、安全確認が終わりました。運転再開です。";
@@ -5714,6 +5826,7 @@ function startIncident(fixedSpec) {
   var inc = {
     id: S.nextIncidentId++,
     type: spec.type, seg: spec.seg, dir: spec.dir, station: spec.station,
+    pf: spec.pf !== undefined ? spec.pf : null,
     trainId: null, start: S.t, dur: spec.dur, singleLine: false, autoDone: {}
   };
   function waitForTarget() {
@@ -5750,26 +5863,36 @@ function startIncident(fixedSpec) {
     }
   }
   if (spec.type === "door") {
-    // ホームドア点検は当該ホームの列車が発車できないだけ。
-    // 付近の列車は緊急停車させず、通常どおり運転する。
+    // ホームドア点検は対象番線を明記し、その番線を使用不可にする。
+    // 対象番線に停車中の列車は発車できず、入線予定の列車は他の
+    // 使用可能な番線へ回る。付近の列車は緊急停車させない。
     var doorTrain = null;
     S.trains.forEach(function (o) {
       if (o.state === "dwell" && o.stationIdx === inc.station &&
-          o.dir === inc.dir && o.pendingFlipAt === null && !o.shunt)
+          o.dir === inc.dir && o.pendingFlipAt === null && !o.shunt &&
+          (inc.pf === null ||
+           plannedPlatform(o, inc.station, o.dir) === inc.pf))
         doorTrain = o;
     });
-    if (doorTrain) {
-      inc.trainId = doorTrain.id;
-      inc.pf = plannedPlatform(doorTrain, inc.station, inc.dir);
-    } else if (isPlatformStation(inc.station)) {
-      inc.pf = preferredPlatform("rapid", inc.dir, 0, inc.station);
-    } else {
-      var simple = STATION_PLATFORM[inc.station];
-      inc.pf = simple ? (inc.dir > 0 ? simple.down : simple.up) : null;
+    if (inc.pf === null) {
+      if (doorTrain) {
+        inc.pf = plannedPlatform(doorTrain, inc.station, inc.dir);
+      } else if (isPlatformStation(inc.station)) {
+        inc.pf = preferredPlatform("rapid", inc.dir, 0, inc.station);
+      } else {
+        var simple = STATION_PLATFORM[inc.station];
+        inc.pf = simple ? (inc.dir > 0 ? simple.down : simple.up) : null;
+      }
     }
+    if (doorTrain &&
+        plannedPlatform(doorTrain, inc.station, doorTrain.dir) === inc.pf)
+      inc.trainId = doorTrain.id;
   }
   S.pendingIncidentSpec = null;
   S.incidents.push(inc);
+  // 点検番線へ入線予定だった列車を他の番線へ回す（指令記録より先に
+  // 処理し、接近中の列車の番線変更も記録に残す）
+  if (inc.type === "door") rerouteTrainsFromDoor(inc);
   if (inc.type === "signal" || inc.type === "failure")
     S.stats.singleLineChance = true; // 片方向が長く止まるトラブルがあった印（採点アドバイス用）
   // 採点用: 最初のトラブル発生時点の遅延を基準にし、それ以前の
@@ -5814,9 +5937,11 @@ function endIncident(inc) {
     });
   }
   if (inc.type === "door") {
+    // 点検番線は使用可能に戻る。停車中の列車はまもなく発車し、
+    // 手前で信号待ちしていた列車も入線できるようになる。
     S.trains.forEach(function (tr) {
-      if (tr.id === inc.trainId && tr.state === "dwell" &&
-          tr.stationIdx === inc.station)
+      if (tr.state === "dwell" && tr.stationIdx === inc.station &&
+          plannedPlatform(tr, inc.station, tr.dir) === inc.pf)
         tr.dwellUntil = Math.max(tr.dwellUntil, S.t + 0.3);
     });
   }
@@ -5928,6 +6053,12 @@ function autoHoldStation(tr, inc, maxDist) {
   if (tr.sickHold || tr.noiseHold) return null; // 当該列車は既に止まっている
   if ((inc.type === "signal" || inc.type === "failure") && tr.dir !== inc.dir) return null;
   if ((inc.type === "door" || inc.type === "sick") && tr.dir !== inc.dir) return null; // 片方向のみ
+  // ホームドア点検では、他の使用可能な番線へ回れる列車は抑止せず
+  // そのまま運転する。他番線がない列車・単一番線の駅だけ手前で止める。
+  if (inc.type === "door" && isPlatformStation(inc.station) &&
+      allowedPlatforms(tr, inc.station).some(function (a) {
+        return a !== inc.pf;
+      })) return null;
   var progress = tr.state === "dwell" ? tr.stationIdx : tr.nextIdx - tr.dir;
   var holdSt;
   if (isStationIncident(inc)) holdSt = inc.station - tr.dir;
@@ -5971,7 +6102,7 @@ function breakCrossPlatformDeadlock() {
     var curPf = plannedPlatform(tr, idx, tr.dir);
     if (allowed.indexOf(curPf) >= 0) return;
     var free = allowed.filter(function (pf) {
-      return !platformReservedBy(idx, pf, tr.id);
+      return !isDoorClosedPf(idx, pf) && !platformReservedBy(idx, pf, tr.id);
     });
     if (!free.length) return;
     setPlatform(tr, idx, free[0]);
@@ -6011,6 +6142,7 @@ function planOvertakes() {
     }
     if (idx < 0) return;
     if (allowedPlatforms(tr, idx).indexOf(sidingTargetPf(tr, idx)) < 0) return;
+    if (isDoorClosedPf(idx, sidingTargetPf(tr, idx))) return; // 点検中の待避番線は使えない
     if (Math.abs(STATIONS[idx].pos - tr.pos) > 7) return;
     if (tr.noSidingAt === idx) return; // プレイヤーが取り消した待避
     var plan = peekPlan(tr, idx);
@@ -6140,7 +6272,8 @@ function autoDispatch(inc) {
     // 空く見込みなら変えない
     if (designatedPlatformWait(tr, idx, plannedPlatform(tr, idx, tr.dir), holder0)) return;
     var free = allowedPlatforms(tr, idx).filter(function (pf) {
-      return !(isChuo() && idx === 5 && pf === 7 &&
+      return !isDoorClosedPf(idx, pf) &&
+        !(isChuo() && idx === 5 && pf === 7 &&
           !((tr.dir < 0 && tr.nakanoUpPf) ||
             (tr.dir > 0 && tr.nakanoDownPf))) &&
         !(idx === 13 && pf === 2 && tr.dir > 0 && !tr.higashikoganeiDownPf) &&
@@ -6249,6 +6382,7 @@ function autoDispatch(inc) {
         Math.abs(behind.pos - tr.pos) < 4;
       if ((tr.type === "rapid" || tr.type === "tokaido") && sidingSt !== undefined &&
           allowedPlatforms(tr, sidingSt).indexOf(sidingTargetPf(tr, sidingSt)) >= 0 &&
+          !isDoorClosedPf(sidingSt, sidingTargetPf(tr, sidingSt)) &&
           behindFaster && !done(tr, "siding")) {
         if (tr.state === "dwell" && tr.stationIdx === sidingSt) {
           beginSidingCurrent(tr, sidingSt, behind.id);
@@ -6355,22 +6489,42 @@ function nextSegmentInfo(tr) {
   return { seg: Math.min(from, to), from: from, to: to };
 }
 /* 駅 fromIdx から dir 方向の次区間へ進入できるか。進入不可なら理由を返す */
-function segmentEntryBlocked(fromIdx, dir, self) {
+function segmentEntryBlocked(fromIdx, dir, self, pf) {
   var to = fromIdx + dir;
   for (var i = 0; i < S.incidents.length; i++) {
     var inc0 = S.incidents[i];
     if (isStationIncident(inc0) && (fromIdx === inc0.station || to === inc0.station)) {
       if (inc0.type === "door") {
-        // ホームドア点検: 当該ホームに停車中の列車だけが発車できない。
-        // 付近の列車は通常運転で、別の番線からは発車でき、通過列車も
-        // そのまま通過できる。後続の停車列車は信号・番線の空きで待つ。
-        if (dir !== inc0.dir || fromIdx !== inc0.station) continue;
-        if (!self)
-          return "ホームドア点検のため発車見合わせ（" + dirName(inc0.dir) + "線のみ）";
-        if (self.state !== "dwell") continue; // 通過列車はそのまま通過
-        if (isPlatformStation(inc0.station) && inc0.pf &&
-            plannedPlatform(self, inc0.station, dir) !== inc0.pf) continue;
-        return "ホームドア点検のため発車見合わせ（" + dirName(inc0.dir) + "線のみ）";
+        // ホームドア点検: 対象番線は使用不可。その番線に停車中の
+        // 列車は発車できず、入線予定の列車は他の番線へ回る。
+        // 他の番線からは通常どおり発車・通過できる。
+        var doorMsg = STATIONS[inc0.station].name + inc0.pf +
+          "番線ホームドア点検のため発車見合わせ";
+        if (fromIdx === inc0.station) {
+          if (pf !== undefined && pf !== null)
+            return pf === inc0.pf ? doorMsg : null;
+          if (!self) return doorMsg;
+          if (plannedPlatform(self, inc0.station, self.dir) !== inc0.pf)
+            continue; // 他の番線の列車は通常運転・通過できる
+          if (self.state !== "dwell" && dir !== inc0.dir) continue;
+          return doorMsg;
+        }
+        if (to === inc0.station && dir === inc0.dir) {
+          // 単一番線の駅では入線できないため、手前の駅で発車を止める
+          // （走行中の列車は駅手前の信号で待つ）。
+          if (!isPlatformStation(inc0.station)) {
+            if (self && self.state !== "dwell") continue;
+            return "前方" + doorMsg;
+          }
+          // 他番線へ回れない列車（特急専用番線のみ等）も手前で止める
+          if (self && self.state === "dwell" &&
+              plannedPlatform(self, inc0.station, dir) === inc0.pf &&
+              !allowedPlatforms(self, inc0.station).some(function (a) {
+                return a !== inc0.pf;
+              }))
+            return "前方" + doorMsg;
+        }
+        continue;
       }
       if (inc0.type === "sick") {
         // 急病人対応は当該列車だけが停車を続ける。後続列車は
@@ -6684,6 +6838,9 @@ function beginTurnbackCurrent(tr) {
 /* 停車中の列車の待避。待避番線と違う番線にいる場合は入換で移る */
 function beginSidingCurrent(tr, idx, waitForId) {
   var target = sidingTargetPf(tr, idx);
+  // 待避番線がホームドア点検中で使用不可なら入換せず通常停車する
+  if (isDoorClosedPf(idx, target) &&
+      plannedPlatform(tr, idx, tr.dir) !== target) return;
   if (plannedPlatform(tr, idx, tr.dir) !== target) {
     beginShunt(tr, idx, target, { kind: "siding", waitForId: waitForId });
     tr.status = STATIONS[idx].name + "で待避入換待ち";
@@ -7085,6 +7242,7 @@ function spawnDueTrains() {
         allowed = e.dir < 0 ? [3, 4] : [5, 6]; // 青梅線列車（実物は1・2番線）
       var spawnX = stationX(e.spawnStation);
       var pfUnavailable = function (pf) {
+        if (isDoorClosedPf(e.spawnStation, pf)) return true;
         if (platformReservedBy(e.spawnStation, pf, null)) return true;
         var laneY = laneYForPf(e.spawnStation, pf, e.dir);
         return S.trains.some(function (o) {
@@ -7098,7 +7256,8 @@ function spawnDueTrains() {
       // いつまでも入線できず、後続まで詰まってしまう。
       if (!blocked) {
         var freePfs = allowed.filter(function (pf) {
-          return !platformReservedBy(e.spawnStation, pf, null);
+          return !isDoorClosedPf(e.spawnStation, pf) &&
+            !platformReservedBy(e.spawnStation, pf, null);
         });
         blocked = S.trains.some(function (o) {
           if (o.state !== "run" || o.nextIdx !== e.spawnStation) return false;
@@ -7220,7 +7379,7 @@ function signalAspect(sig, excludeId) {
     var idx = sig.station;
     // 次の区間がトラブルで進入不可なら赤
     var fromIdx = sig.dir > 0 ? idx : idx;
-    if (segmentEntryBlocked(fromIdx, sig.dir, null)) return "red";
+    if (segmentEntryBlocked(fromIdx, sig.dir, null, sig.pf)) return "red";
     // 番線のある駅は、出発進路がその番線に開通していなければ赤
     var st = STATIONS[idx];
     if (st.pf && S.switches) {
@@ -7358,10 +7517,29 @@ function step(dt) {
         pfConflict = platformConflict(tr, tr.nextIdx);
         entryWaitDist = distToStation - homeSignalDistPos(tr, tr.nextIdx);
         stopDist = Math.min(stopDist, entryWaitDist);
-        tr.routeWait = routeSwitchingFor(tr) ? "分岐器転換中・進路開通待ち"
+        tr.routeWait = isDoorClosedPf(tr.nextIdx,
+              plannedPlatform(tr, tr.nextIdx, tr.dir))
+            ? STATIONS[tr.nextIdx].name +
+              plannedPlatform(tr, tr.nextIdx, tr.dir) +
+              "番線ホームドア点検のため信号待ち"
+          : routeSwitchingFor(tr) ? "分岐器転換中・進路開通待ち"
           : pfConflict ? STATIONS[tr.nextIdx].name +
               plannedPlatform(tr, tr.nextIdx, tr.dir) + "番線使用中のため信号待ち"
           : "進路開通待ち（信号待ち）";
+      }
+    }
+    // 単一番線の駅でホームドア点検中は、その番線へ入線できないため
+    // 駅手前の信号で待つ（他番線がない場合の信号待ち）。
+    var doorIncNext = !tr.exitRun && tr.nextIdx >= 0 && tr.nextIdx <= LAST
+      ? doorIncidentAt(tr.nextIdx) : null;
+    if (doorIncNext && !isPlatformStation(tr.nextIdx) &&
+        tr.dir === doorIncNext.dir && distToStation > 0.02) {
+      var doorWaitDist = Math.max(0, distToStation - 0.42);
+      if (doorWaitDist < stopDist) {
+        stopDist = doorWaitDist;
+        entryWaitDist = doorWaitDist;
+        tr.routeWait = STATIONS[tr.nextIdx].name + doorIncNext.pf +
+          "番線ホームドア点検のため信号待ち";
       }
     }
     var ahead = trainAhead(tr);
@@ -7490,7 +7668,7 @@ function step(dt) {
     S.trains.forEach(function (tr) { if (tr.done) releaseTrainRoutes(tr); });
     S.trains = S.trains.filter(function (tr) { return !tr.done; });
     if (S.selectedId !== null && !selectedTrain()) {
-      S.selectedId = null; followMode = false; closeMenu();
+      S.selectedId = null; stopFollowing(); closeMenu();
     }
   }
   recordStats();
@@ -7578,6 +7756,14 @@ function menuAdjustExtra(tr, idx, delta) {
 }
 function menuToggleSiding(tr, idx) {
   var rel = stationRelation(tr, idx);
+  var sidingOnNow = rel === "current" ? tr.inSiding
+    : !!(peekPlan(tr, idx) && peekPlan(tr, idx).siding);
+  if (!sidingOnNow && isDoorClosedPf(idx, sidingTargetPf(tr, idx))) {
+    addLog(STATIONS[idx].name + sidingTargetPf(tr, idx) +
+      "番線はホームドア点検中で使用できないため、待避できません。");
+    afterMenuAction();
+    return;
+  }
   if (rel === "current") {
     if (tr.inSiding) {
       tr.inSiding = false; tr.sidingWaitFor = null;
@@ -7641,6 +7827,12 @@ function menuTurnback(tr, idx) {
 }
 function menuSetPlatform(tr, idx, pf) {
   if (allowedPlatforms(tr, idx).indexOf(pf) < 0) return;
+  if (isDoorClosedPf(idx, pf)) {
+    addLog(STATIONS[idx].name + pf +
+      "番線はホームドア点検中で使用できないため、番線指定できません。");
+    afterMenuAction();
+    return;
+  }
   if ((tr.activeRoute && tr.activeRoute.station === idx) || (insideHomeSignal(tr, idx) && !stoppedAtHomeSignal(tr, idx))) {
     addLog(trainFull(tr) + " は" + STATIONS[idx].name + "への進路が鎖錠済みのため、番線を変更できません。");
     afterMenuAction();
@@ -8320,6 +8512,11 @@ function canGrantRoute(tr, req) {
     });
     if (leaderWaiting) return false;
   }
+  // ホームドア点検中の番線へは入線・通過・入換の進路を開通させず、
+  // その番線からの発車・入換も開通させない（使用不可）。
+  if (isDoorClosedPf(req.station, req.pf)) return false;
+  if (req.kind === "shunt" && isDoorClosedPf(req.station, req.fromPf))
+    return false;
   // 番線の鎖錠（在線・接近進路・入換先）。上下共用線の対向進入もここで防ぐ
   if (req.kind === "entry" || req.kind === "pass" || req.kind === "shunt") {
     if (platformReservedBy(req.station, req.pf, tr.id)) return false;
@@ -8617,8 +8814,41 @@ function designatedPlatformWait(tr, idx, pf, holder) {
    手動指定の番線と、待避・折返し先の中野7番線は変更しない。
    場内信号の内側に入った列車の番線は変更しない。 */
 function maybeReroutePlatform(tr, idx) {
-  if (tr.activeRoute && tr.activeRoute.station === idx) return;
+  if (tr.activeRoute && tr.activeRoute.station === idx) {
+    // 点検番線への進路を取っていても、場内信号の手前で止まって
+    // いる列車は進路を引き直して他の番線へ回れる。
+    if (!isDoorClosedPf(idx, tr.activeRoute.pf) ||
+        !stoppedAtHomeSignal(tr, idx)) return;
+    releaseRoute(tr);
+    tr.routeReq = null;
+  }
   if (insideHomeSignal(tr, idx) && !stoppedAtHomeSignal(tr, idx)) return;
+  // 予定番線がホームドア点検中で使用不可なら、手動指定・待避指定が
+  // あっても他の使用可能な番線へ回す。他番線がなければ信号で待つ。
+  if (isDoorClosedPf(idx, plannedPlatform(tr, idx, tr.dir))) {
+    var doorPlan2 = peekPlan(tr, idx);
+    if (doorPlan2) {
+      if (doorPlan2.platform === plannedPlatform(tr, idx, tr.dir))
+        doorPlan2.platform = null;
+      if (doorPlan2.siding &&
+          isDoorClosedPf(idx, sidingTargetPf(tr, idx)))
+        doorPlan2.siding = false;
+    }
+    var closedPf = plannedPlatform(tr, idx, tr.dir);
+    var doorAlt2 = allowedPlatforms(tr, idx).filter(function (a) {
+      return a !== closedPf;
+    });
+    if (!doorAlt2.length) return;
+    var doorFree2 = doorAlt2.filter(function (a) {
+      return !platformReservedBy(idx, a, tr.id);
+    });
+    var doorToPf = doorFree2.length ? doorFree2[0] : doorAlt2[0];
+    setPlatform(tr, idx, doorToPf);
+    tr.routeReq = null;
+    addLog(trainShort(tr) + " は" + STATIONS[idx].name + closedPf +
+      "番線がホームドア点検中のため" + doorToPf + "番線に入線します。");
+    return;
+  }
   var plan = peekPlan(tr, idx);
   if (plan && plan.auto && (plan.siding || plan.turnback) &&
       stoppedAtHomeSignal(tr, idx)) {
@@ -8634,7 +8864,8 @@ function maybeReroutePlatform(tr, idx) {
       return;
     if (holder0) {
       var free0 = allowedPlatforms(tr, idx).filter(function (a) {
-        return a !== pf0 && !platformReservedBy(idx, a, tr.id) &&
+        return a !== pf0 && !isDoorClosedPf(idx, a) &&
+          !platformReservedBy(idx, a, tr.id) &&
           !(isChuo() && idx === 5 && a === 7 &&
             !((tr.dir < 0 && tr.nakanoUpPf) ||
               (tr.dir > 0 && tr.nakanoDownPf))) &&
@@ -8683,7 +8914,8 @@ function maybeReroutePlatform(tr, idx) {
         !stoppedAtHomeSignal(tr, idx) || canGrantRoute(tr, tr.routeReq)) return;
     if (designatedPlatformWait(tr, idx, pf, null)) return;
     var free1 = allowedPlatforms(tr, idx).filter(function (a) {
-      return a !== pf && !platformReservedBy(idx, a, tr.id) &&
+      return a !== pf && !isDoorClosedPf(idx, a) &&
+        !platformReservedBy(idx, a, tr.id) &&
         !(isChuo() && idx === 5 && a === 7 &&
           !((tr.dir < 0 && tr.nakanoUpPf) ||
             (tr.dir > 0 && tr.nakanoDownPf))) &&
@@ -8711,7 +8943,8 @@ function maybeReroutePlatform(tr, idx) {
   // トラブル等で長く塞がっている場合は従来どおり空き番線へ変更する。
   if (designatedPlatformWait(tr, idx, pf, holder)) return;
   var free = allowedPlatforms(tr, idx).filter(function (a) {
-    if (a === pf || platformReservedBy(idx, a, tr.id)) return false;
+    if (a === pf || isDoorClosedPf(idx, a) ||
+        platformReservedBy(idx, a, tr.id)) return false;
     // 中野7番線は上下共用の中線で、待避・折返しと実績で指定された
     // 上下列車の通常入線に使う。指定のない通常列車を回すと対向進路と
     // 競合して構内全体が詰まる。
@@ -9547,17 +9780,27 @@ function renderBoard() {
   S.incidents.forEach(function (inc) {
     var def = INCIDENT_TYPES[inc.type];
     var plateText = "◆ " + def.name +
-      ((inc.type === "door" || inc.type === "sick")
-        ? "（" + dirName(inc.dir) + "線のみ）" : "");
+      (inc.type === "door"
+        ? "（" + inc.pf + "番線・使用不可）"
+        : inc.type === "sick"
+          ? "（" + dirName(inc.dir) + "線のみ）" : "");
     var plateW = plateText.length * 17 + 40;
     var midX, bandX, bandW, bandY, bandH;
     if (isStationIncident(inc)) {
       midX = stationX(inc.station);
       bandX = midX - 72; bandW = 144;
-      if (inc.type === "door" || inc.type === "sick") {
-        // 片方向のみ: 影響する線の側だけに帯を出す
-        var doorY = inc.dir > 0 ? Y_DOWN : Y_UP;
+      if (inc.type === "door") {
+        // 点検中の番線の位置に帯を出す（番線が分かれる駅はその番線、
+        // 単一番線の駅はその方向の線）
+        var doorCfg = pfCfgOf(inc.station);
+        var doorY = doorCfg && doorCfg.lane[inc.pf] !== undefined
+          ? doorCfg.lane[inc.pf]
+          : (inc.dir > 0 ? Y_DOWN : Y_UP);
         bandY = doorY - 27; bandH = 54;
+      } else if (inc.type === "sick") {
+        // 片方向のみ: 影響する線の側だけに帯を出す
+        var sickY = inc.dir > 0 ? Y_DOWN : Y_UP;
+        bandY = sickY - 27; bandH = 54;
       } else { bandY = 178; bandH = 158; }
     } else {
       var a = STATIONS[inc.seg], b = STATIONS[inc.seg + 1];
@@ -9815,7 +10058,7 @@ function renderBanner() {
     ? S.scenarioQueue.filter(function (q) { return q.fired; }).length : 0;
   var key = inc
     ? S.incidents.map(function (o) {
-        return [o.id, o.type, o.seg, o.station, o.dir, o.trainId].join("|");
+        return [o.id, o.type, o.seg, o.station, o.dir, o.pf, o.trainId].join("|");
       }).join(";")
     : "ok|" + S.mode + "|" + (S.scenario ? S.scenario.id : "") + "|" + fired + "|" + S.finished + "|" + S.dayFinished + "|" + !!S.noTrouble;
   if (key === bannerKey) return;
@@ -9833,7 +10076,7 @@ function renderBanner() {
     el.innerHTML = html;
     var gotoBtn = document.getElementById("btn-goto-incident");
     if (gotoBtn) gotoBtn.addEventListener("click", function () {
-      followMode = false;
+      stopFollowing();
       scrollToStation(isStationIncident(inc) ? inc.station : inc.seg, true);
     });
   } else if (S.mode === "scenario") {
@@ -9923,10 +10166,27 @@ function renderAll(force, light) {
   if (followMode && !fitMode && !pointerState && S.selectedId !== null) {
     var followTr = selectedTrain();
     if (followTr) {
+      // 追尾スクロールは目標位置へ指数イージングで滑らかに追従させる。
+      // 列車位置の描画補間と同じフレームで目標を計算し、スクロール量は
+      // 小数で保持する。整数ピクセルへの丸めで生じる振動は、丸め誤差分を
+      // boardInner の transform で補ってサブピクセル単位で動かす。
       var targetLeft = Math.max(0,
         (xOf(followTr.pos) - VIEW_X0) * boardScale - boardBox.clientWidth / 2);
-      if (Math.abs(boardBox.scrollLeft - targetLeft) > 1)
-        boardBox.scrollLeft = targetLeft;
+      if (followScrollFloat === null ||
+          Math.abs(targetLeft - followScrollFloat) > boardBox.clientWidth) {
+        followScrollFloat = targetLeft; // 選択直後・大きく離れた場合は即座に合わせる
+      } else {
+        var followDt = Math.min(0.1, Math.max(0.001, frameDtReal || 1 / 60));
+        var followAlpha = 1 - Math.exp(-followDt / 0.08);
+        followScrollFloat += (targetLeft - followScrollFloat) * followAlpha;
+        if (Math.abs(targetLeft - followScrollFloat) < 0.05)
+          followScrollFloat = targetLeft;
+      }
+      var roundedLeft = Math.round(followScrollFloat);
+      if (boardBox.scrollLeft !== roundedLeft)
+        boardBox.scrollLeft = roundedLeft;
+      boardInner.style.transform =
+        "translateX(" + (-(followScrollFloat - roundedLeft)) + "px)";
     }
   }
   if (light) {
@@ -10154,8 +10414,11 @@ function renderMenu() {
                       (tr.tachikawaDownPf
                         ? "。予定" + tr.tachikawaDownPf + "番線（実績）" : ""))
                 : (st.pf && st.pf.info ? st.pf.info.replace(/^番線: /, "") : "入線する番線を選べます");
+      var doorClosedHere = doorClosedPf(idx);
       html += '<div class="platform-row"><span class="mi-icon">番</span><span class="pf-label">入線番線' +
-        '<span class="desc">' + (rel === "current" ? "入線済みのため変更できません" : pfDesc) + '</span></span>';
+        '<span class="desc">' + (rel === "current" ? "入線済みのため変更できません"
+          : pfDesc + (doorClosedHere !== null
+              ? "。" + doorClosedHere + "番線はホームドア点検中で使用不可" : "")) + '</span></span>';
       allowedPf.forEach(function (pf) {
         var occ = platformOccupant(idx, pf, tr.id);
         var reserved = !occ && platformReservedBy(idx, pf, tr.id);
@@ -10163,12 +10426,14 @@ function renderMenu() {
           return o.id !== tr.id && o.state === "run" && o.nextIdx === idx &&
             plannedPlatform(o, idx, o.dir) === pf;
         });
-        var stateTxt = occ ? "使用中 " + trainShort(occ)
+        var doorClosed = isDoorClosedPf(idx, pf);
+        var stateTxt = doorClosed ? "点検中・使用不可"
+          : occ ? "使用中 " + trainShort(occ)
           : reserved ? "進路鎖錠中 " + trainShort(reserved)
           : approaching ? "接近中" : "空き";
         html += '<button class="pf-btn' + (plannedPlatform(tr, idx, tr.dir) === pf ? " sel" : "") +
-          (occ ? " occupied" : "") + '" type="button" data-pf="' + pf + '"' +
-          (rel === "current" ? " disabled" : "") + '>' + pf + '番線<small>' + stateTxt + '</small></button>';
+          (occ || doorClosed ? " occupied" : "") + '" type="button" data-pf="' + pf + '"' +
+          (rel === "current" || doorClosed ? " disabled" : "") + '>' + pf + '番線<small>' + stateTxt + '</small></button>';
       });
       html += '</div>';
     }
@@ -10192,10 +10457,14 @@ function renderMenu() {
     var sidingCfg = pfCfgOf(idx);
     var sidingAvail = st.siding && sidingCfg && sidingCfg.siding &&
       sidingCfg.siding[tr.dir > 0 ? "down" : "up"] !== undefined;
+    var sidingDoorClosed = sidingAvail &&
+      isDoorClosedPf(idx, sidingTargetPf(tr, idx)) && !sidingOn;
     var sidingDisabled = !sidingAvail || flipping || !!tr.emergency ||
-      !!tr.sickHold || !!tr.noiseHold;
+      !!tr.sickHold || !!tr.noiseHold || sidingDoorClosed;
     html += '<button class="menu-item" id="m-siding" type="button"' + (sidingDisabled ? " disabled" : "") + '><span class="mi-icon">避</span><span class="grow">待避させる…' +
-      '<span class="desc">' + (isChuo() && idx === 0 ? "終着駅のため待避なし"
+      '<span class="desc">' + (sidingDoorClosed
+        ? sidingTargetPf(tr, idx) + "番線はホームドア点検中で使用不可"
+        : isChuo() && idx === 0 ? "終着駅のため待避なし"
         : isChuo() && idx === 5 ? "7番線（上下共用）に入り後続を先に行かせる"
         : sidingAvail ? sidingTargetPf(tr, idx) + "番線（待避線）に入り後続を先に行かせる"
         : "待避線なし（" + SIDING_STATIONS.filter(function (i) { return stationInScenario(i); }).map(function (i) { return STATIONS[i].name; }).join("・") + "のみ）") + '</span></span>' +
@@ -10274,6 +10543,8 @@ function applyBoardView() {
     boardSvg.setAttribute("viewBox", VIEW_X0 + " 0 " + VIEW_W + " 460");
 }
 function fitBoard(preserveCenter) {
+  followScrollFloat = null;
+  if (boardInner) boardInner.style.transform = "";
   var W = boardBox.clientWidth, H = boardBox.clientHeight;
   if (W === 0 || H === 0) return;
   var centerRatio = preserveCenter && boardInner.offsetWidth > 0
@@ -10306,8 +10577,20 @@ window.addEventListener("resize", function () {
 });
 
 var followMode = false; // 選択列車を追尾中か（手動ドラッグで解除）
-function deselectTrain() {
+var followScrollFloat = null; // 追尾スクロールの小数位置（滑らかな追従用）
+var frameDtReal = 1 / 60; // 直近フレームの実時間（秒）。追尾イージングに使う
+function stopFollowing() {
   followMode = false;
+  followScrollFloat = null;
+  if (typeof boardInner !== "undefined" && boardInner)
+    boardInner.style.transform = "";
+}
+function startFollowing() {
+  followMode = true;
+  followScrollFloat = null; // 選択直後は列車位置へ即座に合わせる
+}
+function deselectTrain() {
+  stopFollowing();
   S.selectedId = null;
   S.confirmCancelId = null;
   closeMenu();
@@ -10319,12 +10602,11 @@ function tapTrain(id) {
   S.trains.forEach(function (tr) { if (tr.id === id) target = tr; });
   if (target && !trainVisibleInScenario(target)) return; // 担当区間外は選択不可
   S.selectedId = id;
-  followMode = true; // 選択した列車を追尾する
+  startFollowing(); // 選択した列車を追尾する
   tutorialNotify("select");
   S.confirmCancelId = null;
   closeMenu();
-  renderAll(true);
-  scrollToTrain(target);
+  renderAll(true); // 追尾スクロールが列車位置へ合わせる（smooth scrollと競合させない）
 }
 
 /* ドラッグ / スワイプで横スクロール、タップで選択 */
@@ -10339,7 +10621,7 @@ boardBox.addEventListener("pointermove", function (e) {
   if (!pointerState) return;
   var dx = e.clientX - pointerState.x;
   if (Math.abs(dx) > 7 || Math.abs(e.clientY - pointerState.y) > 7) {
-    if (!pointerState.moved) followMode = false; // 手動ドラッグで追尾解除
+    if (!pointerState.moved) stopFollowing(); // 手動ドラッグで追尾解除
     pointerState.moved = true;
   }
   if (pointerState.moved && pointerState.type === "mouse") {
@@ -10376,7 +10658,7 @@ document.addEventListener("click", function (e) {
 });
 boardBox.addEventListener("pointercancel", function () { pointerState = null; });
 boardBox.addEventListener("wheel", function (e) {
-  followMode = false; // 手動スクロールで追尾解除
+  stopFollowing(); // 手動スクロールで追尾解除
   if (fitMode) return;
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
     boardBox.scrollLeft += e.deltaY;
@@ -10462,13 +10744,11 @@ function showTrainList() {
   Array.prototype.forEach.call(modal.querySelectorAll("[data-chip]"), function (b) {
     b.addEventListener("click", function () {
       S.selectedId = Number(b.getAttribute("data-chip"));
-      followMode = true; // 一覧から選んだ列車も追尾する
+      startFollowing(); // 一覧から選んだ列車も追尾する
       S.confirmCancelId = null;
       closeMenu();
       closeModal();
-      renderAll(true);
-      var tr = selectedTrain();
-      if (tr) scrollToTrain(tr);
+      renderAll(true); // 追尾スクロールが列車位置へ合わせる
     });
   });
   document.getElementById("m-hold-all").addEventListener("click", function () {
@@ -10549,6 +10829,7 @@ function finishScenario() {
   S.paused = true;
   closeMenu();
   var r = computeScore();
+  var progress = recordScenarioResult(S.scenario.id, r.score, r.grade);
   var evalText = r.score >= 95 ? "完璧な指令です。担当区間のダイヤはほぼ守られました。"
     : r.score >= 85 ? "見事な指令です。遅れは小さく抑えられました。"
     : r.score >= 75 ? "良い指令です。もう少し早い手当てでさらに遅れを減らせそうです。"
@@ -10594,13 +10875,36 @@ function finishScenario() {
     row("臨時通過", r.skips + "回", r.skipPen) +
     '</table>' +
     '<p>' + evalText + '</p>' +
+    '<p>' + (progress.cleared
+      ? '<b>クリア！</b>' + (progress.newlyUnlocked
+          ? '★' + (S.scenario.star + 1) + 'が解放されました。'
+          : progress.nextId ? '次のシナリオへ進めます。' : '全シナリオ制覇です。')
+      : '<b>未クリア</b>（クリア条件：C評価・' + SCENARIO_CLEAR_SCORE +
+        '点以上）。もう一度挑戦しましょう。') +
+    (progress.best
+      ? '<br>最高 ' + progress.best.score + '点 ' + esc(progress.best.grade) +
+        (progress.bestUpdated ? '（最高記録を更新しました）' : '')
+      : '') + '</p>' +
     (advice ? '<p>' + advice + '</p>' : '') +
     '<div class="btnrow">' +
+    (progress.nextId && progress.nextUnlocked
+      ? '<button class="blue" id="m-sc-next" type="button">次のシナリオへ（★' +
+        (S.scenario.star + 1) + '）</button>' : '') +
     '<button id="m-sc-retry" type="button">もう一度挑戦</button>' +
     '<button id="m-sc-home" type="button">シナリオ選択へ</button>' +
-    '<button class="blue" id="m-sc-close" type="button">盤面を見る</button>' +
+    '<button id="m-sc-close" type="button">盤面を見る</button>' +
     '</div>'
   );
+  var nextBtn = document.getElementById("m-sc-next");
+  if (nextBtn) nextBtn.addEventListener("click", function () {
+    if (!scenarioUnlocked(progress.nextId)) return;
+    closeModal();
+    homeScenarioId = progress.nextId;
+    reset(S.dia, false, { mode: "scenario", scenarioId: progress.nextId });
+    S.started = true; S.paused = false;
+    fitBoard(false);
+    renderAll(true);
+  });
   document.getElementById("m-sc-retry").addEventListener("click", function () {
     closeModal();
     reset(S.dia, false, { mode: "scenario", scenarioId: S.scenario.id });
@@ -10663,8 +10967,9 @@ var TUTORIAL_STEPS = [
       "<b>折返し（打ち切り）</b>は、途中で行き先を変えて戻す指示です（新宿・中野・三鷹）。先へ進めないときに使いますが、" +
       "乗客はその駅で降りることになるので、使いすぎには注意です。" },
   { title: "トラブルが発生しました", onEnter: "incident",
-    body: "荻窪駅の下り線で<b>ホームドア点検</b>が始まりました。画面上部の帯と配線図の斜線で場所が分かります。<br>" +
-      "当該ホームの列車は発車できませんが、<b>付近の列車は通常運転</b>です。後続列車が詰まらないよう、手前の駅で抑止したり、折返しを考えたりしましょう。" },
+    body: "荻窪駅 <b>3番線</b>で<b>ホームドア点検</b>が始まりました。画面上部の帯と配線図の斜線で場所が分かります。<br>" +
+      "3番線は使用できず、停車中の列車は発車できません。荻窪の下りは3番線だけなので、後続の下り列車は手前で信号待ちします。" +
+      "<b>付近の列車は緊急停止せず通常運転</b>です。複数番線のある駅では、列車は自動的に他の番線へ回ります。" },
   { title: "トラブルへの対処",
     body: "復旧までの時間は分かりません。まずは手前の駅で<b>抑止</b>して、列車同士が詰まらない間隔を保つのが基本です。" +
       "信号故障や車両故障では、故障した方向だけが止まります。" +
@@ -10863,18 +11168,94 @@ var HOME_TOKAIDO_FREE_DETAIL =
 var HOME_TOKAIDO_NOTE =
   '鉄道指令センターは、路線ごとに編を増やしていくシリーズです。東海道線はフリーモードのみで、シナリオモードは中央線のみです。東海道線フリーモードは平日ダイヤの運用データに基づきます。運用・始発終着時刻・分割併合・出庫入庫・回送はデータどおりで、途中駅時刻は実距離と停車駅から補間しています。番線と特急「湘南」「踊り子」「サフィール踊り子」の時刻は推定です。普通は上野東京ライン直通で東京以北へ、湘南新宿ライン快速・特別快速は戸塚で合流・分岐し、横須賀線直通は大船で分岐・合流します（特別快速は辻堂・大磯・二宮・鴨宮を通過）。快速アクティー・通勤快速は廃止済みのため入れていません。駅間隔は実際の営業キロに比例させ、駅間所要は実距離と最高速度（普通・快速系110km/h、特急120km/h目安）・加減速度から計算しています。信号機は全駅・全番線の出発信号機と、駅間に約600m間隔の閉塞信号機を置き、現示に連動して列車が減速・停止します（正確な位置は推定）。トラブル時も単線運転はしません。配線は送付された配線図（東京〜横浜／横浜〜国府津／国府津〜熱海）を読み取り、折返し設備・分岐設備・引上線・留置線・車両基地への出入線を反映しました（田町派出所、鎌倉・国府津車両センター、平塚電留線、茅ヶ崎留置線、早川着発線、根府川留置線、来宮留置線など）。貨物駅・貨物線（鶴見・川崎貨物・相模貨物・西湘貨物など）と車庫内の線数は、分岐の存在が分かる範囲で簡略表示しています。配線図画像に番線番号の記載はないため番線番号は推定のままで、早川・真鶴・湯河原の着発線／待避線はゲーム上3・4番線として扱います。ダイヤ改正で時刻は変わります。チュートリアルは中央線 東京〜三鷹編のままです。スマホは横向きがおすすめです。';
 var homeScenarioId = 1;
+/* シナリオ進捗: ★1から順に、C評価（50点）以上でクリアすると
+   次の★が解放される。解放状況と各シナリオの最高点・最高評価は
+   localStorage に保存し、再訪時も保持する（保存できない環境では
+   そのセッション内だけ保持する）。 */
+var SCENARIO_CLEAR_SCORE = 50; // C評価以上でクリア
+var SCENARIO_PROGRESS_KEY = "railway-control-center.scenario-progress.v1";
+var scenarioProgress = null;
+function loadScenarioProgress() {
+  if (scenarioProgress) return scenarioProgress;
+  scenarioProgress = { best: {} };
+  try {
+    var raw = window.localStorage.getItem(SCENARIO_PROGRESS_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.best && typeof parsed.best === "object") {
+        Object.keys(parsed.best).forEach(function (k) {
+          var v = parsed.best[k];
+          if (v && typeof v.score === "number" && v.grade)
+            scenarioProgress.best[k] = { score: v.score, grade: String(v.grade) };
+        });
+      }
+    }
+  } catch (e) { /* 保存できない環境ではセッション内保持のみ */ }
+  return scenarioProgress;
+}
+function saveScenarioProgress() {
+  try {
+    window.localStorage.setItem(SCENARIO_PROGRESS_KEY,
+      JSON.stringify(loadScenarioProgress()));
+  } catch (e) { /* 保存できない環境ではセッション内保持のみ */ }
+}
+function scenarioBest(id) {
+  return loadScenarioProgress().best[String(id)] || null;
+}
+function scenarioCleared(id) {
+  var best = scenarioBest(id);
+  return !!best && best.score >= SCENARIO_CLEAR_SCORE;
+}
+function scenarioUnlocked(id) {
+  return id <= 1 || scenarioCleared(id - 1);
+}
+function recordScenarioResult(id, score, grade) {
+  var wasNextUnlocked = id < SCENARIOS.length && scenarioUnlocked(id + 1);
+  var prev = scenarioBest(id);
+  var updated = !prev || score > prev.score;
+  if (updated) {
+    loadScenarioProgress().best[String(id)] = { score: score, grade: grade };
+    saveScenarioProgress();
+  }
+  return {
+    cleared: score >= SCENARIO_CLEAR_SCORE,
+    bestUpdated: updated,
+    best: scenarioBest(id),
+    nextId: id < SCENARIOS.length ? id + 1 : null,
+    nextUnlocked: id < SCENARIOS.length && scenarioUnlocked(id + 1),
+    newlyUnlocked: id < SCENARIOS.length && !wasNextUnlocked &&
+      scenarioUnlocked(id + 1)
+  };
+}
+var SC_LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/>' +
+  '<path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function buildScenarioCards() {
   var grid = document.getElementById("scenario-grid");
-  if (!grid || grid.innerHTML) return;
+  if (!grid) return;
   grid.innerHTML = SCENARIOS.map(function (sc) {
-    return '<button class="scenario-card" type="button" data-scenario="' + sc.id + '">' +
+    var unlocked = scenarioUnlocked(sc.id);
+    var best = scenarioBest(sc.id);
+    var status = !unlocked
+      ? '<span class="sc-lock">' + SC_LOCK_SVG + '★' + (sc.star - 1) +
+        'をクリアで解放</span>'
+      : best
+        ? '<span class="sc-best">最高 ' + best.score + '点 ' + esc(best.grade) +
+          (best.score >= SCENARIO_CLEAR_SCORE ? '・クリア済' : '') + '</span>'
+        : '<span class="sc-best unplayed">未プレイ</span>';
+    return '<button class="scenario-card' + (unlocked ? '' : ' locked') +
+      '" type="button" data-scenario="' + sc.id + '"' +
+      (unlocked ? '' : ' disabled aria-disabled="true"') + '>' +
       '<span class="sc-star">★' + sc.star + '</span>' +
       '<span><span class="sc-title">' + esc(scenarioSectionLabel(sc)) + '</span>' +
-      '<span class="sc-meta">' + esc(scenarioTimeLabel(sc)) + '</span></span></button>';
+      '<span class="sc-meta">' + esc(scenarioTimeLabel(sc)) + '</span>' +
+      status + '</span></button>';
   }).join("");
   Array.prototype.forEach.call(grid.querySelectorAll("[data-scenario]"), function (b) {
     b.addEventListener("click", function () {
-      homeScenarioId = Number(b.getAttribute("data-scenario"));
+      var id = Number(b.getAttribute("data-scenario"));
+      if (!scenarioUnlocked(id)) return; // 未解放は選べない
+      homeScenarioId = id;
       syncHome();
     });
   });
@@ -10883,6 +11264,12 @@ function syncHome() {
   document.getElementById("home-version").textContent =
     "Ver." + APP_VERSION + " / " + APP_UPDATED + " 更新";
   if (homeMode === "scenario") homeLine = "chuo"; // シナリオは中央線のみ
+  if (!scenarioUnlocked(homeScenarioId)) {
+    homeScenarioId = 1;
+    SCENARIOS.forEach(function (sc) {
+      if (scenarioUnlocked(sc.id)) homeScenarioId = sc.id;
+    });
+  }
   buildScenarioCards();
   Array.prototype.forEach.call(homeEl.querySelectorAll("[data-home-mode]"), function (b) {
     b.classList.toggle("sel", b.getAttribute("data-home-mode") === homeMode);
@@ -10923,11 +11310,19 @@ function syncHome() {
   document.getElementById("home-note").innerHTML =
     tk ? HOME_TOKAIDO_NOTE : HOME_CHUO_NOTE;
   var sc = scenarioById(homeScenarioId);
+  var scBest = scenarioBest(sc.id);
   document.getElementById("scenario-detail").innerHTML =
     '<span class="sd-title">★' + sc.star + '　中央線 ' +
     esc(scenarioSectionLabel(sc)) + '</span><br>' +
     esc(scenarioTimeLabel(sc)) + '・架空ダイヤ<br>' +
-    '他列車への遅延をできるだけ抑えてください（100点満点・評価SSS〜D。オートは使えません）。';
+    '他列車への遅延をできるだけ抑えてください（100点満点・評価SSS〜D。オートは使えません）。<br>' +
+    '<b>クリア条件：C評価（' + SCENARIO_CLEAR_SCORE + '点）以上</b>' +
+    (sc.id < SCENARIOS.length
+      ? 'で★' + (sc.star + 1) + 'が解放されます。' : 'で全シナリオ制覇です。') +
+    (scBest
+      ? '<br>最高 ' + scBest.score + '点 ' + esc(scBest.grade) +
+        (scBest.score >= SCENARIO_CLEAR_SCORE ? '・クリア済' : '')
+      : '<br>未プレイ');
   var resume = document.getElementById("home-resume");
   var startBtn = document.getElementById("home-start");
   if (homeMode === "tutorial") {
@@ -10994,6 +11389,7 @@ function startFromHome() {
   document.body.classList.remove("tu-menu-open");
   syncRotateChrome();
   if (homeMode === "scenario") {
+    if (!scenarioUnlocked(homeScenarioId)) { openHome("scenario"); return; }
     if (!(S.mode === "scenario" && S.started && !S.finished &&
         S.scenario.id === homeScenarioId))
       reset("scen", false,
@@ -11053,7 +11449,7 @@ document.getElementById("btn-fit").addEventListener("click", function () {
   fitBoard(false);
   if (!fitMode) {
     var selFit = selectedTrain();
-    if (followMode && selFit) scrollToTrain(selFit);
+    if (followMode && selFit) renderAll(true); // 追尾が列車位置へ合わせる
     else scrollToStation(S.mode === "scenario"
       ? Math.round((S.scenario.from + S.scenario.to) / 2) : 4, false);
   }
@@ -11149,6 +11545,7 @@ function loop(ts) {
   requestAnimationFrame(loop);
   if (lastTs === null) { lastTs = ts; return; }
   var dtReal = Math.min(0.1, (ts - lastTs) / 1000);
+  frameDtReal = dtReal;
   lastTs = ts;
   if (!S.paused && S.started) {
     simAcc += dtReal * S.speed / 60;
