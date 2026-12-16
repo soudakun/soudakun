@@ -667,7 +667,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
       </div>
     </div>
     <div id="scenario-section" style="display:none;margin-top:16px">
-      <p class="home-sec-title">シナリオを選ぶ（★が増えるほど難しくなります。C評価以上でクリアすると次の★が解放されます）</p>
+      <p class="home-sec-title">シナリオを選ぶ（★が増えるほど難しくなります。A評価以上でクリアすると次の★が解放されます）</p>
       <div class="scenario-grid" id="scenario-grid"></div>
     </div>
     <button class="home-start" id="home-start" type="button">指令を開始する</button>
@@ -766,7 +766,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
 <script>
 "use strict";
 /* バージョン表示。更新のたびにこの2つを上げる。 */
-var APP_VERSION = "2.2";
+var APP_VERSION = "2.3";
 var APP_UPDATED = "2026-12-15";
 /* ============================================================
    鉄道指令センター - RAILWAY CONTROL CENTER -
@@ -4277,8 +4277,14 @@ var INCIDENT_SEQ = [
    分数。復旧までの時間は画面に表示しない）。
    オート運転整理はシナリオでは使えない。抑止・待避・折返し・
    番線指定・臨時通過で、他列車への遅延をいかに抑えるかが勝負。
-   par は採点の基準になる「担当区間内の各列車の最大遅延の合計」
-   の目安（分）で、放置走行と指令あり走行の検証から決めた。
+   採点の基準は par / base / w で決める。par は「担当区間内の
+   旅客列車の最大遅延の合計（トラブル当該列車と回送を除く）」の
+   目標値（分）で、最適に近い指令で到達できる水準。base は何も
+   指令しない放置走行での同じ合計の目安で、遅延合計が base に
+   達すると遅延減点が w 点（上限）になる。つまり放置ではC評価
+   以下、適切な指令でA評価以上（クリア）、最適に近い指令で
+   SSS（95点以上）に届くよう、放置走行と指令ポリシーの
+   シミュレーション検証から各シナリオで決めた。
 
    架空ダイヤの設計（dia）:
    - down / up はパターン列車の列。要素は
@@ -4296,13 +4302,16 @@ var INCIDENT_SEQ = [
      判断が反対方向の遅延にも効く。 */
 var SCENARIOS = [
   { id: 1, star: 1, from: 0, to: 4,
-    startMin: 630, duration: 30, par: 15,
-    dia: { cycleDown: 24, cycleUp: 24,
-      down: [[0, "rapid", 0, 23], [8, "chuo", 0, "W"], [16, "rapid", 0, 11]],
-      up: [[2, "rapid", 23, 0], [1, "chuo", "W", 0], [9, "rapid", 11, 0]] },
-    incidents: [{ at: 8, type: "door", station: 4, dir: 1, dur: 12 }] },
+    startMin: 630, duration: 30, par: 52, base: 59, w: 38,
+    dia: { cycleDown: 18, cycleUp: 18,
+      down: [[0, "tsukin", 0, 23], [3.5, "ome", 0, "B"],
+             [7, "rapid", 0, 23], [10.5, "rapid", 0, 14], [14, "rapid", 0, 18]],
+      up: [[13.5, "rapid", 23, 0], [6.5, "chuo", "W", 0],
+           [16.1, "rapid", 14, 0], [3.6, "ome", "B", 0],
+           [0, "rapid", 18, 0]] },
+    incidents: [{ at: 8, type: "door", station: 3, dir: 1, dur: 10 }] },
   { id: 2, star: 2, from: 4, to: 11,
-    startMin: 660, duration: 40, par: 36,
+    startMin: 660, duration: 40, par: 14, base: 24, w: 38,
     dia: { cycleDown: 20, cycleUp: 20,
       down: [[0, "chuo", 0, "W"], [5, "ome", 0, "B"],
              [10, "rapid", 0, 23], [15, "rapid", 0, 18]],
@@ -4310,7 +4319,7 @@ var SCENARIOS = [
            [9, "rapid", 18, 0], [4, "ome", "B", 0]] },
     incidents: [{ at: 10, type: "button", station: 8, dur: 9 }] },
   { id: 3, star: 3, from: 11, to: 18,
-    startMin: 780, duration: 45, par: 44,
+    startMin: 780, duration: 45, par: 22, base: 31, w: 38,
     dia: { cycleDown: 20, cycleUp: 20,
       down: [[0, "chuo", 0, "W"], [5, "ome", 0, "B"],
              [10, "rapid", 0, 23], [15, "rapid", 0, 18]],
@@ -4318,11 +4327,11 @@ var SCENARIOS = [
            [9, "rapid", 18, 0], [4, "ome", "B", 0]],
       extra: [[7, 1, "kaiso", 11, 18], [28, -1, "kaiso", 18, 11]] },
     incidents: [
-      { at: 10, type: "sick", station: 14, dir: 1, dur: 5 },
-      { at: 24, type: "door", station: 15, dir: -1, dur: 6 }
+      { at: 10, type: "sick", station: 14, dir: 1, dur: 7 },
+      { at: 24, type: "door", station: 15, dir: -1, dur: 8 }
     ] },
   { id: 4, star: 4, from: 18, to: 23,
-    startMin: 900, duration: 50, par: 54,
+    startMin: 900, duration: 50, par: 33.5, base: 39, w: 38,
     dia: { cycleDown: 24, cycleUp: 24,
       down: [[0, "chuo", 0, "W"], [8, "rapid", 0, 23], [16, "rapid", 0, 21]],
       up: [[2, "rapid", 23, 0], [1, "chuo", "W", 0], [10, "rapid", 21, 0]],
@@ -4330,7 +4339,7 @@ var SCENARIOS = [
               [20, 1, "azusa", 0, "W"], [-30, -1, "azusa", "W", 0]] },
     incidents: [{ at: 12, type: "person", seg: 20, dur: 9 }] },
   { id: 5, star: 5, from: 0, to: 11,
-    startMin: 1050, duration: 60, par: 79,
+    startMin: 1050, duration: 60, par: 59, base: 66, w: 40,
     dia: { cycleDown: 18, cycleUp: 18,
       down: [[0, "tsukin", 0, 23], [3.5, "ome", 0, "B"],
              [7, "rapid", 0, 23], [10.5, "rapid", 0, 14], [14, "rapid", 0, 18]],
@@ -4338,9 +4347,9 @@ var SCENARIOS = [
            [16.1, "rapid", 14, 0], [3.6, "ome", "B", 0],
            [0, "rapid", 18, 0]],
       extra: [[40, -1, "kaiso", 14, 11], [52, 1, "kaiso", 11, 18]] },
-    incidents: [{ at: 12, type: "signal", seg: 4, dir: 1, dur: 10 }] },
+    incidents: [{ at: 12, type: "person", seg: 6, dur: 8 }] },
   { id: 6, star: 6, from: 4, to: 15,
-    startMin: 420, duration: 60, par: 192,
+    startMin: 420, duration: 60, par: 112, base: 154, w: 42,
     dia: { cycleDown: 15, cycleUp: 15,
       down: [[0, "chuo", 0, "W"], [3, "ome", 0, "B"],
              [6, "rapid", 0, 23], [9, "rapid", 0, 18],
@@ -4351,7 +4360,7 @@ var SCENARIOS = [
       extra: [[25, -1, "kaiso", 11, 5], [40, 1, "kaiso", 5, 11]] },
     incidents: [{ at: 14, type: "failure", seg: 10, dir: -1, dur: 12 }] },
   { id: 7, star: 7, from: 11, to: 21,
-    startMin: 990, duration: 85, par: 123,
+    startMin: 990, duration: 85, par: 72, base: 92, w: 42,
     dia: { cycleDown: 18, cycleUp: 18,
       down: [[0, "chuo", 0, "W"], [3.5, "ome", 0, "B"],
              [7, "rapid", 0, 23], [10.5, "rapid", 0, 21], [14, "rapid", 0, 18]],
@@ -4364,7 +4373,7 @@ var SCENARIOS = [
       { at: 32, type: "door", station: 18, dir: -1, dur: 6 }
     ] },
   { id: 8, star: 8, from: 0, to: 18,
-    startMin: 450, duration: 90, par: 195,
+    startMin: 450, duration: 90, par: 180, base: 200, w: 42,
     dia: { cycleDown: 15, cycleUp: 15,
       down: [[0, "chuo", 0, "W"], [3, "ome", 0, "B"],
              [6, "rapid", 0, 23], [9, "rapid", 0, 18],
@@ -4378,7 +4387,7 @@ var SCENARIOS = [
       { at: 55, type: "button", station: 11, dur: 6 }
     ] },
   { id: 9, star: 9, from: 4, to: 23,
-    startMin: 1080, duration: 105, par: 160,
+    startMin: 1080, duration: 105, par: 116, base: 133, w: 42,
     dia: { cycleDown: 18, cycleUp: 18,
       down: [[0, "tsukin", 0, "W"], [3.5, "ome", 0, "B"],
              [7, "rapid", 0, 23], [10.5, "rapid", 0, 21], [14, "rapid", 0, 18]],
@@ -4387,12 +4396,12 @@ var SCENARIOS = [
            [9.9, "rapid", 21, 0]],
       extra: [[60, 1, "kaiso", 11, 18]] },
     incidents: [
-      { at: 14, type: "signal", seg: 14, dir: 1, dur: 13 },
-      { at: 45, type: "failure", seg: 19, dir: -1, dur: 11 },
+      { at: 14, type: "signal", seg: 14, dir: 1, dur: 10 },
+      { at: 45, type: "failure", seg: 19, dir: -1, dur: 9 },
       { at: 72, type: "sick", station: 18, dir: 1, dur: 5 }
     ] },
   { id: 10, star: 10, from: 5, to: 23,
-    startMin: 435, duration: 120, par: 237,
+    startMin: 435, duration: 120, par: 221, base: 237, w: 42,
     dia: { cycleDown: 15, cycleUp: 15,
       down: [[0, "chuo", 0, "W"], [3, "ome", 0, "B"],
              [6, "rapid", 0, 23], [9, "rapid", 0, 18],
@@ -4402,10 +4411,10 @@ var SCENARIOS = [
            [5.4, "ome", "B", 0]],
       extra: [[80, -1, "kaiso", 14, 11], [95, 1, "kaiso", 18, 23]] },
     incidents: [
-      { at: 12, type: "noise", seg: 12, dir: -1, dur: 8 },
-      { at: 38, type: "person", seg: 16, dur: 10 },
-      { at: 66, type: "signal", seg: 9, dir: -1, dur: 12 },
-      { at: 90, type: "umbrella", station: 14, dir: 1, dur: 6 }
+      { at: 12, type: "noise", seg: 12, dir: -1, dur: 7 },
+      { at: 38, type: "person", seg: 16, dur: 8 },
+      { at: 66, type: "signal", seg: 9, dir: -1, dur: 10 },
+      { at: 90, type: "umbrella", station: 14, dir: 1, dur: 5 }
     ] }
 ];
 function scenarioSectionLabel(sc) {
@@ -4664,7 +4673,8 @@ function newState(dia, randomMode, opts) {
       copy.fired = false; return copy;
     }) : [],
     stats: { baseline: null, peakByTrain: {}, maxDelay: 0,
-             cancels: 0, turnbacks: 0, skips: 0, singleLineUsed: false,
+             incidentTrainIds: {},
+             cancels: 0, kaisoCancels: 0, turnbacks: 0, skips: 0, singleLineUsed: false,
              singleLineChance: false, lastBadAt: null,
              lastIncidentEndAt: null },
     dia: DIAS[dia] ? dia : "day",
@@ -5787,9 +5797,14 @@ function pickDwellTrain(spec) {
   });
   if (!cands.length) return null;
   // 発車が近い列車を優先する（ドア閉め際・停車中の実態に合わせる）
-  cands.sort(function (a, b) { return a.dwellUntil - b.dwellUntil; });
+  cands.sort(function (a, b) {
+    return (a.dwellUntil - b.dwellUntil) || (a.id - b.id);
+  });
   var near = cands.filter(function (tr) { return tr.dwellUntil <= S.t + 1.5; });
   var pool = near.length ? near : cands;
+  // シナリオ・チュートリアル（発生駅が固定）は毎回同じ列車が対象に
+  // なるよう決定的に選ぶ（採点基準の検証どおりの条件にするため）
+  if (spec && spec.station !== undefined) return pool[0];
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function segmentOfPos(pos) {
@@ -5900,6 +5915,9 @@ function startIncident(fixedSpec) {
     S.stats.baseline = {};
     S.trains.forEach(function (o) { S.stats.baseline[o.id] = o.delay; });
   }
+  // 採点用: トラブル当該列車は、避けられない遅延で減点しないよう
+  // 遅延合計・最大遅延の対象から除く（他列車への波及を評価する）
+  if (inc.trainId) S.stats.incidentTrainIds[inc.trainId] = true;
   addLog(incidentStartMsg(inc));
   markEmergencyTrains(inc, true);
   if (inc.type === "umbrella") {
@@ -7683,10 +7701,12 @@ function step(dt) {
   }
 }
 /* 採点用の記録: 最初のトラブル発生時点を基準に、担当区間内の
-   各列車の最大遅延（基準時点からの増加分）を記録する。担当区間へ
-   後から入ってきた列車は、入線時点の遅れのうち4分までを基準に
-   含めて、それを超える分だけを数える（区間外の通常の遅れで
-   不当に減点しないため）。 */
+   旅客列車の最大遅延（基準時点からの増加分）を記録する。
+   トラブル当該列車の避けられない遅延と、乗客のいない回送列車の
+   遅延は数えない（他列車への波及をいかに抑えたかを評価する）。
+   担当区間へ後から入ってきた列車は、入線時点の遅れのうち4分
+   までを基準に含めて、それを超える分だけを数える（区間外の
+   通常の遅れで不当に減点しないため）。 */
 function recordStats() {
   if (S.mode !== "scenario" || S.stats.baseline === null) return;
   var sectionMax = 0;
@@ -7694,6 +7714,8 @@ function recordStats() {
     if (!trainInSection(tr)) return;
     if (S.stats.baseline[tr.id] === undefined)
       S.stats.baseline[tr.id] = Math.min(tr.delay, 4);
+    if (S.stats.incidentTrainIds[tr.id]) return;
+    if (tr.type === "kaiso" || tr.type === "kaisoL") return;
     var excess = Math.max(0, tr.delay - S.stats.baseline[tr.id]);
     if (excess > (S.stats.peakByTrain[tr.id] || 0))
       S.stats.peakByTrain[tr.id] = excess;
@@ -7853,24 +7875,14 @@ function menuCancel(tr) {
   }
   S.confirmCancelId = null;
   S.stats.cancels++;
+  if (tr.type === "kaiso" || tr.type === "kaisoL") S.stats.kaisoCancels++;
   addLog(trainFull(tr) + " は運休となりました。");
   releaseTrainRoutes(tr);
   releasePairedDeparture(tr);
-  if (tr.failed || tr.sickHold || tr.noiseHold ||
-      S.incidents.some(function (inc) { return inc.trainId === tr.id; })) {
-    var removedIds = S.incidents.filter(function (inc) {
-      return inc.trainId === tr.id;
-    }).map(function (inc) { return inc.id; });
-    S.incidents = S.incidents.filter(function (inc) { return inc.trainId !== tr.id; });
-    // 当該列車の運休でトラブルが消えたら、緊急停車していた列車も解放する
-    S.trains.forEach(function (o) {
-      if (removedIds.indexOf(o.emergency) >= 0) o.emergency = null;
-      if (removedIds.indexOf(o.sickHold) >= 0) o.sickHold = null;
-      if (removedIds.indexOf(o.noiseHold) >= 0) o.noiseHold = null;
-    });
-    if (S.mode === "free" && !S.noTrouble) S.nextIncidentAt = S.t + 20;
-    bannerKey = "";
-  }
+  // トラブル当該列車を運休しても、故障・点検・安全確認そのものは
+  // 終わらない（線路や番線は復旧まで使えず、緊急停車中の列車も
+  // 安全確認が終わるまで発車できない）。運休でトラブルを消す
+  // ことはできない。
   S.trains = S.trains.filter(function (o) { return o !== tr; });
   if (S.selectedId === tr.id) S.selectedId = null;
   closeMenu();
@@ -10776,15 +10788,23 @@ function showTrainList() {
 
 
 /* ---------- シナリオ採点（100点満点・評価SSS〜D） ----------
-   担当区間内の遅延だけを対象にする。
-   - 遅延の合計: 各列車の最大遅延（トラブル発生時点からの増加分）の
-     合計を、難易度ごとの基準 par と比べて減点する
-   - 最大遅延 / 回復の速さ（最後のトラブル復旧から、担当区間内の
-     最大遅延が3分以内に戻るまでの時間と、終了時点の最大遅延）
-   - 打ち切り（折返し）・運休・臨時通過
+   担当区間内の遅延だけを対象にする。トラブル当該列車の
+   避けられない遅延と回送列車の遅延は数えず、他列車への
+   波及をいかに抑えたかを評価する。
+   - 遅延の合計: 旅客列車の最大遅延（トラブル発生時点からの
+     増加分）の合計。目標 par 以下なら減点なし、放置水準 base
+     で減点 w 点（上限）に達するよう比例配分する。放置では
+     C評価以下、適切な指令でA評価以上（クリア）、最適に近い
+     指令でSSSに届く基準をシナリオごとに検証して決めた
+   - 最大遅延（8分を超えた分）/ 回復の速さ（最後のトラブル
+     復旧から担当区間内の最大遅延が3分以内に戻るまでの時間と、
+     終了時点の最大遅延）
+   - 打ち切り（折返し）は小減点、旅客列車の運休は大減点、
+     回送の運休は小減点、臨時通過は微減点
    オート運転整理はシナリオでは使えない。
    評価: SSS 95点以上 / SS 90点以上 / S 85点以上 / A 75点以上 /
-         B 65点以上 / C 50点以上 / D 50点未満 */
+         B 65点以上 / C 50点以上 / D 50点未満
+   クリア条件はA評価（75点）以上。 */
 function computeScore() {
   var totalPeak = 0;
   Object.keys(S.stats.peakByTrain).forEach(function (k) {
@@ -10793,21 +10813,28 @@ function computeScore() {
   var endMaxDelay = 0;
   S.trains.forEach(function (tr) {
     if (!trainInSection(tr)) return;
+    if (S.stats.incidentTrainIds[tr.id]) return;
+    if (tr.type === "kaiso" || tr.type === "kaisoL") return;
     var base = S.stats.baseline && S.stats.baseline[tr.id] !== undefined
       ? S.stats.baseline[tr.id] : Math.min(tr.delay, 4);
     endMaxDelay = Math.max(endMaxDelay, Math.max(0, tr.delay - base));
   });
   var par = S.scenario.par || 100;
-  var delayPen = Math.min(55, totalPeak / par * 25);
-  var maxPen = Math.min(15, Math.max(0, S.stats.maxDelay - 5) * 1.2);
+  var basePeak = S.scenario.base || par * 1.3;
+  var w = S.scenario.w || 42;
+  var delayPen = Math.min(w,
+    Math.max(0, totalPeak - par) * w / Math.max(1, basePeak - par));
+  var maxPen = Math.min(8, Math.max(0, S.stats.maxDelay - 8) * 0.5);
   var recoveryMin = (S.stats.lastBadAt !== null &&
       S.stats.lastIncidentEndAt !== null)
     ? Math.max(0, S.stats.lastBadAt - S.stats.lastIncidentEndAt) : 0;
-  var recoveryPen = Math.min(15,
-    endMaxDelay * 1.2 + Math.max(0, recoveryMin - 15) * 0.25);
-  var cancelPen = Math.min(15, S.stats.cancels * 5);
-  var turnPen = Math.min(9, S.stats.turnbacks * 1.5);
-  var skipPen = Math.min(1, S.stats.skips * 0.05);
+  var recoveryPen = Math.min(8,
+    endMaxDelay * 0.35 + Math.max(0, recoveryMin - 30) * 0.08);
+  var paxCancels = S.stats.cancels - (S.stats.kaisoCancels || 0);
+  var cancelPen = Math.min(15,
+    paxCancels * 8 + (S.stats.kaisoCancels || 0) * 0.4);
+  var turnPen = Math.min(5, S.stats.turnbacks * 0.2);
+  var skipPen = Math.min(1, S.stats.skips * 0.02);
   var score = Math.max(0, Math.round(100 - delayPen - maxPen -
     recoveryPen - cancelPen - turnPen - skipPen));
   var grade = score >= 95 ? "SSS" : score >= 90 ? "SS" : score >= 85 ? "S"
@@ -10816,7 +10843,8 @@ function computeScore() {
     score: score, grade: grade, totalPeak: totalPeak,
     maxDelay: S.stats.maxDelay, endMaxDelay: endMaxDelay,
     recoveryMin: recoveryMin,
-    cancels: S.stats.cancels, turnbacks: S.stats.turnbacks,
+    cancels: S.stats.cancels, kaisoCancels: S.stats.kaisoCancels || 0,
+    turnbacks: S.stats.turnbacks,
     skips: S.stats.skips,
     delayPen: delayPen, maxPen: maxPen, recoveryPen: recoveryPen,
     cancelPen: cancelPen, turnPen: turnPen, skipPen: skipPen
@@ -10843,8 +10871,8 @@ function finishScenario() {
     advice = "信号故障・車両故障では、故障方向の列車を手前の駅で抑止し、長引く場合は" +
       (turnNames ? turnNames + "での折返し" : "折返し") +
       "で反対方向の列車を確保するのが基本です。反対方向は通常運転を続けられます。";
-  else if (r.cancels > 0)
-    advice = "運休は大きく減点されます。線路を空けたいときは、まず折返し（打ち切り）を検討しましょう。";
+  else if (r.cancels > r.kaisoCancels)
+    advice = "旅客列車の運休は大きく減点されます。線路を空けたいときは、まず折返し（打ち切り）や、詰まった回送列車の運休を検討しましょう。";
   else if (r.turnbacks === 0 && S.scenario.star >= 4 && turnNames)
     advice = turnNames + "での折返し（打ち切り）を使うと、詰まった列車を減らして反対方向の列車を確保できます。";
   else if (r.maxDelay >= 8)
@@ -10860,7 +10888,8 @@ function finishScenario() {
     '<div class="score-big"><span class="score-num">' + r.score + '点</span>' +
     '<span class="score-grade">' + r.grade + '</span></div>' +
     '<table class="score-table">' +
-    row("遅延の合計（担当区間内・各列車の最大遅延の合計）",
+    row("遅延の合計（担当区間内・旅客列車の最大遅延の合計。" +
+      "トラブル当該列車と回送を除く）",
       Math.round(r.totalPeak) + "分", r.delayPen) +
     row("最大遅延", Math.round(r.maxDelay * 10) / 10 + "分", r.maxPen) +
     row("回復状況（終了時点の最大遅延" +
@@ -10870,7 +10899,9 @@ function finishScenario() {
         : Math.round(r.endMaxDelay * 10) / 10 + "分遅れ"),
       r.recoveryPen) +
     row("打ち切り（折返し）", r.turnbacks + "本", r.turnPen) +
-    row("運休", r.cancels + "本", r.cancelPen) +
+    row("運休", r.cancels + "本" +
+      (r.kaisoCancels ? "（うち回送" + r.kaisoCancels + "本）" : ""),
+      r.cancelPen) +
     row("臨時通過", r.skips + "回", r.skipPen) +
     '</table>' +
     '<p>' + evalText + '</p>' +
@@ -10878,7 +10909,7 @@ function finishScenario() {
       ? '<b>クリア！</b>' + (progress.newlyUnlocked
           ? '★' + (S.scenario.star + 1) + 'が解放されました。'
           : progress.nextId ? '次のシナリオへ進めます。' : '全シナリオ制覇です。')
-      : '<b>未クリア</b>（クリア条件：C評価・' + SCENARIO_CLEAR_SCORE +
+      : '<b>未クリア</b>（クリア条件：A評価・' + SCENARIO_CLEAR_SCORE +
         '点以上）。もう一度挑戦しましょう。') +
     (progress.best
       ? '<br>最高 ' + progress.best.score + '点 ' + esc(progress.best.grade) +
@@ -11167,12 +11198,15 @@ var HOME_TOKAIDO_FREE_DETAIL =
 var HOME_TOKAIDO_NOTE =
   '鉄道指令センターは、路線ごとに編を増やしていくシリーズです。東海道線はフリーモードのみで、シナリオモードは中央線のみです。東海道線フリーモードは平日ダイヤの運用データに基づきます。運用・始発終着時刻・分割併合・出庫入庫・回送はデータどおりで、途中駅時刻は実距離と停車駅から補間しています。番線と特急「湘南」「踊り子」「サフィール踊り子」の時刻は推定です。普通は上野東京ライン直通で東京以北へ、湘南新宿ライン快速・特別快速は戸塚で合流・分岐し、横須賀線直通は大船で分岐・合流します（特別快速は辻堂・大磯・二宮・鴨宮を通過）。快速アクティー・通勤快速は廃止済みのため入れていません。駅間隔は実際の営業キロに比例させ、駅間所要は実距離と最高速度（普通・快速系110km/h、特急120km/h目安）・加減速度から計算しています。信号機は全駅・全番線の出発信号機と、駅間に約600m間隔の閉塞信号機を置き、現示に連動して列車が減速・停止します（正確な位置は推定）。トラブル時も単線運転はしません。配線は送付された配線図（東京〜横浜／横浜〜国府津／国府津〜熱海）を読み取り、折返し設備・分岐設備・引上線・留置線・車両基地への出入線を反映しました（田町派出所、鎌倉・国府津車両センター、平塚電留線、茅ヶ崎留置線、早川着発線、根府川留置線、来宮留置線など）。貨物駅・貨物線（鶴見・川崎貨物・相模貨物・西湘貨物など）と車庫内の線数は、分岐の存在が分かる範囲で簡略表示しています。配線図画像に番線番号の記載はないため番線番号は推定のままで、早川・真鶴・湯河原の着発線／待避線はゲーム上3・4番線として扱います。ダイヤ改正で時刻は変わります。チュートリアルは中央線 東京〜三鷹編のままです。スマホは横向きがおすすめです。';
 var homeScenarioId = 1;
-/* シナリオ進捗: ★1から順に、C評価（50点）以上でクリアすると
+/* シナリオ進捗: ★1から順に、A評価（75点）以上でクリアすると
    次の★が解放される。解放状況と各シナリオの最高点・最高評価は
    localStorage に保存し、再訪時も保持する（保存できない環境では
-   そのセッション内だけ保持する）。 */
-var SCENARIO_CLEAR_SCORE = 50; // C評価以上でクリア
-var SCENARIO_PROGRESS_KEY = "railway-control-center.scenario-progress.v1";
+   そのセッション内だけ保持する）。
+   Ver.2.3で採点方式を変更したため、保存キーを v2 に切り替えた。
+   Ver.2.2以前の旧採点の記録（v1キー）は読み込まず無視し、
+   最高スコアと解放は新採点でリセットされた状態から始まる。 */
+var SCENARIO_CLEAR_SCORE = 75; // A評価以上でクリア
+var SCENARIO_PROGRESS_KEY = "railway-control-center.scenario-progress.v2";
 var scenarioProgress = null;
 function loadScenarioProgress() {
   if (scenarioProgress) return scenarioProgress;
@@ -11315,7 +11349,7 @@ function syncHome() {
     esc(scenarioSectionLabel(sc)) + '</span><br>' +
     esc(scenarioTimeLabel(sc)) + '・架空ダイヤ<br>' +
     '他列車への遅延をできるだけ抑えてください（100点満点・評価SSS〜D。オートは使えません）。<br>' +
-    '<b>クリア条件：C評価（' + SCENARIO_CLEAR_SCORE + '点）以上</b>' +
+    '<b>クリア条件：A評価（' + SCENARIO_CLEAR_SCORE + '点）以上</b>' +
     (sc.id < SCENARIOS.length
       ? 'で★' + (sc.star + 1) + 'が解放されます。' : 'で全シナリオ制覇です。') +
     (scBest
