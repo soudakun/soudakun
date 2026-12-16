@@ -672,6 +672,83 @@ body.rotate-showing .tutorial-panel { display:none !important; }
   .cmd-empty { flex-wrap: wrap; align-content: center; }
   .cmd-empty .ticker { flex: 1 1 100%; }
 }
+
+/* ===== Ver.2.7.0: スマホ横画面で配線図を大きく =====
+   高さの小さい横画面では、上部2段を1つの指令盤として圧縮し、
+   下部指令パネルも必要最小限の高さにして、配線図の表示領域を
+   最大化する。あわせて fitBoard 側で配線図スケールに下限を設け
+   （縦は少しだけパンできる）、列車ラベル・駅名が読める大きさを
+   確保する。指令・列車情報・ステータスの機能と表示内容は従来どおり。 */
+@media (max-height: 500px) {
+  .wrap { gap: 3px; padding: 3px 5px
+    calc(3px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  /* 上部バー: 2段を隙間なくつないだ1つの盤にする */
+  .topbar { padding: 2px 6px; gap: 6px; border-bottom: none;
+    border-radius: 3px 3px 0 0; }
+  .subbar { margin-top: -3px; padding: 2px 6px; gap: 5px;
+    border-radius: 0 0 3px 3px; }
+  .dia-plate { padding: 1px 9px; }
+  .dia-plate b { font-size: 14.5px; line-height: 1.1; }
+  .dia-plate small { display: block; font-size: 9.5px; line-height: 1.15; }
+  .clockbox { padding: 1px 9px; }
+  .clock { font-size: 21px; }
+  #btn-pause { min-width: 68px; font-size: 15px; padding: 0 8px; }
+  #btn-speed { min-width: 58px; font-size: 15px; padding: 0 7px; }
+  .topbar .sel-info { padding: 1px 9px; font-size: 13px; gap: 7px; }
+  .topbar .sel-info .train-name { font-size: 15.5px; }
+  .subbar .btn { height: 24px; font-size: 12.5px; padding: 0 9px; }
+  .banner { height: 24px; font-size: 12.5px; padding: 0 8px; gap: 6px; }
+  .banner .tag { font-size: 11.5px; padding: 1px 6px; }
+  .banner .btn { height: 19px; font-size: 11.5px; padding: 0 7px; }
+  /* 配線図: 縦パン可・スクロールバーは場所を取らないよう隠す */
+  .board-box { overflow-y: auto; scrollbar-width: none; }
+  .board-box::-webkit-scrollbar { display: none; }
+  /* 下部指令パネル: 2段の指令ボタンが収まる最小の高さ。
+     駅を選ぶサブ選択（チップが2段になる場合）だけ少し広げる */
+  .bottombar { height: 74px; min-height: 74px; padding: 4px 5px; }
+  .bottombar.cmd-sub { height: 94px; min-height: 94px; }
+  .menu { gap: 4px; }
+  .menu .menu-grid { gap: 4px; }
+  .menu .menu-item, .menu .enpatsu { padding: 2px 7px; font-size: 13.5px; gap: 5px; }
+  .menu .menu-item .grow, .menu .enpatsu .grow { line-height: 1.15; }
+  .menu .menu-item .desc, .menu .enpatsu .desc {
+    font-size: 10px; line-height: 1.25; margin-top: 0; }
+  .menu .cmd-chips .menu-item { font-size: 12.5px; }
+  .menu .cmd-chips .desc { display: none; }
+  .mi-icon { width: 21px; height: 21px; font-size: 12.5px; }
+  /* 延発は −／値／＋ が幅を取るため、アイコンを省いてラベルを収める */
+  .menu .enpatsu .mi-icon { display: none; }
+  .menu .enpatsu .grow { white-space: nowrap; overflow: hidden; }
+  .menu .enpatsu button { width: 28px; height: 26px; font-size: 16px; }
+  .menu .enpatsu .val { min-width: 34px; }
+  .cmd-empty { gap: 9px; }
+  .cmd-empty .menu-stamp { padding: 5px 8px; font-size: 13px; }
+  .cmd-guide { font-size: 13px; }
+  .cmd-empty .ticker { height: 40px; font-size: 12.5px; padding: 0 9px; }
+  .cmd-sub-head { gap: 8px; }
+  .cmd-sub-head .menu-back { min-height: 25px; font-size: 12.5px; padding: 2px 9px; }
+  .cmd-sub-title { font-size: 12.5px; }
+  .cmd-row-label { font-size: 11.5px; }
+  .menu .platform-row { padding: 4px 8px; }
+  .menu .platform-row .pf-label { font-size: 13.5px; }
+  .pf-btn { font-size: 15px; padding: 2px 5px; }
+  /* チュートリアル案内は圧縮した上部バーの下から始める */
+  .tutorial-panel { top: 74px; max-height: calc(100dvh - 162px); }
+  .tutorial-panel.collapsed { top: 74px; max-height: calc(100dvh - 162px); }
+}
+@media (max-height: 500px) and (max-width: 700px) {
+  /* 狭い横画面でも上部は1段に収め、指令パネルは5列のままにする */
+  .dia-plate small { display: none; }
+  .topbar { flex-wrap: nowrap; }
+  .topbar .sel-info { flex: 1 1 auto; order: 0; min-height: 0; }
+  .menu .menu-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .menu .cmd-chips {
+    grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)) !important; }
+  .cmd-dest-row { flex-wrap: nowrap; }
+  .cmd-dest-row .menu-item { flex: 1 1 0; }
+  .cmd-empty { flex-wrap: nowrap; }
+  .cmd-empty .ticker { flex: 1 1 auto; }
+}
 </style>
 </head>
 <body>
@@ -860,7 +937,7 @@ body.rotate-showing .tutorial-panel { display:none !important; }
 <script>
 "use strict";
 /* バージョン表示。更新のたびにこの2つを上げる。 */
-var APP_VERSION = "2.6.0";
+var APP_VERSION = "2.7.0";
 var APP_UPDATED = "2026-12-16";
 /* 東海道線は近日公開（選択・プレイ不可）。実装とデータはそのまま残して
    あり、公開するときはこのフラグを false に戻すだけでよい。 */
@@ -10649,6 +10726,14 @@ function cmdTypeOptions(tr) {
 function renderCmdPanel() {
   var tr = selectedTrain();
   var html = "";
+  /* 駅を選ぶサブ選択はチップが2段になることがあるため、その間だけ
+     下部パネルを少し広げる（短い横画面のCSSが cmd-sub を見る） */
+  var bottombarEl = document.getElementById("bottombar");
+  if (bottombarEl && bottombarEl.classList) {
+    var cmdView0 = tr ? (S.menuView || "main") : "main";
+    bottombarEl.classList.toggle("cmd-sub",
+      cmdView0 !== "main" && cmdView0 !== "dest" && cmdView0 !== "pfst");
+  }
   if (!tr) {
     var log = S.log[0] || null;
     html = '<div class="cmd-empty"><span class="menu-stamp">指令</span>' +
@@ -11000,7 +11085,16 @@ function fitBoard(preserveCenter) {
   if (W === 0 || H === 0) return;
   var centerRatio = preserveCenter && boardInner.offsetWidth > 0
     ? (boardBox.scrollLeft + W / 2) / boardInner.offsetWidth : null;
-  boardScale = fitMode ? Math.min(W / VIEW_W, H / BOARD_H) : H / BOARD_H;
+  /* 高さの小さい横画面（スマホ横向き）では、配線図全体の高さ
+     460をそのまま画面高に合わせると列車ラベル・駅名が読めない
+     ほど小さくなる。スケールに下限を設けて大きく表示し、縦は
+     駅名標から上り列車ラベルまでが入る帯（約400単位）を初期
+     位置として、残りは縦パンで見られるようにする。
+     「全体を見る」（fitMode）は従来どおり全体を収める。 */
+  var shortH = window.innerHeight <= 500;
+  boardScale = fitMode ? Math.min(W / VIEW_W, H / BOARD_H)
+    : shortH ? Math.max(H / BOARD_H, Math.min(0.62, H / 400))
+    : H / BOARD_H;
   var innerW = Math.round(VIEW_W * boardScale);
   var innerH = Math.round(BOARD_H * boardScale);
   boardInner.style.width = innerW + "px";
@@ -11008,8 +11102,15 @@ function fitBoard(preserveCenter) {
   boardInner.style.marginTop = Math.max(0, Math.round((H - innerH) / 2)) + "px";
   boardSvg.style.width = innerW + "px";
   boardSvg.style.height = innerH + "px";
-  if (fitMode) boardBox.scrollLeft = 0;
-  else if (centerRatio !== null) boardBox.scrollLeft = centerRatio * innerW - W / 2;
+  if (fitMode) {
+    boardBox.scrollLeft = 0;
+    boardBox.scrollTop = 0;
+  } else {
+    if (centerRatio !== null)
+      boardBox.scrollLeft = centerRatio * innerW - W / 2;
+    boardBox.scrollTop = Math.max(0, Math.min(innerH - H,
+      Math.round(205 * boardScale - H / 2)));
+  }
 }
 function scrollToStation(idx, smooth, ratio) {
   if (fitMode) return;
@@ -11070,7 +11171,8 @@ function tapTrain(id) {
 /* ドラッグ / スワイプで横スクロール、タップで選択 */
 var pointerState = null;
 boardBox.addEventListener("pointerdown", function (e) {
-  pointerState = { x: e.clientX, y: e.clientY, scrollLeft: boardBox.scrollLeft, moved: false, type: e.pointerType };
+  pointerState = { x: e.clientX, y: e.clientY, scrollLeft: boardBox.scrollLeft,
+    scrollTop: boardBox.scrollTop, moved: false, type: e.pointerType };
   if (e.pointerType === "mouse") {
     try { boardBox.setPointerCapture(e.pointerId); } catch (err) {}
   }
@@ -11084,6 +11186,7 @@ boardBox.addEventListener("pointermove", function (e) {
   }
   if (pointerState.moved && pointerState.type === "mouse") {
     boardBox.scrollLeft = pointerState.scrollLeft - dx;
+    boardBox.scrollTop = pointerState.scrollTop - (e.clientY - pointerState.y);
   }
 });
 boardBox.addEventListener("pointerup", function (e) {
@@ -11684,7 +11787,9 @@ function showSettings() {
   });
   document.getElementById("set-fit").addEventListener("click", function () {
     closeModal();
-    fitBoard(true);
+    /* 狭い画面では上部の「全体を見る」が隠れるため、設定からでも
+       同じ切替（fitMode の反転と表示ラベルの同期）ができるようにする */
+    document.getElementById("btn-fit").click();
   });
   document.getElementById("set-restart").addEventListener("click", function () {
     restartGame();
